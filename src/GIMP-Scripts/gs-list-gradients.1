@@ -28,7 +28,7 @@
 .\" Contact: thomas.dreibholz@gmail.com
 .\"
 .\" ###### Setup ############################################################
-.Dd October 17, 2026
+.Dd November 27, 2026
 .Dt gs\-list\-gradients 1
 .Os gs\-list\-gradients
 .\" ###### Name #############################################################
@@ -38,10 +38,37 @@
 .\" ###### Synopsis #########################################################
 .Sh SYNOPSIS
 .Nm gs\-list\-gradients
+.Nm gs\-list\-gradients
+.Op Fl h | Fl \-help
+.Nm gs\-list\-gradients
+.Op Fl v | Fl \-version
 .\" ###### Description ######################################################
 .Sh DESCRIPTION
 .Nm gs\-list\-gradients
-lists the available GIMP gradients.
+lists the names of available GIMP
+.Pq Pa .ggr
+gradients installed on the system, sorted and deduplicated.
+.\" ###### Arguments ########################################################
+.Sh ARGUMENTS
+The following options are available:
+.Bl -tag -width indent
+.It Fl h | Fl \-help
+Prints the program's command\-line parameters and exits.
+.It Fl v | Fl \-version
+Prints the program version and exits.
+.El
+.\" ###### Environment ######################################################
+.Sh ENVIRONMENT
+.Bl -tag -width indent
+.It Ev GIMP3\_DIRECTORY
+Optional GIMP 3.x configuration directory whose
+.Pa gradients
+subdirectory is also searched if present.
+.It Ev GIMP2\_DIRECTORY
+Optional GIMP 2.x configuration directory whose
+.Pa gradients
+subdirectory is also searched if present.
+.El
 .\" ###### Exit status ######################################################
 .Sh EXIT STATUS
 The
@@ -52,6 +79,14 @@ tool exits with 0 on success, and >0 in case of an error.
 .Bl -bullet
 .It
 gs\-list\-gradients
+.It
+gs\-list\-gradients \-\-help
+.It
+gs\-list\-gradients \-h
+.It
+gs\-list\-gradients \-\-version
+.It
+gs\-list\-gradients \-v
 .El
 .\" ###### See also #########################################################
 .Sh SEE ALSO
@@ -59,10 +94,12 @@ gs\-list\-gradients
 .Xr gs\-caption 1 ,
 .Xr gs\-clothify 1 ,
 .Xr gs\-glossytext 1 ,
+.Xr gs\-list\-fonts 1 ,
 .Xr gs\-list\-patterns 1 ,
 .Xr gs\-mosaic 1 ,
 .Xr gs\-oilify 1 ,
 .Xr gs\-oldphoto 1 ,
+.Xr gs\-resize\-with\-cropping 1 ,
 .Xr gs\-test\-gimp 1
 .\" ###### Notes ############################################################
 .Sh NOTES
