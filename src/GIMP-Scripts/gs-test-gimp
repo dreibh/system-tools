@@ -31,6 +31,19 @@
 # Bash options:
 set -euo pipefail
 
+# gettext options:
+export TEXTDOMAIN="gimp-scripts"
+if [ -z "${TEXTDOMAINDIR:-}" ] && [[ "@CMAKE_INSTALL_FULL_DATADIR@" != @* ]] ; then
+   export TEXTDOMAINDIR="@CMAKE_INSTALL_FULL_DATADIR@/locale"
+fi
+if command -v gettext.sh >/dev/null 2>&1 ; then
+   # shellcheck disable=SC1091
+   . gettext.sh
+else
+   gettext () { printf "%s" "$1"; }
+   eval_gettext () { eval "printf '%s' \"$1\""; }
+fi
+
 
 # ###### Version ############################################################
 version () {
@@ -52,10 +65,21 @@ usage () {
    local reset=$'\x1b[0m'
    local progname="${program##*/}"
    local manpage="${cmd}${progname%.*}${reset}"
-   local homepage=$'[\x1b[1m\x1b]8;;@PROJECT_HOMEPAGE_URL@\a@PROJECT_HOMEPAGE_URL@\a\x1b]8;;\a\x1b[0m]'
-   local repository=$'[\x1b[1m\x1b]8;;@PROJECT_SOURCE_URL@\a@PROJECT_SOURCE_URL@\a\x1b]8;;\a\x1b[0m]'
+   local lrm=""
+   local rlm=""
+   # TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+   if [ "$(gettext "LTR")" = "RTL" ] ; then
+      lrm=$'\xe2\x80\x8e'
+      rlm=$'\xe2\x80\x8f'
+   fi
+   local homepage="${lrm}"$'[\x1b[1m\x1b]8;;@PROJECT_HOMEPAGE_URL@\a@PROJECT_HOMEPAGE_URL@\a\x1b]8;;\a\x1b[0m]'"${rlm}"
+   local repository="${lrm}"$'[\x1b[1m\x1b]8;;@PROJECT_SOURCE_URL@\a@PROJECT_SOURCE_URL@\a\x1b]8;;\a\x1b[0m]'"${rlm}"
+   local usageHeader
+   # TRANSLATORS: Command-line syntax message prefix:
+   # "Usage: <program> [options]".
+   usageHeader="$(gettext "Usage:")"
    cat >&2 <<EOF
-${header}Usage:${reset}
+${header}${usageHeader}${reset}
 ${cmd}${program}${reset}
 	${syn}[${reset}${opt}-q${reset} ${syn}|${reset} ${opt}--quiet${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-w${reset} ${syn}|${reset} ${opt}--verbose${reset}${syn}]${reset}
@@ -65,7 +89,10 @@ ${cmd}${program}${reset}
 	${syn}[${reset}${opt}-v${reset} ${syn}|${reset} ${opt}--version${reset}${syn}]${reset}
 
 EOF
-   printf >&2 "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.\n" \
+   # shellcheck disable=SC2059
+   # TRANSLATORS: Informational message at the end of usage:
+   # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+   printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \
       "${manpage}" "${homepage}" "${repository}"
    exit "${exitCode}"
 }
@@ -77,7 +104,9 @@ EOF
 
 # ====== Handle arguments ===================================================
 if (( BASH_VERSINFO[0] < 4 )) || (( (BASH_VERSINFO[0] == 4) && (BASH_VERSINFO[1] < 2) )) ; then
-   echo >&2 "ERROR: Bash 4.2 or higher is required!"
+   # TRANSLATORS: Error message when installed Bash version is older than 4.2.
+   gettext >&2 "ERROR: Bash 4.2 or higher is required!"
+   echo >&2
    exit 1
 fi
 UNAME="$(uname)"
@@ -102,13 +131,15 @@ case "${UNAME}" in
       ;;
 esac
 if [[ -z "${GETOPT}" ]] || "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]] ; then
-   echo >&2 "ERROR: Enhanced/GNU getopt is required!"
+   # TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+   # incompatible.
+   gettext >&2 "ERROR: Enhanced/GNU getopt is required!"
+   echo >&2
    exit 1
 fi
 if ! options="$("${GETOPT}" -o wqhv --long verbose,quiet,help,version -a -- "$@")" ; then
    usage "$0" 1
 fi
-
 eval set -- "${options}"
 
 VERBOSE=0
@@ -144,14 +175,20 @@ if [ $# -ne 0 ] ; then
 fi
 
 if [ ! -v GIMP3_DIRECTORY ] ; then
-   echo >&2 "ERROR: Environment variable GIMP3_DIRECTORY is not defined!"
+   # TRANSLATORS: Error message when the GIMP3_DIRECTORY environment variable
+   # is not set.
+   gettext >&2 "ERROR: Environment variable GIMP3_DIRECTORY is not defined!"
+   echo >&2
    exit 1
 fi
 
 
 # ====== Make sure that GIMP directory exists ===============================
 if [ -n "${GIMP3_DIRECTORY}" ] ; then
-   echo "Creating GIMP directory ${GIMP3_DIRECTORY} ..."
+   # TRANSLATORS: Status message when creating a new GIMP configuration directory:
+   # ${GIMP3_DIRECTORY} = target directory path
+   eval_gettext "Creating GIMP directory \${GIMP3_DIRECTORY} ..."
+   echo
    for subdir in brushes dynamics patterns gradients palettes ; do
       mkdir -p "${GIMP3_DIRECTORY}/${subdir}"
    done
@@ -192,7 +229,10 @@ case "${UNAME}" in
       ;;
 esac
 if [ -z "${GIMP_CONSOLE}" ] ; then
-   echo >&2 "ERROR: GIMP is not installed! Try:"
+   # TRANSLATORS: Error message when GIMP is not installed, followed by
+   # OS-specific installation commands.
+   gettext >&2 "ERROR: GIMP is not installed! Try:"
+   echo >&2
    echo >&2 " * Ubuntu/Debian: sudo apt install -y gimp"
    echo >&2 " * Fedora:        sudo dnf install -y gimp"
    echo >&2 " * OpenSUSE:      sudo zypper install -y gimp"

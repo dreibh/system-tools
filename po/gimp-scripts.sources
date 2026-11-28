@@ -1,0 +1,12 @@
+--language=Shell src/GIMP-Scripts/gs-bumpmap
+--language=Shell src/GIMP-Scripts/gs-caption
+--language=Shell src/GIMP-Scripts/gs-clothify
+--language=Shell src/GIMP-Scripts/gs-glossytext
+--language=Shell src/GIMP-Scripts/gs-list-fonts
+--language=Shell src/GIMP-Scripts/gs-list-gradients
+--language=Shell src/GIMP-Scripts/gs-list-patterns
+--language=Shell src/GIMP-Scripts/gs-mosaic
+--language=Shell src/GIMP-Scripts/gs-oilify
+--language=Shell src/GIMP-Scripts/gs-oldphoto
+--language=Shell src/GIMP-Scripts/gs-resize-with-cropping
+--language=Shell src/GIMP-Scripts/gs-test-gimp
