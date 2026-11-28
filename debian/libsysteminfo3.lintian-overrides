@@ -1,2 +1,4 @@
 # libsysteminfo is a C++ library =>  symbols file is not recommended
 libsysteminfo3: no-symbols-control-file
+# False positive:
+libsysteminfo3: hardening-no-fortify-functions

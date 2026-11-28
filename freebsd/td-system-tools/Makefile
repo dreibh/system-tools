@@ -1,7 +1,6 @@
 PORTNAME=	td-system-tools
-PORTVERSION=	3.0.0.a0
-DISTNAME=	${PORTNAME}-3.0.0~alpha0
-CATEGORIES=	net
+DISTVERSION=	3.0.0~alpha0
+CATEGORIES=	benchmarks
 MASTER_SITES=	https://www.nntb.no/~dreibh/system-tools/download/
 
 MAINTAINER=	thomas.dreibholz@gmail.com

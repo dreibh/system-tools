@@ -1,0 +1,85 @@
+# Norwegian Bokmål translation for td-system-tools (configure-grub).
+# Copyright (C) 2013-2026 by Thomas Dreibholz
+# This file is distributed under the same license as the td-system-tools package.
+# Thomas Dreibholz <thomas.dreibholz@gmail.com>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-11-28 17:28+0100\n"
+"PO-Revision-Date: 2026-11-28 17:39+0100\n"
+"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
+"Language-Team: Norwegian Bokmål\n"
+"Language: nb\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Configure-GRUB/configure-grub:84
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Configure-GRUB/configure-grub:93
+msgid "Usage:"
+msgstr "Bruk:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/Configure-GRUB/configure-grub:110
+msgid ""
+"For further information, see the man page for %s, read the documentation at "
+"%s, examine the source code at %s, or consult your favourite LLM."
+msgstr ""
+"For mer informasjon, se manualsiden for %s, les dokumentasjonen på %s, "
+"undersøk kildekoden på %s, eller spør din favoritt-LLM."
+
+#. TRANSLATORS: Error message when installed Bash version is older than 4.4.
+#: src/Configure-GRUB/configure-grub:136
+msgid "ERROR: Bash 4.4 or higher is required!"
+msgstr "FEIL: Bash 4.4 eller nyere er påkrevd!"
+
+#. TRANSLATORS: Error message when enhanced/GNU getopt is not available.
+#: src/Configure-GRUB/configure-grub:163
+msgid "ERROR: Enhanced/GNU getopt is required!"
+msgstr "FEIL: Utvidet/GNU-getopt er påkrevd!"
+
+#. TRANSLATORS: Error message when input GRUB configuration file cannot be found:
+#. ${INPUT_CONFIGURATION} = input file path
+#: src/Configure-GRUB/configure-grub:230
+#, sh-format
+msgid "ERROR: Input configuration ${INPUT_CONFIGURATION} not found!"
+msgstr "FEIL: Inndatakonfigurasjonen ${INPUT_CONFIGURATION} ble ikke funnet!"
+
+#. TRANSLATORS: Error message when GRUB template file cannot be found:
+#. ${TEMPLATE_CONFIGURATION} = template file path
+#: src/Configure-GRUB/configure-grub:237
+#, sh-format
+msgid "ERROR: Template configuration ${TEMPLATE_CONFIGURATION} not found!"
+msgstr "FEIL: Malkonfigurasjonen ${TEMPLATE_CONFIGURATION} ble ikke funnet!"
+
+#. TRANSLATORS: Error message when output directory cannot be found:
+#. ${OUTPUT_DIRECTORY} = output directory path
+#: src/Configure-GRUB/configure-grub:255
+#, sh-format
+msgid "ERROR: Output directory ${OUTPUT_DIRECTORY} not found!"
+msgstr "FEIL: Utdatakatalogen ${OUTPUT_DIRECTORY} ble ikke funnet!"
+
+#. TRANSLATORS: Header for the summary of resolved GRUB configuration settings.
+#: src/Configure-GRUB/configure-grub:322
+msgid "Configuration:"
+msgstr "Konfigurasjon:"
+
+#. TRANSLATORS: Header printed before showing the diff between old and new GRUB
+#. files:
+#. ${INPUT_CONFIGURATION} = input file path, ${OUTPUT_CONFIGURATION} = output file
+#. path
+#: src/Configure-GRUB/configure-grub:426
+#, sh-format
+msgid "Differences between ${INPUT_CONFIGURATION} and ${OUTPUT_CONFIGURATION}:"
+msgstr ""
+"Forskjeller mellom ${INPUT_CONFIGURATION} og ${OUTPUT_CONFIGURATION}:"
