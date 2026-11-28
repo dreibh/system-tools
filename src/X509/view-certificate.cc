@@ -55,7 +55,7 @@ static X509ColorSettings colors;
 // ###### Format Public Key Algorithm (and key size / curve if available) ###
 static std::string formatPublicKeyAlgorithm(const X509* cert)
 {
-   X509_PUBKEY* pubkey = X509_get_X509_PUBKEY(cert);
+   auto* pubkey = X509_get_X509_PUBKEY(cert);
    if(pubkey == nullptr) {
       return "?";
    }
@@ -78,7 +78,7 @@ static std::string formatPublicKeyAlgorithm(const X509* cert)
       result = oidBuf;
    }
 
-   EVP_PKEY* evpKey = X509_get0_pubkey(cert);
+   const EVP_PKEY* evpKey = X509_get0_pubkey(cert);
    if(evpKey != nullptr) {
 #if defined(LIBRESSL_VERSION_NUMBER) && (LIBRESSL_VERSION_NUMBER < 0x3050000fL)
       const int bits = EVP_PKEY_bits(evpKey);
