@@ -117,9 +117,14 @@ EOF
 # ###### Clean up temporary file on exit or signal ##########################
 tempOutput=""
 cleanup () {
-   rm -f -- "${tempOutput}"
+   if [ -n "${tempOutput}" ] ; then
+      rm -f -- "${tempOutput}"
+   fi
 }
-trap cleanup EXIT INT TERM HUP
+trap cleanup EXIT
+trap 'exit 129' HUP
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 
 
@@ -255,30 +260,34 @@ fi
 
 # ====== Get options ========================================================
 OPTION_DISABLE_BIOSDEVNAME=0
-if [ -r /proc/cmdline ] && grep -q "biosdevname=0" /proc/cmdline ; then
+if [ -r /proc/cmdline ] && grep -Eq '(^|[[:space:]])biosdevname=0([[:space:]]|$)' /proc/cmdline ; then
    OPTION_DISABLE_BIOSDEVNAME=1
 fi
 OPTION_DISABLE_NETIFNAMES=0
-if [ -r /proc/cmdline ] && grep -q 'net\.ifnames=0' /proc/cmdline ; then
+if [ -r /proc/cmdline ] && grep -Eq '(^|[[:space:]])net\.ifnames=0([[:space:]]|$)' /proc/cmdline ; then
    OPTION_DISABLE_NETIFNAMES=1
 fi
 
-OPTION_CMDLINE="$( { grep "^GRUB_CMDLINE_LINUX=" "${INPUT_CONFIGURATION}" || true ; } | tail -n 1 | sed -e 's/biosdevname=0[ ]*//g' -e 's/net\.ifnames=0[ ]*//g' )"
+OPTION_CMDLINE="$( { grep "^GRUB_CMDLINE_LINUX=" "${INPUT_CONFIGURATION}" || true ; } | tail -n 1 | sed -e 's/biosdevname=0[ ]*//g' -e 's/net\.ifnames=0[ ]*//g' -e 's/[ ]*"$/"/' )"
 if [ -z "${OPTION_CMDLINE}" ] ; then
    OPTION_CMDLINE='GRUB_CMDLINE_LINUX=""'
 fi
-OPTION_CMDLINE_DEFAULT="$( { grep "^GRUB_CMDLINE_LINUX_DEFAULT=" "${INPUT_CONFIGURATION}" || true ; } | tail -n 1 | sed -e 's/biosdevname=0[ ]*//g' -e 's/net\.ifnames=0[ ]*//g' )"
+OPTION_CMDLINE_DEFAULT="$( { grep "^GRUB_CMDLINE_LINUX_DEFAULT=" "${INPUT_CONFIGURATION}" || true ; } | tail -n 1 | sed -e 's/biosdevname=0[ ]*//g' -e 's/net\.ifnames=0[ ]*//g' -e 's/[ ]*"$/"/' )"
 if [ -z "${OPTION_CMDLINE_DEFAULT}" ] ; then
    OPTION_CMDLINE_DEFAULT='GRUB_CMDLINE_LINUX_DEFAULT=""'
 fi
 
 if [ "${OPTION_DISABLE_BIOSDEVNAME}" -eq 1 ] ; then
    OPTION_CMDLINE="${OPTION_CMDLINE/#GRUB_CMDLINE_LINUX=\"/GRUB_CMDLINE_LINUX=\"biosdevname=0 }"
+   OPTION_CMDLINE="${OPTION_CMDLINE/% \"/\"}"
    OPTION_CMDLINE_DEFAULT="${OPTION_CMDLINE_DEFAULT/#GRUB_CMDLINE_LINUX_DEFAULT=\"/GRUB_CMDLINE_LINUX_DEFAULT=\"biosdevname=0 }"
+   OPTION_CMDLINE_DEFAULT="${OPTION_CMDLINE_DEFAULT/% \"/\"}"
 fi
 if [ "${OPTION_DISABLE_NETIFNAMES}" -eq 1 ] ; then
    OPTION_CMDLINE="${OPTION_CMDLINE/#GRUB_CMDLINE_LINUX=\"/GRUB_CMDLINE_LINUX=\"net.ifnames=0 }"
+   OPTION_CMDLINE="${OPTION_CMDLINE/% \"/\"}"
    OPTION_CMDLINE_DEFAULT="${OPTION_CMDLINE_DEFAULT/#GRUB_CMDLINE_LINUX_DEFAULT=\"/GRUB_CMDLINE_LINUX_DEFAULT=\"net.ifnames=0 }"
+   OPTION_CMDLINE_DEFAULT="${OPTION_CMDLINE_DEFAULT/% \"/\"}"
 fi
 
 OPTION_ENABLE_CRYPTODISK="$( { grep "^GRUB_ENABLE_CRYPTODISK=" "${INPUT_CONFIGURATION}" || true ; } | tail -n 1 )"
@@ -310,7 +319,8 @@ fi
 
 # ====== Print configuration ================================================
 # TRANSLATORS: Header for the summary of resolved GRUB configuration settings.
-echo "$(gettext "Configuration:")"
+gettext "Configuration:"
+echo
 echo "* Input file:                 ${INPUT_CONFIGURATION}"
 echo "* Template file:              ${TEMPLATE_CONFIGURATION}"
 echo "* Output file:                ${OUTPUT_CONFIGURATION}"

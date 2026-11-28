@@ -1,12 +1,11 @@
 Source: td-system-tools
 Section: utils
-Priority: optional
 Maintainer: Thomas Dreibholz <thomas.dreibholz@gmail.com>
 Homepage: https://www.nntb.no/~dreibh/system-tools/
 Vcs-Git: https://github.com/dreibh/system-tools.git
 Vcs-Browser: https://github.com/dreibh/system-tools
-Build-Depends: cmake,
-               debhelper-compat (= 13),
+Build-Depends: debhelper-compat (= 13),
+               cmake,
                gettext,
                libssl-dev,
                libsystemd-dev,
@@ -14,7 +13,6 @@ Build-Depends: cmake,
                openssh-client <!nocheck>,
                openssl <!nocheck>
 Standards-Version: 4.7.4
-Rules-Requires-Root: no
 
 Package: libdisplaywidth3
 Section: libs
@@ -77,11 +75,11 @@ Depends: ${misc:Depends},
          ${shlibs:Depends}
 Description: System information helper library for System-Info
  libsysteminfo obtains information about the system, including:
- * CPU and load,
- * Operating system and kernel,
- * Network interface and status,
- * Memory and swap status,
- * Disk space on /, /home, and /tmp.
+  * CPU and load,
+  * Operating system and kernel,
+  * Network interface and status,
+  * Memory and swap status,
+  * Disk space on /, /home, and /tmp.
  The obtained information can be queried by the API.
  .
  This package contains the shared runtime library.
@@ -94,11 +92,11 @@ Depends: libsysteminfo3 (= ${binary:Version}),
          ${misc:Depends}
 Description: System information helper library for System-Info (development files)
  libsysteminfo obtains information about the system, including:
- * CPU and load,
- * Operating system and kernel,
- * Network interface and status,
- * Memory and swap status,
- * Disk space on /, /home, and /tmp.
+  * CPU and load,
+  * Operating system and kernel,
+  * Network interface and status,
+  * Memory and swap status,
+  * Disk space on /, /home, and /tmp.
  The obtained information can be queried by the API.
  .
  This package contains development headers and library symlinks.
@@ -165,8 +163,11 @@ Description: Print SSH key fingerprints
  This program prints the SSH key fingerprints of the local machine
  in different formats: SSH hash, DNS SSHFP RR.
 
-Package: td-system-configure-grub
+Package: td-configure-grub
 Architecture: all
+Provides: td-system-configure-grub
+Replaces: td-system-configure-grub (<< 3.0.0~)
+Breaks: td-system-configure-grub (<< 3.0.0~)
 Depends: gettext-base,
          ${misc:Depends}
 Recommends: grub2-common,
@@ -225,8 +226,7 @@ Description: Make multiple trials to successfully run a command
 
 Package: td-random-sleep
 Architecture: any
-Depends: gettext-base,
-         ${misc:Depends},
+Depends: ${misc:Depends},
          ${shlibs:Depends}
 Replaces: td-misc (<< 2.4.1)
 Breaks: td-misc (<< 2.4.1)
@@ -267,6 +267,7 @@ Description: X.509 certificate handling tools
 Package: td-gimp-scripts
 Architecture: all
 Depends: fontconfig,
+         gettext-base,
          gimp,
          graphicsmagick,
          ${misc:Depends}
@@ -277,7 +278,7 @@ Recommends: clifractgen,
 Suggests: td-gimp-scripts-examples
 Description: GIMP image processing scripts
  This package contains some GIMP scripts for automated image processing.
- The main purpose of this script is to generate background images for
+ The main purpose of these scripts is to generate background images for
  desktops, boot splashes, etc. with some branding.
 
 Package: td-gimp-scripts-examples
@@ -285,19 +286,21 @@ Architecture: all
 Depends: ${misc:Depends}
 Description: Example files for the GIMP image processing scripts
  The GIMP scripts are scripts for automated image processing.
- The main purpose of this script is to generate background images for
+ The main purpose of these scripts is to generate background images for
  desktops, boot splashes, etc. with some branding.
  .
- This package contains some example input files for the testing the
- GIMP scripts.
+ This package contains some example input files for testing the GIMP
+ scripts.
 
 Package: td-system-tools-basic
 Replaces: td-system-tools (<< 2.4.0)
 Breaks: td-system-tools (<< 2.4.0)
 Architecture: all
 Depends: td-fingerprint-ssh-keys (>= ${source:Version}),
+         td-get-system-info (>= ${source:Version}),
+         td-print-utf8 (>= ${source:Version}),
          td-random-sleep (>= ${source:Version}),
-         td-reset-machine-id  (>= ${source:Version}),
+         td-reset-machine-id (>= ${source:Version}),
          td-system-info (>= ${source:Version}),
          td-system-maintenance (>= ${source:Version}),
          td-text-block (>= ${source:Version}),
@@ -305,14 +308,16 @@ Depends: td-fingerprint-ssh-keys (>= ${source:Version}),
          td-unixtimestamp-tools (>= ${source:Version}),
          td-x509-tools (>= ${source:Version}),
          ${misc:Depends}
-Recommends: td-system-configure-grub
-Description: Metapackage for basic system tools sub-packages
+Recommends: td-configure-grub (>= ${source:Version})
+Description: Metapackage for basic System-Tools sub-packages
  System-Tools is a collection of utilities for system management and
  maintenance.
  .
- The package includes:
+ This metapackage installs the basic sub-packages:
   - System-Info: Displays system status (CPU, memory, storage, network)
     and configurable login banners.
+  - Get-System-Info: Prints machine-readable system status information
+    for use in shell scripts.
   - System-Maintenance: Automates package updates, old kernel removal,
     and storage cleanup (e.g., SSD trimming).
   - Reset-Machine-ID: Resets machine IDs, hostnames, and SSH keys for
@@ -321,7 +326,7 @@ Description: Metapackage for basic system tools sub-packages
     in different formats.
   - Configure-GRUB: Configures options for the GRUB boot loader.
   - Print-UTF8: Prints UTF-8 text with options for centering,
-    adjusting, etc.
+    indentation, and display width measurement.
   - Text-Block: Edits files or streams by inserting, replacing, or
     removing text blocks.
   - Unix-Timestamp-Tools: Convert Unix timestamps (s, ms, us, ns) to
@@ -335,46 +340,32 @@ Description: Metapackage for basic system tools sub-packages
  The utilities are suitable for non-interactive use in shell scripts and
  feature native internationalization support via GNU gettext.
  .
- This package is a metapackage for the basic sub-packages of System-Tools.
- Note that td-system-configure-grub is only added as weak dependency
- ("recommends"),  since it is only available on selected architectures.
+ Note that td-configure-grub is only added as a weak dependency
+ ("recommends"), since GRUB is only available on selected architectures.
 
 Package: td-system-tools-complete
 Architecture: all
-Depends: td-gimp-scripts  (>= ${source:Version}),
-         td-gimp-scripts-examples  (>= ${source:Version}),
+Depends: td-gimp-scripts (>= ${source:Version}),
+         td-gimp-scripts-examples (>= ${source:Version}),
          td-system-tools-basic (>= ${source:Version}),
          ${misc:Depends}
-Description: Metapackage for complete system tools sub-packages
+Description: Metapackage for all System-Tools sub-packages
  System-Tools is a collection of utilities for system management and
  maintenance.
  .
- The package includes:
-  - System-Info: Displays system status (CPU, memory, storage, network)
-    and configurable login banners.
-  - System-Maintenance: Automates package updates, old kernel removal,
-    and storage cleanup (e.g., SSD trimming).
-  - Reset-Machine-ID: Resets machine IDs, hostnames, and SSH keys for
-    cloned machines.
-  - Fingerprint-SSH-Keys: Shows the machine's SSH public key fingerprints
-    in different formats.
-  - Configure-GRUB: Configures options for the GRUB boot loader.
-  - Print-UTF8: Prints UTF-8 text with options for centering,
-    adjusting, etc.
-  - Text-Block: Edits files or streams by inserting, replacing, or
-    removing text blocks.
-  - Unix-Timestamp-Tools: Convert Unix timestamps (s, ms, us, ns) to
-    and from date/time strings.
-  - Try-Hard: Retries commands with a configurable backoff.
-  - Random-Sleep: Waits for a random time span, with support for
-    fractional seconds.
-  - X.509-Tools: Provide utilities for viewing, verifying, and
-    converting X.509 certificates, and testing TLS connections.
+ This metapackage installs all sub-packages of System-Tools, combining
+ td-system-tools-basic with the image processing tools:
+  - Basic utilities: System-Info, Get-System-Info, System-Maintenance,
+    Reset-Machine-ID, Fingerprint-SSH-Keys, Configure-GRUB (recommended),
+    Print-UTF8, Text-Block, Unix-Timestamp-Tools, Try-Hard, Random-Sleep,
+    and X.509-Tools.
+  - GIMP-Scripts: Automates GIMP image processing for generating logos,
+    captions, banners, and filtered images.
+  - GIMP-Scripts-Examples: Provides sample input files for testing and
+    using the GIMP scripts.
  .
  The utilities are suitable for non-interactive use in shell scripts and
  feature native internationalization support via GNU gettext.
- .
- This package is a metapackage for all sub-packages of System-Tools.
 
 Package: td-system-tools
 Section: oldlibs

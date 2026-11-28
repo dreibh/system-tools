@@ -19,3 +19,4 @@ usr/share/bash-completion/completions/gs-oilify
 usr/share/bash-completion/completions/gs-oldphoto
 usr/share/bash-completion/completions/gs-resize-with-cropping
 usr/share/bash-completion/completions/gs-test-gimp
+usr/share/locale/*/LC_MESSAGES/gimp-scripts.mo
