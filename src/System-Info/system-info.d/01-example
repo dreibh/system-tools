@@ -69,6 +69,8 @@ center "#  #  #  #       #       #    #  #    #  #    #  #        ###"
 center " ## ##   ######  ######   ####    ####   #    #  ######   ###"
 echo -en "\x1b[1;34m"
 center ""
+# TRANSLATORS: Notice below welcome banner showing where banner scripts live:
+# ${configdir} = path to banner configuration directory (e.g. /etc/system-info.d)
 center "$(eval_gettext "You can change this banner in \${configdir}!")"
 
 # ------ Print bottom separator ---------------------------------------------

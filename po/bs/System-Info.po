@@ -46,8 +46,8 @@ msgstr ""
 "X-Source-Language: en_GB\n"
 
 #, no-c-format
-msgid "ERROR: Unable to find configuration file {0}!\n"
-msgstr "GREŠKA: Nije moguće pronaći konfiguracijsku datoteku {0}!\n"
+msgid "ERROR: Unable to find configuration file {0}!"
+msgstr "GREŠKA: Nije moguće pronaći konfiguracijsku datoteku {0}!"
 
 #, no-c-format
 msgid "#{0} {1}"
@@ -57,8 +57,8 @@ msgid "SSH Keys:"
 msgstr "SSH ključevi:"
 
 #, no-c-format
-msgid "ERROR: Unable to find input file {0}!\n"
-msgstr "GREŠKA: Nije moguće pronaći ulaznu datoteku {0}!\n"
+msgid "ERROR: Unable to find input file {0}!"
+msgstr "GREŠKA: Nije moguće pronaći ulaznu datoteku {0}!"
 
 msgid "LTR"
 msgstr "LTR"
@@ -87,8 +87,8 @@ msgid "Processor:"
 msgstr "Procesor:"
 
 #, no-c-format
-msgid "{0} cores ({1}); {2}; {3}"
-msgstr "{0} jezgri ({1}); {2}; {3}"
+msgid "{0} ({1}); {2}; {3}"
+msgstr "{0} ({1}); {2}; {3}"
 
 msgid "Load (1/5/15 min):"
 msgstr "Opterećenje (1/5/15 min):"
@@ -148,15 +148,25 @@ msgstr "Sistemske informacije ({0})"
 msgid "You can change this banner in ${configdir}!"
 msgstr "Ovaj baner možete promijeniti u ${configdir}!"
 
-msgid "Welcome on the System"
+msgid "Welcome to the System"
 msgstr "Dobrodošli na sistem"
 
 msgid "Welcome to"
 msgstr "Dobrodošli u"
 
 #, c-format
-msgid "%s processes"
-msgstr "%s procesa"
+msgid "%s process"
+msgid_plural "%s processes"
+msgstr[0] "%s proces"
+msgstr[1] "%s procesa"
+msgstr[2] "%s procesa"
+
+#, c-format
+msgid "%s core"
+msgid_plural "%s cores"
+msgstr[0] "%s jezgra"
+msgstr[1] "%s jezgre"
+msgstr[2] "%s jezgri"
 
 #, c-format
 msgid "%1.1f %% / %1.1f %% / %1.1f %%"
@@ -205,8 +215,9 @@ msgstr[0] "%s korisnik"
 msgstr[1] "%s korisnika"
 msgstr[2] "%s korisnika"
 
-#~ msgid "ERROR: Unable to find configuration file {0}!"
-#~ msgstr "GREŠKA: Nije moguće pronaći konfiguracijsku datoteku {0}!"
+msgid "ERROR: Failed to write output!"
+msgstr "GREŠKA: Neuspjelo pisanje izlaza!"
 
-#~ msgid "ERROR: Unable to find input file {0}!"
-#~ msgstr "GREŠKA: Nije moguće pronaći ulaznu datoteku {0}!"
+#, no-c-format, c++-format
+msgid "ERROR: {0}"
+msgstr "GREŠKA: {0}"

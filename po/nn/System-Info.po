@@ -46,8 +46,8 @@ msgstr ""
 "X-Source-Language: en_GB\n"
 
 #, no-c-format
-msgid "ERROR: Unable to find configuration file {0}!\n"
-msgstr "FEIL: Fann ikkje konfigurasjonsfila {0}!\n"
+msgid "ERROR: Unable to find configuration file {0}!"
+msgstr "FEIL: Fann ikkje konfigurasjonsfila {0}!"
 
 #, no-c-format
 msgid "#{0} {1}"
@@ -57,8 +57,8 @@ msgid "SSH Keys:"
 msgstr "SSH-nøklar:"
 
 #, no-c-format
-msgid "ERROR: Unable to find input file {0}!\n"
-msgstr "FEIL: Fann ikkje inndatafila {0}!\n"
+msgid "ERROR: Unable to find input file {0}!"
+msgstr "FEIL: Fann ikkje inndatafila {0}!"
 
 msgid "LTR"
 msgstr "LTR"
@@ -87,8 +87,8 @@ msgid "Processor:"
 msgstr "Prosessor:"
 
 #, no-c-format
-msgid "{0} cores ({1}); {2}; {3}"
-msgstr "{0} kjernar ({1}); {2}; {3}"
+msgid "{0} ({1}); {2}; {3}"
+msgstr "{0} ({1}); {2}; {3}"
 
 msgid "Load (1/5/15 min):"
 msgstr "Last (1/5/15 min.):"
@@ -148,15 +148,23 @@ msgstr "Systeminformasjon per {0}"
 msgid "You can change this banner in ${configdir}!"
 msgstr "Du kan endre dette banneret i ${configdir}!"
 
-msgid "Welcome on the System"
+msgid "Welcome to the System"
 msgstr "Velkomen til systemet"
 
 msgid "Welcome to"
 msgstr "Velkomen til"
 
 #, c-format
-msgid "%s processes"
-msgstr "%s prosessar"
+msgid "%s process"
+msgid_plural "%s processes"
+msgstr[0] "%s prosess"
+msgstr[1] "%s prosessar"
+
+#, c-format
+msgid "%s core"
+msgid_plural "%s cores"
+msgstr[0] "%s kjerne"
+msgstr[1] "%s kjernar"
 
 #, c-format
 msgid "%1.1f %% / %1.1f %% / %1.1f %%"
@@ -200,8 +208,9 @@ msgid_plural "%s users"
 msgstr[0] "%s brukar"
 msgstr[1] "%s brukarar"
 
-#~ msgid "ERROR: Unable to find configuration file {0}!"
-#~ msgstr "FEIL: Fann ikkje konfigurasjonsfila {0}!"
+msgid "ERROR: Failed to write output!"
+msgstr "FEIL: Klarte ikkje å skrive utdata!"
 
-#~ msgid "ERROR: Unable to find input file {0}!"
-#~ msgstr "FEIL: Fann ikkje inndatafila {0}!"
+#, no-c-format, c++-format
+msgid "ERROR: {0}"
+msgstr "FEIL: {0}"

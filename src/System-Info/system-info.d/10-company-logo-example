@@ -65,6 +65,7 @@ fi
 echo -en "${color1}"
 separator " *${icon}" "=" "${icon}* "
 echo
+# TRANSLATORS: Greeting prefix printed above the organization logo banner.
 center "${color1}-- ${color2}$(gettext "Welcome to") ${color1}--"
 
 # ------ Print the logo -----------------------------------------------------

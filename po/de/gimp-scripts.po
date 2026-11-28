@@ -219,3 +219,15 @@ msgstr "FEHLER: Umgebungsvariable GIMP3_DIRECTORY ist nicht definiert!"
 #, sh-format
 msgid "Creating GIMP directory ${GIMP3_DIRECTORY} ..."
 msgstr "Lege GIMP-Verzeichnis ${GIMP3_DIRECTORY} an ..."
+
+#, sh-format
+msgid "ERROR: Font \"${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!"
+msgstr "FEHLER: Schriftart \"${FONT_NAME}\" ist nicht verfügbar! Prüfen Sie die installierten Schriftarten mit gs-list-fonts!"
+
+#, sh-format
+msgid "ERROR: Gradient \"${gradientName}\" is not available! Check installed gradients with gs-list-gradients!"
+msgstr "FEHLER: Farbverlauf \"${gradientName}\" ist nicht verfügbar! Prüfen Sie die installierten Farbverläufe mit gs-list-gradients!"
+
+#, sh-format
+msgid "ERROR: Pattern \"${patternName}\" is not available! Check installed patterns with gs-list-patterns!"
+msgstr "FEHLER: Muster \"${patternName}\" ist nicht verfügbar! Prüfen Sie die installierten Muster mit gs-list-patterns!"

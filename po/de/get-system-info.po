@@ -1,0 +1,42 @@
+# German translation for td-system-tools (get-system-info).
+# Copyright (C) 2024-2026 by Thomas Dreibholz
+# This file is distributed under the same license as the td-system-tools package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-11-28 21:20+0100\n"
+"PO-Revision-Date: 2026-11-28 21:20+0100\n"
+"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
+"Language-Team: none\n"
+"Language: de\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+msgid "LTR"
+msgstr "LTR"
+
+msgid "Usage:"
+msgstr "Aufruf:"
+
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "Weitere Informationen finden Sie in der Handbuchseite (Manpage) zu {0}, in der Dokumentation unter {1}, im Quellcode unter {2} oder bei Ihrem bevorzugten LLM."
+
+#, no-c-format, c++-format
+msgid "ERROR: Invalid compatibility version \"{0}\"!"
+msgstr "FEHLER: Ungültige Kompatibilitätsversion \"{0}\"!"
+
+#, no-c-format, c++-format
+msgid "ERROR: Requested compatibility version {0} > available version {1}!"
+msgstr "FEHLER: Angeforderte Kompatibilitätsversion {0} > verfügbare Version {1}!"
+
+msgid "ERROR: Failed to write output!"
+msgstr "FEHLER: Ausgabe konnte nicht geschrieben werden!"
+
+#, no-c-format, c++-format
+msgid "ERROR: {0}"
+msgstr "FEHLER: {0}"

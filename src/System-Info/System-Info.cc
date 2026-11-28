@@ -494,36 +494,37 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    const uint32_t uptimeSecs  = systemInfo.getUInt32("uptime_secs");
 
    char buffer[256];
-   // TRANSLATORS: Number of days in system uptime (singular and plural).
    std::snprintf(buffer, sizeof(buffer),
+                 // TRANSLATORS: Number of days in system uptime (singular and plural).
                  ngettext("%s day", "%s days", static_cast<unsigned long>(uptimeDays)),
                  formatLocaleNumber(static_cast<uintmax_t>(uptimeDays)).c_str());
    const std::string uptimeInDays = buffer;
 
-   // TRANSLATORS: Number of hours in system uptime (singular and plural).
    std::snprintf(buffer, sizeof(buffer),
+                 // TRANSLATORS: Number of hours in system uptime (singular and plural).
                  ngettext("%d hour", "%d hours", static_cast<unsigned long>(uptimeHours)),
                  static_cast<int>(uptimeHours));
    const std::string uptimeInHours = buffer;
 
-   // TRANSLATORS: Number of minutes in system uptime (singular and plural).
    std::snprintf(buffer, sizeof(buffer),
+                 // TRANSLATORS: Number of minutes in system uptime (singular and plural).
                  ngettext("%d minute", "%d minutes", static_cast<unsigned long>(uptimeMins)),
                  static_cast<int>(uptimeMins));
    const std::string uptimeInMinutes = buffer;
 
-   // TRANSLATORS: Number of seconds in system uptime (singular and plural).
    std::snprintf(buffer, sizeof(buffer),
+                 // TRANSLATORS: Number of seconds in system uptime (singular and plural).
                  ngettext("%d second", "%d seconds", static_cast<unsigned long>(uptimeSecs)),
                  static_cast<int>(uptimeSecs));
    const std::string uptimeInSeconds = buffer;
 
-   // TRANSLATORS: Plural uptime components:
-   // {0} = days
-   // {1} = hours
-   // {2} = minutes
-   // {3} = seconds
+   // TRANSLATORS: Table row label for system uptime.
    formatter.add(gettext("Uptime:"),
+                 // TRANSLATORS: Plural uptime components:
+                 // {0} = days
+                 // {1} = hours
+                 // {2} = minutes
+                 // {3} = seconds
                  formatText("{0}, {1}, {2}, and {3}",
                             uptimeInDays, uptimeInHours, uptimeInMinutes, uptimeInSeconds));
 
@@ -546,10 +547,11 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    const std::string codeNameText = !codename.empty() ? (" (" + codename + ")") : "";
    const std::string osLabel      = osName + (!osRelease.empty() ? (" " + osRelease) : "") + codeNameText;
 
-   // TRANSLATORS: Operating system details:
-   // {0} = OS distribution, version, and codename
-   // {1} = kernel release
+   // TRANSLATORS: Table row label for operating system and kernel.
    formatter.add(gettext("Operating System:"),
+                 // TRANSLATORS: Operating system details:
+                 // {0} = OS distribution, version, and codename
+                 // {1} = kernel release
                  formatText("{0} with kernel {1}",
                             osLabel, systemInfo.getString("system_release")));
 
@@ -558,36 +560,44 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    const uint32_t users = systemInfo.getUInt32("system_users");
    const uint32_t cores = systemInfo.getUInt32("system_cores");
 
-   // TRANSLATORS: Number of active processes running on the system.
-   std::snprintf(buffer, sizeof(buffer), gettext("%s processes"),
+   std::snprintf(buffer, sizeof(buffer),
+                 // TRANSLATORS: Number of active processes running on the system (singular and plural).
+                 ngettext("%s process", "%s processes", static_cast<unsigned long>(procs)),
                  formatLocaleNumber(static_cast<uintmax_t>(procs)).c_str());
    const std::string processesString = buffer;
 
-   // TRANSLATORS: Number of logged-in users (singular and plural).
    std::snprintf(buffer, sizeof(buffer),
+                 // TRANSLATORS: Number of logged-in users (singular and plural).
                  ngettext("%s user", "%s users", static_cast<unsigned long>(users)),
                  formatLocaleNumber(static_cast<uintmax_t>(users)).c_str());
    const std::string usersString = buffer;
 
-   // TRANSLATORS: Processor details:
-   // {0} = core count
-   // {1} = CPU machine architecture (e.g. x86_64, aarch64)
-   // {2} = formatted processes count string
-   // {3} = formatted users count string
+   std::snprintf(buffer, sizeof(buffer),
+                 // TRANSLATORS: Number of CPU cores (singular and plural).
+                 ngettext("%s core", "%s cores", static_cast<unsigned long>(cores)),
+                 formatLocaleNumber(static_cast<uintmax_t>(cores)).c_str());
+   const std::string coresString = buffer;
+
+   // TRANSLATORS: Table row label for processor, process count, and user count.
    formatter.add(gettext("Processor:"),
-                 formatText("{0} cores ({1}); {2}; {3}",
-                            formatLocaleNumber(static_cast<uintmax_t>(cores)),
+                 // TRANSLATORS: Processor details:
+                 // {0} = formatted core count string
+                 // {1} = CPU machine architecture (e.g. x86_64, aarch64)
+                 // {2} = formatted processes count string
+                 // {3} = formatted users count string
+                 formatText("{0} ({1}); {2}; {3}",
+                            coresString,
                             systemInfo.getString("system_machine"),
                             processesString,
                             usersString));
 
    // ====== Load ===========================================================
 #if !defined(_WIN32)
-   // TRANSLATORS: System load averages in percent:
-   // 1st argument = 1-minute load average
-   // 2nd argument = 5-minute load average
-   // 3rd argument = 15-minute load average
    std::snprintf(buffer, sizeof(buffer),
+                 // TRANSLATORS: System load averages in percent:
+                 // 1st argument = 1-minute load average
+                 // 2nd argument = 5-minute load average
+                 // 3rd argument = 15-minute load average
                  gettext("%1.1f %% / %1.1f %% / %1.1f %%"),
                  systemInfo.getDouble("system_load_avg1min"),
                  systemInfo.getDouble("system_load_avg5min"),
@@ -677,9 +687,9 @@ static void printSystemInformation(const SystemInfo& systemInfo)
       formatter.add(gettext("Used Swap:"), buffer);
    }
    else {
-      // TRANSLATORS: Table row label for swap, and message when no swap space
-      // is configured.
+      // TRANSLATORS: Table row label for swap space utilization.
       formatter.add(gettext("Used Swap:"),
+                    // TRANSLATORS: Message displayed when no swap space is configured.
                     colors.Inactive + gettext("no swap available!") + colors.Basic);
    }
 
@@ -708,10 +718,10 @@ static void printSystemInformation(const SystemInfo& systemInfo)
             }
 
             char diskBuffer[128];
-            // TRANSLATORS: Disk partition utilization:
-            // 1st argument = percentage used
-            // 2nd argument = mount point path
             std::snprintf(diskBuffer, sizeof(diskBuffer),
+                          // TRANSLATORS: Disk partition utilization:
+                          // 1st argument = percentage used
+                          // 2nd argument = mount point path
                           gettext("%1.0f %% on %s"),
                           percentage,
                           (lrm + mountPoint + rlm).c_str());
@@ -1016,9 +1026,9 @@ int main(int argc, char** argv)
       nowString = getCurrentTimeString();
    }
 
-   // TRANSLATORS: Banner header line displaying the current date and time:
-   // {0} = formatted timestamp
    std::cout << '\n'
+             // TRANSLATORS: Banner header line displaying the current date and time:
+             // {0} = formatted timestamp
              << formatText("System information on {0}", nowString)
              << "\n\n";
 
@@ -1036,12 +1046,15 @@ int main(int argc, char** argv)
       }
       std::cout.flush();
       if(!std::cout) {
-         std::cerr << "ERROR: Failed to write output!\n";
+         // TRANSLATORS: Error message when writing to standard output fails.
+         std::cerr << gettext("ERROR: Failed to write output!") << '\n';
          return 1;
       }
    }
    catch(const std::exception& exception) {
-      std::cerr << "ERROR: " << exception.what() << '\n';
+      // TRANSLATORS: Error message when an unexpected runtime exception occurs:
+      // {0} = exception message
+      std::cerr << formatText("ERROR: {0}", exception.what()) << '\n';
       return 1;
    }
 

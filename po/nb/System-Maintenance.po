@@ -195,3 +195,9 @@ msgstr "Kjører zpool trim ..."
 #: src/System-Maintenance/System-Maintenance:717
 msgid "Done!"
 msgstr "Ferdig!"
+
+msgid "ERROR: Homebrew (brew) is not installed!"
+msgstr "FEIL: Homebrew (brew) er ikke installert!"
+
+msgid "Nothing to do!"
+msgstr "Ingenting å gjøre!"

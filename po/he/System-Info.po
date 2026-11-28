@@ -47,8 +47,8 @@ msgstr ""
 "X-Source-Language: en_GB\n"
 
 #, no-c-format
-msgid "ERROR: Unable to find configuration file {0}!\n"
-msgstr "שגיאה: קובץ התצורה {0} לא נמצא!\n"
+msgid "ERROR: Unable to find configuration file {0}!"
+msgstr "שגיאה: קובץ התצורה {0} לא נמצא!"
 
 #, no-c-format
 msgid "#{0} {1}"
@@ -58,8 +58,8 @@ msgid "SSH Keys:"
 msgstr "מפתחות SSH:"
 
 #, no-c-format
-msgid "ERROR: Unable to find input file {0}!\n"
-msgstr "שגיאה: קובץ הקלט {0} לא נמצא!\n"
+msgid "ERROR: Unable to find input file {0}!"
+msgstr "שגיאה: קובץ הקלט {0} לא נמצא!"
 
 msgid "LTR"
 msgstr "RTL"
@@ -88,8 +88,8 @@ msgid "Processor:"
 msgstr "מעבד:"
 
 #, no-c-format
-msgid "{0} cores ({1}); {2}; {3}"
-msgstr "{0} ליבות ({1}); {2}; {3}"
+msgid "{0} ({1}); {2}; {3}"
+msgstr "{0} ({1}); {2}; {3}"
 
 msgid "Load (1/5/15 min):"
 msgstr "עומס ממוצע (1/5/15 דק'):"
@@ -149,15 +149,27 @@ msgstr "מידע מערכת נכון ל־{0}"
 msgid "You can change this banner in ${configdir}!"
 msgstr "ניתן לשנות באנר זה ב־${configdir}!"
 
-msgid "Welcome on the System"
+msgid "Welcome to the System"
 msgstr "ברוכים הבאים למערכת"
 
 msgid "Welcome to"
 msgstr "ברוכים הבאים אל"
 
 #, c-format
-msgid "%s processes"
-msgstr "%s תהליכים"
+msgid "%s process"
+msgid_plural "%s processes"
+msgstr[0] "תהליך %s"
+msgstr[1] "שני תהליכים (%s)"
+msgstr[2] "%s תהליכים"
+msgstr[3] "%s תהליכים"
+
+#, c-format
+msgid "%s core"
+msgid_plural "%s cores"
+msgstr[0] "ליבה %s"
+msgstr[1] "שתי ליבות (%s)"
+msgstr[2] "%s ליבות"
+msgstr[3] "%s ליבות"
 
 #, c-format
 msgid "%1.1f %% / %1.1f %% / %1.1f %%"
@@ -211,8 +223,9 @@ msgstr[1] "שני משתמשים (%s)"
 msgstr[2] "%s משתמשים"
 msgstr[3] "%s משתמשים"
 
-#~ msgid "ERROR: Unable to find configuration file {0}!"
-#~ msgstr "שגיאה: קובץ התצורה {0} לא נמצא!"
+msgid "ERROR: Failed to write output!"
+msgstr "שגיאה: כתיבת הפלט נכשלה!"
 
-#~ msgid "ERROR: Unable to find input file {0}!"
-#~ msgstr "שגיאה: קובץ הקלט {0} לא נמצא!"
+#, no-c-format, c++-format
+msgid "ERROR: {0}"
+msgstr "שגיאה: {0}"

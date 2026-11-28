@@ -102,8 +102,8 @@ msgstr "Installere Zabbix-agenten?"
 #. ${zabbixConfig} = path to Zabbix configuration file
 #: src/Reset-Machine-ID/Reset-Machine-ID:525
 #, sh-format
-msgid "Apply suggested Zabbix Agent changes in ${zabbixConfig}?"
-msgstr "Bruk foreslåtte Zabbix Agent-endringer i ${zabbixConfig}?"
+msgid "Apply suggested Zabbix agent changes in ${zabbixConfig}?"
+msgstr "Bruke foreslåtte endringer for Zabbix-agenten i ${zabbixConfig}?"
 
 #. TRANSLATORS: Status message shown when user chooses not to apply changes.
 #: src/Reset-Machine-ID/Reset-Machine-ID:539
@@ -188,3 +188,17 @@ msgstr "Genererer ny RSA-nøkkel; dette kan ta litt tid ..."
 #: src/Reset-Machine-ID/Reset-Machine-ID:780
 msgid "Done!"
 msgstr "Ferdig!"
+
+msgid "ERROR: Tried to configure Zabbix agent, but no configuration file found! Check Zabbix agent installation!"
+msgstr "FEIL: Forsøkte å konfigurere Zabbix-agenten, men fant ingen konfigurasjonsfil! Sjekk installasjonen av Zabbix-agenten!"
+
+#, sh-format
+msgid "Trying to reach Zabbix server ${ZABBIX_SERVER} ..."
+msgstr "Prøver å nå Zabbix-tjeneren ${ZABBIX_SERVER} ..."
+
+#, sh-format
+msgid "ERROR: Unable to reach Zabbix server ${ZABBIX_SERVER}!"
+msgstr "FEIL: Kan ikke nå Zabbix-tjeneren ${ZABBIX_SERVER}!"
+
+msgid "ERROR: Something seems to be wrong!"
+msgstr "FEIL: Noe ser ut til å være galt!"

@@ -63,14 +63,14 @@ msgstr "FEHLER: Enhanced/GNU getopt ist erforderlich!"
 #: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:178
 #, sh-format
 msgid "ERROR: Invalid format '${FORMAT}'! Allowed formats: text, python, csv."
-msgstr ""
+msgstr "FEHLER: Ungültiges Format '${FORMAT}'! Erlaubte Formate: text, python, csv."
 
 #. TRANSLATORS: Error message when the specified key directory does not exist:
 #. ${KEY_DIRECTORY} = directory path
 #: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:190
 #, sh-format
 msgid "ERROR: Key directory '${KEY_DIRECTORY}' does not exist!"
-msgstr ""
+msgstr "FEHLER: Schlüsselverzeichnis '${KEY_DIRECTORY}' existiert nicht!"
 
 #. TRANSLATORS: Header for raw public keys section:
 #. ${hostname} = system hostname or FQDN

@@ -49,8 +49,8 @@ msgstr "Bruk:"
 #. 1st %s = input time string
 #. 2nd %s = time format template
 #: src/Unix-Timestamp/time2unixts.cc:501
-#, fuzzy, c-format
-msgid "ERROR: Unable to parse time string \"%s\" with format template \"%s\"!\n"
+#, c-format
+msgid "ERROR: Unable to parse time string \"%s\" with format template \"%s\"!"
 msgstr "FEIL: Kan ikke analysere tidsstrengen «%s» med formatmalen «%s»!"
 
 #. TRANSLATORS: Suffix appended to human-readable timestamp output:

@@ -103,7 +103,9 @@ run_brew () {
    local brewBin
    brewBin="$(env PATH="/opt/homebrew/bin:/usr/local/bin:${PATH}" command -v brew || true)"
    if [ -z "${brewBin}" ] ; then
-      echo >&2 "ERROR: Homebrew (brew) is not installed!"
+      # TRANSLATORS: Error message on macOS when Homebrew (brew) cannot be found.
+      gettext >&2 "ERROR: Homebrew (brew) is not installed!"
+      echo >&2
       exit 1
    fi
    local brewUser="${SUDO_USER:-}"
@@ -263,7 +265,7 @@ elif [ "${ID}" == "darwin" ] ; then
    run_brew update
 
 else
-   echo >&2 "ERROR: Missing repository update case for ${ID}!"
+   echo >&2 "INTERNAL ERROR: Missing repository update case for ${ID}!"
    exit 1
 fi
 
@@ -343,7 +345,7 @@ elif [ "${ID}" == "darwin" ] ; then
    run_brew upgrade
 
 else
-   echo >&2 "ERROR: Missing package update case for ${ID}!"
+   echo >&2 "INTERNAL ERROR: Missing package update case for ${ID}!"
    exit 1
 fi
 
@@ -397,7 +399,7 @@ elif [ "${ID}" == "darwin" ] ; then
    run_brew cleanup
 
 else
-   echo >&2 "ERROR: Missing clean-up case for ${ID}!"
+   echo >&2 "INTERNAL ERROR: Missing clean-up case for ${ID}!"
    exit 1
 fi
 
@@ -535,7 +537,9 @@ if [ "${ID}" == "debian" ] || [ "${ID}" == "ubuntu" ] ; then
             "${toBeRemoved[@]}"
       fi
    else
-      echo "Nothing to do!"
+      # TRANSLATORS: Status message when no obsolete kernel packages need removal.
+      gettext "Nothing to do!"
+      echo
    fi
 fi
 
@@ -769,7 +773,7 @@ if [ "${#filterScripts[@]}" -gt 0 ] ; then
    elif [ "${ID}" == "darwin" ] ; then
       run_brew list --versions | sort >"${fullPackageList}" || true
    else
-      echo >&2 "ERROR: Missing project package versions case for ${ID}!"
+      echo >&2 "INTERNAL ERROR: Missing project package versions case for ${ID}!"
       exit 1
    fi
 

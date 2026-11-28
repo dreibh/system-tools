@@ -470,7 +470,7 @@ if [ "${OLD_HOSTNAME_FQDN}" != "${NEW_HOSTNAME_FQDN}" ] ; then
       echo "/etc/nodename:"
       colordiff /etc/nodename /etc/nodename.updated || differences=$((differences + 1))
    else
-      echo >&2 "ERROR: Missing case!"
+      echo >&2 "INTERNAL ERROR: Missing case!"
    fi
 
    # ====== Apply changes ===================================================
@@ -587,16 +587,24 @@ if [ -n "${ZABBIX_SERVER}" ] ; then
                fi
             fi
          else
-            echo >&2 "ERROR: Tried to configure Zabbix Agent, but no configuration file found! Check Zabbix Agent installation!"
+            # TRANSLATORS: Error message when Zabbix agent config file is still missing after installation.
+            gettext >&2 "ERROR: Tried to configure Zabbix agent, but no configuration file found! Check Zabbix agent installation!"
+            echo >&2
             exit 1
          fi
       fi
    done
 
    if [ "${zabbixSkipped}" -eq 0 ] ; then
-      echo "Trying to reach Zabbix server ${ZABBIX_SERVER} ..."
+      # TRANSLATORS: Progress message before pinging Zabbix server:
+      # ${ZABBIX_SERVER} = hostname or IP address of Zabbix server
+      eval_gettext "Trying to reach Zabbix server \${ZABBIX_SERVER} ..."
+      echo
       if ! ping -c3 -i0.2 "${ZABBIX_SERVER}" ; then
-         echo >&2 "ERROR: Unable to reach Zabbix server ${ZABBIX_SERVER}!"
+         # TRANSLATORS: Error message when Zabbix server does not respond to ping:
+         # ${ZABBIX_SERVER} = hostname or IP address of Zabbix server
+         eval_gettext >&2 "ERROR: Unable to reach Zabbix server \${ZABBIX_SERVER}!"
+         echo >&2
          exit 1
       fi
       if [ ! -e "${zabbixConfig}.orig" ] ; then
@@ -619,7 +627,7 @@ EOF
             # TRANSLATORS: Prompt asking whether to write suggested Zabbix agent
             # configuration:
             # ${zabbixConfig} = path to Zabbix configuration file
-            printf '\x1b[34m%s: %s [yes/no]\x1b[0m ' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Apply suggested Zabbix Agent changes in \${zabbixConfig}?")"
+            printf '\x1b[34m%s: %s [yes/no]\x1b[0m ' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Apply suggested Zabbix agent changes in \${zabbixConfig}?")"
             read -er applyChanges
          fi
          if [ "${applyChanges}" == "yes" ] || [ "${applyChanges}" == "y" ] ; then
@@ -670,7 +678,9 @@ if [ "${SKIP_SSH_CONFIGURATION}" -eq 0 ] && [ -d /etc/ssh ] && command -v ssh >/
    if [ -z "${sshCiphers}" ] || \
       [ -z "${sshMACs}" ] || \
       [ -z "${sshKexAlgorithms}" ] ; then
-      echo >&2 "ERROR: Something seems to be wrong!"
+      # TRANSLATORS: Error message when OpenSSH algorithm query returns an empty set.
+      gettext >&2 "ERROR: Something seems to be wrong!"
+      echo >&2
       echo >&2 "sshCiphers=${sshCiphers}"
       echo >&2 "sshMACs=${sshMACs}"
       echo >&2 "sshKexAlgorithms=${sshKexAlgorithms}"

@@ -618,8 +618,9 @@ int main(int argc, char** argv)
             // TRANSLATORS: Error message when parsing time string fails:
             // 1st %s = input time string
             // 2nd %s = time format template
-            std::fprintf(stderr, gettext("ERROR: Unable to parse time string \"%s\" with format template \"%s\"!\n"),
+            std::fprintf(stderr, gettext("ERROR: Unable to parse time string \"%s\" with format template \"%s\"!"),
                          timeString, timeFormatTemplate);
+            std::fputs("\n", stderr);
             std::exit(1);
          }
 

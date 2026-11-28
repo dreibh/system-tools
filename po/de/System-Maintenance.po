@@ -195,3 +195,9 @@ msgstr "Führe ZFS-Trimming durch ..."
 #: src/System-Maintenance/System-Maintenance:717
 msgid "Done!"
 msgstr "Erledigt!"
+
+msgid "ERROR: Homebrew (brew) is not installed!"
+msgstr "FEHLER: Homebrew (brew) ist nicht installiert!"
+
+msgid "Nothing to do!"
+msgstr "Nichts zu tun!"

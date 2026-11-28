@@ -49,8 +49,8 @@ msgstr "Aufruf:"
 #. 1st %s = input time string
 #. 2nd %s = time format template
 #: src/Unix-Timestamp/time2unixts.cc:501
-#, fuzzy, c-format
-msgid "ERROR: Unable to parse time string \"%s\" with format template \"%s\"!\n"
+#, c-format
+msgid "ERROR: Unable to parse time string \"%s\" with format template \"%s\"!"
 msgstr "FEHLER: Zeitzeichenfolge \"%s\" konnte mit Formatvorlage \"%s\" nicht gelesen werden!"
 
 #. TRANSLATORS: Suffix appended to human-readable timestamp output:

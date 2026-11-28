@@ -58,9 +58,9 @@ msgstr "FEIL: Ugyldig min_delay/max_delay!"
 #. TRANSLATORS: Verbose status message before entering sleep:
 #. {0:1.6f} = sleep duration in seconds (fractional floating point)
 #: src/Random-Sleep/random-sleep.cc:224
-#, fuzzy, no-c-format, c++-format
+#, no-c-format, c++-format
 msgid "Sleeping for {0:1.6f} s ..."
-msgstr "Sover %1.6f s ..."
+msgstr "Sover {0:1.6f} s ..."
 
 #. TRANSLATORS: Verbose status message displayed after sleep duration
 #. completes.

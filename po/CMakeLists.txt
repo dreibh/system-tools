@@ -44,13 +44,14 @@ FOREACH(source IN LISTS sources)
    SET(potFile "${CMAKE_CURRENT_BINARY_DIR}/${textdomain}.pot")
 
    # ====== Common xgettext extraction flags and keywords ===================
+   STRING(REGEX REPLACE "^Copyright \\([Cc]\\) ([0-9-]+ by )?" "" copyrightHolder "${PROJECT_COPYRIGHT}")
    SET(xgettextCommonOptions
       --from-code=utf-8
       --add-comments=TRANSLATORS:
       "--default-domain=${textdomain}"
       "--package-name=${PROJECT_NAME}"
       "--package-version=${PROJECT_VERSION}"
-      "--copyright-holder=${PROJECT_COPYRIGHT}"
+      "--copyright-holder=${copyrightHolder}"
       "--msgid-bugs-address=${PROJECT_BUGTRACKER_URL}"
       --keyword=_
       --keyword=gettext

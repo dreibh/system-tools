@@ -48,8 +48,8 @@ msgstr ""
 #. {1} = system error message (std::strerror)
 #: src/Text-Block/text-block.cc:168
 #, no-c-format, c++-format
-msgid "ERROR: Unable to open output file {0}: {1}!"
-msgstr "FEHLER: Ausgabedatei {0} kann nicht geöffnet werden: {1}!"
+msgid "ERROR: Unable to close output file {0}: {1}!"
+msgstr "FEHLER: Ausgabedatei {0} kann nicht geschlossen werden: {1}!"
 
 #. TRANSLATORS: Error message when deleting broken output file
 #. fails:

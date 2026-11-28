@@ -343,6 +343,9 @@ SCHEME_CAPTION_TEXT="$(scheme_escape_text "${CAPTION_TEXT}")"
 SCHEME_FONT_NAME="$(scheme_escape "${FONT_NAME}")"
 SCHEME_FG_COLOR="$(scheme_escape "${COLOR_FOREGROUND}")"
 SCHEME_BG_COLOR="$(scheme_escape "${COLOR_BACKGROUND}")"
+# TRANSLATORS: Error message when the requested font is not available in GIMP:
+# ${FONT_NAME} = requested font name
+SCHEME_ERR_FONT="$(scheme_escape "$(eval_gettext "ERROR: Font \"\${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!")")"
 
 
 # ====== Call GIMP ==========================================================
@@ -386,7 +389,7 @@ rm -f "${OUTPUT_FILENAME}"
          (set! captionFont (car (gimp-font-get-by-name "${SCHEME_FONT_NAME}")))
          (if (= captionFont -1)
             (begin
-               (gimp-message "ERROR: Font \"${SCHEME_FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!")
+               (gimp-message "${SCHEME_ERR_FONT}")
                (quit 1)
             )
          )

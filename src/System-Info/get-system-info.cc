@@ -46,7 +46,32 @@
 #include <winsock2.h>
 #endif
 
+#if defined(ENABLE_NLS)
+#include <libintl.h>
+#else
+#define gettext(string)                          (string)
+#define ngettext(singular, plural, count)        (((count) == 1) ? (singular) : (plural))
+#define bindtextdomain(domain, directory)        (directory)
+#define bind_textdomain_codeset(domain, codeset) (codeset)
+#define textdomain(domain)                       (domain)
+#endif
+
 #include "package-version.h"
+
+
+// ###### C++20 gettext runtime format helper ################################
+template<typename... Args>
+static std::string formatText(const char* messageIdentifier,
+                              const Args&... arguments)
+{
+   try {
+      return std::vformat(gettext(messageIdentifier),
+                          std::make_format_args(arguments...));
+   }
+   catch(const std::format_error&) {
+      return gettext(messageIdentifier);
+   }
+}
 
 
 // ###### Locale helper to disable the thousands separator ##################
@@ -119,19 +144,27 @@ static bool parseUnsignedVersion(const char* argument, unsigned long& value) noe
 [[ noreturn ]]
 static void usage(const char* program, const int exitCode)
 {
+   // TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+   const bool rtl = (std::string(gettext("LTR")) == "RTL");
    const std::string manpage(std::string("\x1b[1m") +
                              std::filesystem::path(program).stem().string() +
                              std::string("\x1b[0m"));
-   const std::string homepage(std::string("[\x1b[1m\x1b]8;;") +
+   const std::string homepage((rtl ? std::string("\xe2\x80\x8e") : std::string("")) +
+                              std::string("[\x1b[1m\x1b]8;;") +
                               std::string(PROJECT_HOMEPAGE_URL) +
                               "\a" + std::string(PROJECT_HOMEPAGE_URL) + "\a" +
-                              std::string("\x1b]8;;\a\x1b[0m]"));
-   const std::string repository(std::string("[\x1b[1m\x1b]8;;") +
+                              std::string("\x1b]8;;\a\x1b[0m]") +
+                              (rtl ? std::string("\xe2\x80\x8f") : std::string("")));
+   const std::string repository((rtl ? std::string("\xe2\x80\x8e") : std::string("")) +
+                                std::string("[\x1b[1m\x1b]8;;") +
                                 std::string(PROJECT_SOURCE_URL) +
                                 "\a" + std::string(PROJECT_SOURCE_URL) + "\a" +
-                                std::string("\x1b]8;;\a\x1b[0m]"));
+                                std::string("\x1b]8;;\a\x1b[0m]") +
+                                (rtl ? std::string("\xe2\x80\x8f") : std::string("")));
 
-   std::cerr << HEADER("Usage:") << "\n"
+   // TRANSLATORS: Command-line syntax message prefix:
+   // "Usage: <program> [options]".
+   std::cerr << HEADER(gettext("Usage:")) << "\n"
              << CMD(program) << "\n"
                    ENTRY(OPT("-c") " " ARG("version") PIPE OPT("--compatibility") " " ARG("version"))
                    ENTRY(OPT("-A") PIPE OPT("--all"))
@@ -163,8 +196,10 @@ static void usage(const char* program, const int exitCode)
              << CMD(program) << "\n"
                    ENTRY(OPT("-v") PIPE OPT("--version"))
              << "\n"
-             << std::format("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM.",
-                            manpage, homepage, repository) << "\n";
+             // TRANSLATORS: Informational message at the end of usage:
+             // {0} = manpage name, {1} = documentation URL, {2} = repository URL
+             << formatText("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM.",
+                           manpage, homepage, repository) << "\n";
    std::exit(exitCode);
 }
 // ------ END-OF-USAGE-BLOCK ------
@@ -190,6 +225,27 @@ int main(int argc, char** argv)
          // Defaults to std::locale::classic() if C.UTF-8 is unavailable
       }
    }
+
+   // ====== Initialise i18n support ========================================
+#if defined(ENABLE_NLS)
+#if !defined(_WIN32)
+   const char* textdomaindir     = std::getenv("TEXTDOMAINDIR");
+#else
+   char*       textdomaindir     = nullptr;
+   size_t      textdomaindirsize = 0;
+   _dupenv_s(&textdomaindir, &textdomaindirsize, "TEXTDOMAINDIR");
+#endif
+   bindtextdomain("get-system-info",
+                  (((textdomaindir) && (textdomaindir[0] != 0x00)) ?
+                      textdomaindir : PROJECT_LOCALEDIR));
+#if defined(_WIN32)
+   if(textdomaindir) {
+      free(textdomaindir);
+   }
+#endif
+   bind_textdomain_codeset("get-system-info", "UTF-8");
+   textdomain("get-system-info");
+#endif
 
    // ====== Handle arguments ===============================================
    unsigned int compatibilityVersion { LSI_COMPATIBILITY_VERSION };
@@ -309,14 +365,16 @@ int main(int argc, char** argv)
          case 'c': {
             unsigned long parsedVersion = 0;
             if(!parseUnsignedVersion(optarg, parsedVersion)) {
-               std::cerr << "ERROR: Invalid compatibility version \""
-                         << optarg << "\"!\n";
+               // TRANSLATORS: Error message when -c/--compatibility argument is not a valid unsigned integer:
+               // {0} = invalid version argument
+               std::cerr << formatText("ERROR: Invalid compatibility version \"{0}\"!", optarg) << '\n';
                return 1;
             }
             if(parsedVersion > static_cast<unsigned long>(LSI_COMPATIBILITY_VERSION)) {
-               std::cerr << "ERROR: Requested compatibility version "
-                         << parsedVersion << " > available version "
-                         << LSI_COMPATIBILITY_VERSION << "!\n";
+               // TRANSLATORS: Error message when requested compatibility version exceeds supported version:
+               // {0} = requested version, {1} = maximum available version
+               std::cerr << formatText("ERROR: Requested compatibility version {0} > available version {1}!",
+                                       parsedVersion, LSI_COMPATIBILITY_VERSION) << '\n';
                return 1;
             }
             compatibilityVersion = static_cast<unsigned int>(parsedVersion);
@@ -361,12 +419,15 @@ int main(int argc, char** argv)
       systemInfo.print(std::cout);
       std::cout.flush();
       if(!std::cout) {
-         std::cerr << "ERROR: Failed to write output!\n";
+         // TRANSLATORS: Error message when writing to standard output fails.
+         std::cerr << gettext("ERROR: Failed to write output!") << '\n';
          return 1;
       }
    }
    catch(const std::exception& exception) {
-      std::cerr << "ERROR: " << exception.what() << '\n';
+      // TRANSLATORS: Error message when an unexpected runtime exception occurs:
+      // {0} = exception message
+      std::cerr << formatText("ERROR: {0}", exception.what()) << '\n';
       return 1;
    }
 

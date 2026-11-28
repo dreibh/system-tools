@@ -242,7 +242,7 @@ static const std::string& activeOutputDisplayName()
             // TRANSLATORS: Error message when closing output file fails:
             // {0} = output file path
             // {1} = system error message (std::strerror)
-            std::cerr << formatText("ERROR: Unable to open output file {0}: {1}!",
+            std::cerr << formatText("ERROR: Unable to close output file {0}: {1}!",
                                     activeOutputDisplayName(), std::strerror(errno)) << '\n';
             exitCode = 1;
          }

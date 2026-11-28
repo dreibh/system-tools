@@ -67,7 +67,8 @@ fi
 echo -en "${color1}"
 separator " *${icon}" "=" "${icon}* "
 echo
-center "${color1}-- ${color2}$(gettext "Welcome on the System") ${color1}--"
+# TRANSLATORS: Greeting headline printed above the hostname banner.
+center "${color1}-- ${color2}$(gettext "Welcome to the System") ${color1}--"
 
 # ------ Print the hostname FQDN as banner ----------------------------------
 (

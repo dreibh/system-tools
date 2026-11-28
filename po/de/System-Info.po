@@ -44,8 +44,8 @@ msgstr ""
 "X-Source-Language: en_GB\n"
 
 #, no-c-format
-msgid "ERROR: Unable to find configuration file {0}!\n"
-msgstr "FEHLER: Konfigurationsdatei {0} wurde nicht gefunden!\n"
+msgid "ERROR: Unable to find configuration file {0}!"
+msgstr "FEHLER: Konfigurationsdatei {0} wurde nicht gefunden!"
 
 #, no-c-format
 msgid "#{0} {1}"
@@ -55,8 +55,8 @@ msgid "SSH Keys:"
 msgstr "SSH-Schlüssel:"
 
 #, no-c-format
-msgid "ERROR: Unable to find input file {0}!\n"
-msgstr "FEHLER: Eingabedatei {0} wurde nicht gefunden!\n"
+msgid "ERROR: Unable to find input file {0}!"
+msgstr "FEHLER: Eingabedatei {0} wurde nicht gefunden!"
 
 msgid "LTR"
 msgstr "LTR"
@@ -85,8 +85,8 @@ msgid "Processor:"
 msgstr "Prozessor:"
 
 #, no-c-format
-msgid "{0} cores ({1}); {2}; {3}"
-msgstr "{0} Kerne ({1}); {2}; {3}"
+msgid "{0} ({1}); {2}; {3}"
+msgstr "{0} ({1}); {2}; {3}"
 
 msgid "Load (1/5/15 min):"
 msgstr "Last (1/5/15 Min.):"
@@ -146,15 +146,23 @@ msgstr "Systeminformationen Stand {0}"
 msgid "You can change this banner in ${configdir}!"
 msgstr "Dieses Banner kann in ${configdir} geändert werden!"
 
-msgid "Welcome on the System"
+msgid "Welcome to the System"
 msgstr "Willkommen auf dem System"
 
 msgid "Welcome to"
 msgstr "Willkommen bei"
 
 #, c-format
-msgid "%s processes"
-msgstr "%s Prozesse"
+msgid "%s process"
+msgid_plural "%s processes"
+msgstr[0] "%s Prozess"
+msgstr[1] "%s Prozesse"
+
+#, c-format
+msgid "%s core"
+msgid_plural "%s cores"
+msgstr[0] "%s Kern"
+msgstr[1] "%s Kerne"
 
 #, c-format
 msgid "%1.1f %% / %1.1f %% / %1.1f %%"
@@ -198,8 +206,9 @@ msgid_plural "%s users"
 msgstr[0] "%s Benutzer"
 msgstr[1] "%s Benutzer"
 
-#~ msgid "ERROR: Unable to find configuration file {0}!"
-#~ msgstr "FEHLER: Konfigurationsdatei {0} wurde nicht gefunden!"
+msgid "ERROR: Failed to write output!"
+msgstr "FEHLER: Ausgabe konnte nicht geschrieben werden!"
 
-#~ msgid "ERROR: Unable to find input file {0}!"
-#~ msgstr "FEHLER: Eingabedatei {0} wurde nicht gefunden!"
+#, no-c-format, c++-format
+msgid "ERROR: {0}"
+msgstr "FEHLER: {0}"

@@ -427,6 +427,29 @@ SCHEME_BACKGROUND_COLOR="$(scheme_escape "${BACKGROUND_COLOR}")"
 SCHEME_PATTERN_TEXT="$(scheme_escape "${PATTERN_TEXT}")"
 SCHEME_PATTERN_OUTLINE="$(scheme_escape "${PATTERN_OUTLINE}")"
 SCHEME_PATTERN_OVERLAY="$(scheme_escape "${PATTERN_OVERLAY}")"
+# TRANSLATORS: Error message when the requested font is not available in GIMP:
+# ${FONT_NAME} = requested font name
+SCHEME_ERR_FONT="$(scheme_escape "$(eval_gettext "ERROR: Font \"\${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!")")"
+gradientName="${BLEND_GRADIENT_TEXT}"
+# TRANSLATORS: Error message when the requested gradient is not available in GIMP:
+# ${gradientName} = requested gradient name
+SCHEME_ERR_GRADIENT_TEXT="$(scheme_escape "$(eval_gettext "ERROR: Gradient \"\${gradientName}\" is not available! Check installed gradients with gs-list-gradients!")")"
+gradientName="${BLEND_GRADIENT_OUTLINE}"
+# TRANSLATORS: Error message when the requested gradient is not available in GIMP:
+# ${gradientName} = requested gradient name
+SCHEME_ERR_GRADIENT_OUTLINE="$(scheme_escape "$(eval_gettext "ERROR: Gradient \"\${gradientName}\" is not available! Check installed gradients with gs-list-gradients!")")"
+patternName="${PATTERN_TEXT}"
+# TRANSLATORS: Error message when the requested pattern is not available in GIMP:
+# ${patternName} = requested pattern name
+SCHEME_ERR_PATTERN_TEXT="$(scheme_escape "$(eval_gettext "ERROR: Pattern \"\${patternName}\" is not available! Check installed patterns with gs-list-patterns!")")"
+patternName="${PATTERN_OUTLINE}"
+# TRANSLATORS: Error message when the requested pattern is not available in GIMP:
+# ${patternName} = requested pattern name
+SCHEME_ERR_PATTERN_OUTLINE="$(scheme_escape "$(eval_gettext "ERROR: Pattern \"\${patternName}\" is not available! Check installed patterns with gs-list-patterns!")")"
+patternName="${PATTERN_OVERLAY}"
+# TRANSLATORS: Error message when the requested pattern is not available in GIMP:
+# ${patternName} = requested pattern name
+SCHEME_ERR_PATTERN_OVERLAY="$(scheme_escape "$(eval_gettext "ERROR: Pattern \"\${patternName}\" is not available! Check installed patterns with gs-list-patterns!")")"
 
 
 # ====== Call GIMP ==========================================================
@@ -882,7 +905,7 @@ rm -f "${OUTPUT_FILENAME}"
          (set! font (car (gimp-font-get-by-name "${SCHEME_FONT_NAME}")))
          (if (= font -1)
             (begin
-               (gimp-message "ERROR: Font \"${SCHEME_FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!")
+               (gimp-message "${SCHEME_ERR_FONT}")
                (quit 1)
             )
          )
@@ -895,7 +918,7 @@ rm -f "${OUTPUT_FILENAME}"
             (set! blendGradientText (car (gimp-gradient-get-by-name "${SCHEME_BLEND_GRADIENT_TEXT}")))
             (if (= blendGradientText -1)
                (begin
-                  (gimp-message "ERROR: Gradient \"${SCHEME_BLEND_GRADIENT_TEXT}\" is not available! Check installed gradients with gs-list-gradients!")
+                  (gimp-message "${SCHEME_ERR_GRADIENT_TEXT}")
                   (quit 1)
                )
             )
@@ -908,7 +931,7 @@ rm -f "${OUTPUT_FILENAME}"
             (set! blendGradientOutline (car (gimp-gradient-get-by-name "${SCHEME_BLEND_GRADIENT_OUTLINE}")))
             (if (= blendGradientOutline -1)
                (begin
-                  (gimp-message "ERROR: Gradient \"${SCHEME_BLEND_GRADIENT_OUTLINE}\" is not available! Check installed gradients with gs-list-gradients!")
+                  (gimp-message "${SCHEME_ERR_GRADIENT_OUTLINE}")
                   (quit 1)
                )
             )
@@ -921,7 +944,7 @@ rm -f "${OUTPUT_FILENAME}"
             (set! patternText (car (gimp-pattern-get-by-name "${SCHEME_PATTERN_TEXT}")))
             (if (= patternText -1)
                (begin
-                  (gimp-message "ERROR: Pattern \"${SCHEME_PATTERN_TEXT}\" is not available! Check installed patterns with gs-list-patterns!")
+                  (gimp-message "${SCHEME_ERR_PATTERN_TEXT}")
                   (quit 1)
                )
             )
@@ -934,7 +957,7 @@ rm -f "${OUTPUT_FILENAME}"
             (set! patternOutline (car (gimp-pattern-get-by-name "${SCHEME_PATTERN_OUTLINE}")))
             (if (= patternOutline -1)
                (begin
-                  (gimp-message "ERROR: Pattern \"${SCHEME_PATTERN_OUTLINE}\" is not available! Check installed patterns with gs-list-patterns!")
+                  (gimp-message "${SCHEME_ERR_PATTERN_OUTLINE}")
                   (quit 1)
                )
             )
@@ -947,7 +970,7 @@ rm -f "${OUTPUT_FILENAME}"
             (set! patternOverlay (car (gimp-pattern-get-by-name "${SCHEME_PATTERN_OVERLAY}")))
             (if (= patternOverlay -1)
                (begin
-                  (gimp-message "ERROR: Pattern \"${SCHEME_PATTERN_OVERLAY}\" is not available! Check installed patterns with gs-list-patterns!")
+                  (gimp-message "${SCHEME_ERR_PATTERN_OVERLAY}")
                   (quit 1)
                )
             )

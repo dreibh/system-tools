@@ -66,6 +66,7 @@ to also include the GIMP image processing scripts and example files.
 %find_lang configure-grub
 %find_lang der2pem
 %find_lang extract-pem
+%find_lang get-system-info
 %find_lang gimp-scripts
 %find_lang pem2der
 %find_lang print-utf8
@@ -269,7 +270,7 @@ hostname, uptime, CPU, memory statistics, and networking information.
 The output is printed in machine-readable form, which can be evaluated
 in shell scripts for further processing.
 
-%files get-system-info
+%files get-system-info -f get-system-info.lang
 %{_bindir}/get-system-info
 %{_datadir}/bash-completion/completions/get-system-info
 %{_mandir}/man1/get-system-info.1*

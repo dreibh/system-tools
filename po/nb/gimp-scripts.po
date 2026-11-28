@@ -218,3 +218,15 @@ msgstr "FEIL: Miljøvariabelen GIMP3_DIRECTORY er ikke definert!"
 #, sh-format
 msgid "Creating GIMP directory ${GIMP3_DIRECTORY} ..."
 msgstr "Oppretter GIMP-katalogen ${GIMP3_DIRECTORY} ..."
+
+#, sh-format
+msgid "ERROR: Font \"${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!"
+msgstr "FEIL: Skrifttypen «${FONT_NAME}» er ikke tilgjengelig! Sjekk installerte skrifttyper med gs-list-fonts!"
+
+#, sh-format
+msgid "ERROR: Gradient \"${gradientName}\" is not available! Check installed gradients with gs-list-gradients!"
+msgstr "FEIL: Fargeovergangen «${gradientName}» er ikke tilgjengelig! Sjekk installerte fargeoverganger med gs-list-gradients!"
+
+#, sh-format
+msgid "ERROR: Pattern \"${patternName}\" is not available! Check installed patterns with gs-list-patterns!"
+msgstr "FEIL: Mønsteret «${patternName}» er ikke tilgjengelig! Sjekk installerte mønstre med gs-list-patterns!"
