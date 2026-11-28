@@ -36,6 +36,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <displaywidth.h>
 #include <filesystem>
 #include <format>
 #include <fstream>
@@ -262,40 +263,58 @@ static void readConfiguration(const std::string&              customConfiguratio
 
 
 // ###### Locale thousands formatting helper ################################
-static std::string formatLocaleNumber(const uintmax_t value)
+static std::string formatLocaleNumber(const uintmax_t value,
+                                      const bool      isRtl = false)
 {
+   std::string formatted;
    try {
       static const std::locale environmentLocale("");
       std::ostringstream stringStream;
       stringStream.imbue(environmentLocale);
       stringStream << value;
-      return stringStream.str();
+      formatted = stringStream.str();
    }
    catch(...) {
-      return std::to_string(value);
+      formatted = std::to_string(value);
    }
+   if(isRtl) {
+      return "\u200e" + formatted + "\u200f";
+   }
+   return formatted;
 }
 
 
 // ###### Memory string formatting helper ####################################
-static std::string formatMemoryMiB(const uint64_t bytes)
+static std::string formatMemoryMiB(const uint64_t bytes,
+                                   const bool     isRtl = false)
 {
-   const uint64_t mebibytes = bytes / 1048576ULL;
-   std::string formattedString = formatLocaleNumber(static_cast<uintmax_t>(mebibytes));
-   if(formattedString.length() < 6) {
-      formattedString = std::string(6 - formattedString.length(), ' ') + formattedString;
+   const uint64_t    mebibytes = bytes / 1048576ULL;
+   const std::string number    = formatLocaleNumber(static_cast<uintmax_t>(mebibytes), false);
+   const size_t      width     = computeDisplayWidth(number);
+   const std::string padding   = (width < 6) ? std::string(6 - width, ' ') : "";
+
+   if(isRtl) {
+      return "\u200f" + padding + "\u200e" + number + "\u200f";
    }
-   return formattedString;
+   return padding + number;
 }
 
 
 // ###### Percentage string formatting helper ###############################
-static std::string formatPercentage5_1(const double percentage)
+static std::string formatPercentage5_1(const double percentage,
+                                       const bool   isRtl = false)
 {
    const double safePct = std::isfinite(percentage) ? percentage : 0.0;
    char buffer[32];
-   std::snprintf(buffer, sizeof(buffer), "%5.1f", safePct);
-   return buffer;
+   std::snprintf(buffer, sizeof(buffer), "%.1f", safePct);
+   const std::string number  = buffer;
+   const size_t      width   = computeDisplayWidth(number);
+   const std::string padding = (width < 5) ? std::string(5 - width, ' ') : "";
+
+   if(isRtl) {
+      return "\u200f" + padding + "\u200e" + number + "\u200f";
+   }
+   return padding + number;
 }
 
 
@@ -493,7 +512,7 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    const uint32_t uptimeMins  = systemInfo.getUInt32("uptime_mins");
    const uint32_t uptimeSecs  = systemInfo.getUInt32("uptime_secs");
 
-   char buffer[256];
+   char buffer[512];
    std::snprintf(buffer, sizeof(buffer),
                  // TRANSLATORS: Number of days in system uptime (singular and plural).
                  ngettext("%s day", "%s days", static_cast<unsigned long>(uptimeDays)),
@@ -553,7 +572,8 @@ static void printSystemInformation(const SystemInfo& systemInfo)
                  // {0} = OS distribution, version, and codename
                  // {1} = kernel release
                  formatText("{0} with kernel {1}",
-                            osLabel, systemInfo.getString("system_release")));
+                            lrm + osLabel + lrm,
+                            lrm + systemInfo.getString("system_release") + lrm));
 
    // ====== Processor ======================================================
    const uint32_t procs = systemInfo.getUInt32("system_procs");
@@ -670,19 +690,19 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    // 4th %s = free percentage
    const char* memoryFormat = gettext("%s MiB of %s MiB (%s MiB available: %s %%)");
    std::snprintf(buffer, sizeof(buffer), memoryFormat,
-                 formatMemoryMiB(systemInfo.getUInt64("system_mem_used")).c_str(),
-                 formatMemoryMiB(systemInfo.getUInt64("system_mem_total")).c_str(),
-                 formatMemoryMiB(systemInfo.getUInt64("system_mem_free")).c_str(),
-                 formatPercentage5_1(systemInfo.getDouble("system_mem_freepct")).c_str());
+                 formatMemoryMiB(systemInfo.getUInt64("system_mem_used"), isRtl).c_str(),
+                 formatMemoryMiB(systemInfo.getUInt64("system_mem_total"), isRtl).c_str(),
+                 formatMemoryMiB(systemInfo.getUInt64("system_mem_free"), isRtl).c_str(),
+                 formatPercentage5_1(systemInfo.getDouble("system_mem_freepct"), isRtl).c_str());
    // TRANSLATORS: Table row label for physical RAM utilization.
    formatter.add(gettext("Used Memory:"), buffer);
 
    if(systemInfo.getUInt64("system_swap_total") > 0) {
       std::snprintf(buffer, sizeof(buffer), memoryFormat,
-                    formatMemoryMiB(systemInfo.getUInt64("system_swap_used")).c_str(),
-                    formatMemoryMiB(systemInfo.getUInt64("system_swap_total")).c_str(),
-                    formatMemoryMiB(systemInfo.getUInt64("system_swap_free")).c_str(),
-                    formatPercentage5_1(systemInfo.getDouble("system_swap_freepct")).c_str());
+                    formatMemoryMiB(systemInfo.getUInt64("system_swap_used"), isRtl).c_str(),
+                    formatMemoryMiB(systemInfo.getUInt64("system_swap_total"), isRtl).c_str(),
+                    formatMemoryMiB(systemInfo.getUInt64("system_swap_free"), isRtl).c_str(),
+                    formatPercentage5_1(systemInfo.getDouble("system_swap_freepct"), isRtl).c_str());
       // TRANSLATORS: Table row label for swap space utilization.
       formatter.add(gettext("Used Swap:"), buffer);
    }
