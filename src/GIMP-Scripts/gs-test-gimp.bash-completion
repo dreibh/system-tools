@@ -42,6 +42,7 @@ _gs_test_gimp()
    else
       COMPREPLY=()
       cur="${COMP_WORDS[COMP_CWORD]}"
+      # shellcheck disable=SC2034
       prev="${COMP_WORDS[COMP_CWORD-1]}"
       words=("${COMP_WORDS[@]}")
       cword="${COMP_CWORD}"

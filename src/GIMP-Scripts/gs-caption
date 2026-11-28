@@ -77,6 +77,45 @@ EOF
 # ------ END-OF-USAGE-BLOCK ------
 
 
+# ###### Escape string for TinyScheme double-quoted literal #################
+scheme_escape () {
+   local value="$1"
+   value="${value//\\/\\\\}"
+   value="${value//\"/\\\"}"
+   printf '%s' "${value}"
+}
+
+
+# ###### Escape caption text for TinyScheme (preserving \n line breaks) #####
+scheme_escape_text () {
+   local value="$1"
+   local result=""
+   local i=0 len=${#value} ch next
+   while (( i < len )) ; do
+      ch="${value:i:1}"
+      if [ "${ch}" = '"' ] ; then
+         result+='\"'
+         i=$((i + 1))
+      elif [ "${ch}" = "\\" ] ; then
+         if (( i + 1 < len )) ; then
+            next="${value:i+1:1}"
+            if [ "${next}" = "n" ] || [ "${next}" = "t" ] ; then
+               result+="\\${next}"
+               i=$((i + 2))
+               continue
+            fi
+         fi
+         result+="\\\\"
+         i=$((i + 1))
+      else
+         result+="${ch}"
+         i=$((i + 1))
+      fi
+   done
+   printf '%s' "${result}"
+}
+
+
 
 # ###### Main program #######################################################
 
@@ -100,19 +139,17 @@ case "${UNAME}" in
       GETOPT="$(PATH="/usr/gnu/bin:${PATH}" command -v getopt || true)"
       ;;
    Darwin)
-      GETOPT="$(env PATH="/opt/homebrew/opt/gnu-getopt/bin:${PATH}" command -v getopt || true)"
+      GETOPT="$(env PATH="/opt/homebrew/opt/gnu-getopt/bin:/usr/local/opt/gnu-getopt/bin:${PATH}" command -v getopt || true)"
       ;;
    *)
       GETOPT="$(command -v getopt || true)"
       ;;
 esac
-if "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]]; then
+if [[ -z "${GETOPT}" ]] || "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]] ; then
    echo >&2 "ERROR: Enhanced/GNU getopt is required!"
    exit 1
 fi
-options="$(${GETOPT} -o F:S:f:b:t:wqhv --long font-name:,font-size:,foreground:,background:,transparency:,verbose,quiet,help,version -a -- "$@")"
-# shellcheck disable=SC2181
-if [[ $? -ne 0 ]]; then
+if ! options="$("${GETOPT}" -o F:S:f:b:t:wqhv --long font-name:,font-size:,foreground:,background:,transparency:,verbose,quiet,help,version -a -- "$@")" ; then
    usage "$0" 1
 fi
 eval set -- "${options}"
@@ -120,7 +157,7 @@ eval set -- "${options}"
 COLOR_FOREGROUND="#02266b"   # Dark Blue
 COLOR_BACKGROUND="#ffd700"   # Gold
 FONT_NAME="Noto Sans Bold"
-FONT_SIZE="50"
+FONT_SIZE=50
 TRANSPARENCY=25              # in %
 VERBOSE=0
 while [ $# -gt 0 ] ; do
@@ -132,15 +169,16 @@ while [ $# -gt 0 ] ; do
       -S | --font-size)
          FONT_SIZE="$2"
          shift
-         if [[ ! "${FONT_SIZE}" =~ ^[0-9]+$ ]] || [ "${FONT_SIZE}" -lt 1 ] || [ "${FONT_SIZE}" -gt 100 ] ; then
+         if [[ ! "${FONT_SIZE}" =~ ^[0-9]+$ ]] || (( 10#${FONT_SIZE} < 1 )) || (( 10#${FONT_SIZE} > 100 )) ; then
             echo >&2 "ERROR: Invalid value ${FONT_SIZE} for -S|--font-size!"
             exit 1
          fi
+         FONT_SIZE=$((10#${FONT_SIZE}))
          ;;
       -f | --foreground)
          COLOR_FOREGROUND="$2"
          shift
-         if [[ ! "${COLOR_FOREGROUND}" =~ ^#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]$ ]] ; then
+         if [[ ! "${COLOR_FOREGROUND}" =~ ^#[0-9a-fA-F]{6}$ ]] ; then
             echo >&2 "ERROR: Invalid value ${COLOR_FOREGROUND} for -f|--foreground!"
             exit 1
          fi
@@ -148,7 +186,7 @@ while [ $# -gt 0 ] ; do
       -b | --background)
          COLOR_BACKGROUND="$2"
          shift
-         if [[ ! "${COLOR_BACKGROUND}" =~ ^#[0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]$ ]] ; then
+         if [[ ! "${COLOR_BACKGROUND}" =~ ^#[0-9a-fA-F]{6}$ ]] ; then
             echo >&2 "ERROR: Invalid value ${COLOR_BACKGROUND} for -b|--background!"
             exit 1
          fi
@@ -156,10 +194,11 @@ while [ $# -gt 0 ] ; do
       -t | --transparency)
          TRANSPARENCY="$2"
          shift
-         if [[ ! "${TRANSPARENCY}" =~ ^[0-9]+$ ]] || [ "${TRANSPARENCY}" -lt 0 ] || [ "${TRANSPARENCY}" -gt 100 ]; then
+         if [[ ! "${TRANSPARENCY}" =~ ^[0-9]+$ ]] || (( 10#${TRANSPARENCY} > 100 )) ; then
             echo >&2 "ERROR: Invalid value ${TRANSPARENCY} for -t|--transparency!"
             exit 1
          fi
+         TRANSPARENCY=$((10#${TRANSPARENCY}))
          ;;
       -w | --verbose)
          VERBOSE=1
@@ -182,8 +221,8 @@ while [ $# -gt 0 ] ; do
          echo >&2 "INTERNAL ERROR: Unhandled option $1!"
          exit 1
          ;;
-  esac
-  shift
+   esac
+   shift
 done
 
 if [ $# -ne 4 ] ; then
@@ -194,17 +233,21 @@ CAPTION_WIDTH="$2"
 CAPTION_HEIGHT="$3"
 CAPTION_TEXT="$4"
 
-if [[ ! "${CAPTION_WIDTH}" =~ ^([0-9]+)$ ]] || [ "${CAPTION_WIDTH}" -lt 1 ]; then
+if [[ ! "${CAPTION_WIDTH}" =~ ^[0-9]+$ ]] || (( 10#${CAPTION_WIDTH} < 1 )) ; then
    echo >&2 "ERROR: Invalid caption width!"
    exit 1
 fi
-if [[ ! "${CAPTION_HEIGHT}" =~ ^([0-9]+)$ ]] || [ "${CAPTION_HEIGHT}" -lt 1 ]; then
+CAPTION_WIDTH=$((10#${CAPTION_WIDTH}))
+
+if [[ ! "${CAPTION_HEIGHT}" =~ ^[0-9]+$ ]] || (( 10#${CAPTION_HEIGHT} < 1 )) ; then
    echo >&2 "ERROR: Invalid caption height!"
    exit 1
 fi
+CAPTION_HEIGHT=$((10#${CAPTION_HEIGHT}))
 
 
 # ====== Detect GIMP, and determine version-specific call options ===========
+GIMP_CONSOLE=""
 case "${UNAME}" in
    OpenBSD)
       for version in 3.6 3.4 3.2 3.0 2.8 2.6 ; do
@@ -215,12 +258,13 @@ case "${UNAME}" in
       done
       ;;
    Darwin)
-      GIMP_CONSOLE="$(command -v gimp-console || command -v /Applications/GIMP.app/Contents/MacOS/gimp-console-3 || true)"
+      GIMP_CONSOLE="$(command -v gimp-console || command -v /Applications/GIMP.app/Contents/MacOS/gimp-console-3 || command -v /Applications/GIMP.app/Contents/MacOS/gimp-console || true)"
       ;;
    *)
       GIMP_CONSOLE="$(command -v gimp-console || true)"
+      ;;
 esac
-if [ "${GIMP_CONSOLE}" = "" ] ; then
+if [ -z "${GIMP_CONSOLE}" ] ; then
    echo >&2 "ERROR: GIMP is not installed! Try:"
    echo >&2 " * Ubuntu/Debian: sudo apt install -y gimp"
    echo >&2 " * Fedora:        sudo dnf install -y gimp"
@@ -229,23 +273,28 @@ if [ "${GIMP_CONSOLE}" = "" ] ; then
    echo >&2 " * FreeBSD:       sudo pkg install -y gimp3-app"
    echo >&2 " * NetBSD:        sudo pkgin -y install gimp"
    echo >&2 " * OpenBSD:       sudo pkg_add \"\$(pkg_info -z \"gimp->=3\")\""
-   echo >&2 " * Solaris        sudo pkg install gimp"
+   echo >&2 " * Solaris:       sudo pkg install gimp"
    echo >&2 " * Apple:         brew install gimp"
    exit 1
 fi
-GIMP_VERSION="$(LC_ALL=C.UTF-8 "${GIMP_CONSOLE}" --version | sed -e 's/GNU Image Manipulation Program version //')"
+GIMP_VERSION="$(LC_ALL=C "${GIMP_CONSOLE}" --version | sed -e 's/GNU Image Manipulation Program version //')"
 if [[ "${GIMP_VERSION}" =~ ^[012] ]] ; then
    # GIMP 2.x:
-   GIMP_OPTIONS="--new-instance --no-interface --no-splash --batch-interpreter plug-in-script-fu-eval --batch -"
+   GIMP_OPTIONS=(--new-instance --no-interface --no-splash --batch-interpreter plug-in-script-fu-eval --batch -)
 else
    # GIMP 3.x:
-   GIMP_OPTIONS="--quit --new-instance --no-interface --no-splash --batch-interpreter plug-in-script-fu-eval --batch -"
+   GIMP_OPTIONS=(--quit --new-instance --no-interface --no-splash --batch-interpreter plug-in-script-fu-eval --batch -)
 fi
+
+SCHEME_OUTPUT="$(scheme_escape "${OUTPUT_FILENAME}")"
+SCHEME_CAPTION_TEXT="$(scheme_escape_text "${CAPTION_TEXT}")"
+SCHEME_FONT_NAME="$(scheme_escape "${FONT_NAME}")"
+SCHEME_FG_COLOR="$(scheme_escape "${COLOR_FOREGROUND}")"
+SCHEME_BG_COLOR="$(scheme_escape "${COLOR_BACKGROUND}")"
 
 
 # ====== Call GIMP ==========================================================
 rm -f "${OUTPUT_FILENAME}"
-# shellcheck disable=SC2086
 ( cat <<EOF
 
 ; GIMP 2.8 compatibility:
@@ -254,26 +303,25 @@ rm -f "${OUTPUT_FILENAME}"
 
 (let*
    ; ------ Initialise ------------------------------------------------------
-   ((outputFileName   "${OUTPUT_FILENAME}")
-    (captionText      "${CAPTION_TEXT}")
+   ((outputFileName   "${SCHEME_OUTPUT}")
+    (captionText      "${SCHEME_CAPTION_TEXT}")
     (captionWidth     ${CAPTION_WIDTH})
     (captionHeight    ${CAPTION_HEIGHT})
-    (captionFont)
-    (captionFontSize  (/ (* ${FONT_SIZE} captionHeight) 100))
+    (isGimp3          (not (defined? 'gimp-image-get-active-layer)))
+    (captionFont      -1)
+    (captionFontSize  (max 1 (/ (* ${FONT_SIZE} captionHeight) 100)))
     (captionOpacity   (- 100 ${TRANSPARENCY}))
-    (captionFGColor   "${COLOR_FOREGROUND}")
-    (captionBGColor   "${COLOR_BACKGROUND}")
+    (captionFGColor   "${SCHEME_FG_COLOR}")
+    (captionBGColor   "${SCHEME_BG_COLOR}")
     (theText)
     (image (car (gimp-image-new captionWidth captionHeight RGB)))
-    ; (layer1 (car (gimp-layer-new image captionWidth captionHeight RGBA-IMAGE "Layer 1" captionOpacity LAYER-MODE-NORMAL-LEGACY)))
-    (layer1           (if (not (defined? 'gimp-image-get-active-layer))
+    (layer1           (if isGimp3
                          ; New GIMP 3.0 API:
                          (car (gimp-layer-new image "Layer 1" captionWidth captionHeight RGBA-IMAGE captionOpacity LAYER-MODE-NORMAL-LEGACY))
                          ; Old GIMP 2.x API:
                          (car (gimp-layer-new image captionWidth captionHeight RGBA-IMAGE "Layer 1" captionOpacity LAYER-MODE-NORMAL-LEGACY))
                       ))
-    ; (layer2 (car (gimp-layer-new image captionWidth captionHeight RGBA-IMAGE "Layer 2" 100 LAYER-MODE-NORMAL-LEGACY)))
-    (layer2           (if (not (defined? 'gimp-image-get-active-layer))
+    (layer2           (if isGimp3
                          ; New GIMP 3.0 API:
                          (car (gimp-layer-new image "Layer 2" captionWidth captionHeight RGBA-IMAGE 100 LAYER-MODE-NORMAL-LEGACY))
                          ; Old GIMP 2.x API:
@@ -281,14 +329,17 @@ rm -f "${OUTPUT_FILENAME}"
                       ))
    )
 
-   (if (not (defined? 'gimp-image-get-active-layer))
-      (set! captionFont (car (gimp-font-get-by-name "${FONT_NAME}")))
-      (set! captionFont "${FONT_NAME}"))
-   ; (newline) (display "captionFont=") (display captionFont) (newline)
-   (if (and (not (defined? 'gimp-image-get-active-layer)) (= captionFont -1)) (
-      (gimp-message "ERROR: Font \"${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!")
-      (quit FALSE)
-   ))
+   (if isGimp3
+      (begin
+         (set! captionFont (car (gimp-font-get-by-name "${SCHEME_FONT_NAME}")))
+         (if (= captionFont -1)
+            (begin
+               (gimp-message "ERROR: Font \"${SCHEME_FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!")
+               (quit 1)
+            )
+         )
+      )
+      (set! captionFont "${SCHEME_FONT_NAME}"))
 
    ; ------ Generate caption ------------------------------------------------
    (gimp-image-insert-layer image layer1 -1 0)
@@ -299,23 +350,22 @@ rm -f "${OUTPUT_FILENAME}"
 
    (if (defined? 'gimp-drawable-merge-new-filter)
       (begin  ; New GIMP >= 3.0 API:
-         (set! theText (car (gimp-text-font image layer2 0 0 captionText 0 TRUE captionFontSize captionFont) ))
+         (set! theText (car (gimp-text-font image layer2 0 0 captionText 0 TRUE captionFontSize captionFont)))
          (gimp-layer-set-offsets
             theText
             (/ (- captionWidth  (car (gimp-drawable-get-width  theText))) 2)
             (/ (- captionHeight (car (gimp-drawable-get-height theText))) 2))
       )
       (begin  ; Old GIMP < 3.0 API:
-         (set! theText (car (gimp-text-fontname image layer2 0 0 captionText 0 TRUE captionFontSize PIXELS captionFont) ) )
+         (set! theText (car (gimp-text-fontname image layer2 0 0 captionText 0 TRUE captionFontSize PIXELS captionFont)))
          (gimp-layer-set-offsets
-           theText
-           (/ (- captionWidth  (car (gimp-drawable-width  theText))) 2)
-           (/ (- captionHeight (car (gimp-drawable-height theText))) 2))
+            theText
+            (/ (- captionWidth  (car (gimp-drawable-width  theText))) 2)
+            (/ (- captionHeight (car (gimp-drawable-height theText))) 2))
       )
    )
 
    (gimp-image-merge-visible-layers image CLIP-TO-IMAGE)
-   ; (gimp-display-new image)
 
    ; ------ Save result -----------------------------------------------------
    (if (defined? 'gimp-drawable-merge-new-filter)
@@ -352,12 +402,12 @@ rm -f "${OUTPUT_FILENAME}"
 )
 (gimp-quit TRUE)
 EOF
-) | env LC_ALL=C.UTF-8 HOME=/tmp "${GIMP_CONSOLE}" ${GIMP_OPTIONS} 2>&1 | \
+) | env LC_ALL=C.UTF-8 HOME=/tmp "${GIMP_CONSOLE}" "${GIMP_OPTIONS[@]}" 2>&1 | \
 (
-   if [ ${VERBOSE} -ne 0 ] ; then
+   if [ "${VERBOSE}" -ne 0 ] ; then
       cat
    else
-      grep -vE "^ts>|(#t)|^Copyright|Welcome to (GIMP|TinyScheme)|^using gegl copy|^gimp_color_transform_new: using babl|scriptfu-WARNING|-WARNING|^Warning: Unknown input_id|^Failed to parse tag cache|^Please use named arguments:|^script quit with code:|^GIMP is started|^$" || true
+      grep -vE "^ts>|^\(#t\)$|^#t$|^Copyright|Welcome to (GIMP|TinyScheme)|^using gegl copy|^gimp_color_transform_new: using babl|-WARNING|^Warning: Unknown input_id|^Failed to parse tag cache|^Please use named arguments:|^script quit with code:|^GIMP is started|^$" || true
    fi
 )
 

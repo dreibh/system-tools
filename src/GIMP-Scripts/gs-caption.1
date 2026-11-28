@@ -28,7 +28,7 @@
 .\" Contact: thomas.dreibholz@gmail.com
 .\"
 .\" ###### Setup ############################################################
-.Dd October 17, 2026
+.Dd November 28, 2026
 .Dt gs\-caption 1
 .Os gs\-caption
 .\" ###### Name #############################################################
@@ -67,21 +67,20 @@ configurable.
 The following arguments and options are available:
 .Bl -tag -width indent
 .It Ar output\_filename
-The name for the output image to be written.
-Any format supported by GIMP can be used.
-The format will be detected by the provided file name extension (e.g. .jpeg, .png, .webp, .pdf, ...).
+The name for the output image to be written (saved in PNG format).
 An existing output file will be overwritten.
 .It Ar caption\_width
-The width of the image to be generated.
+The width of the image to be generated, in pixels (positive integer).
 .It Ar caption\_height
-The height of the image to be generated.
+The height of the image to be generated, in pixels (positive integer).
 .It Ar caption\_text
 The caption text.
 .It Fl F Ar font | Fl \-font\-name Ar font
 Specifies the font and style to be used.
-Font and style are space separated, e.g. \[dq]URW Gothic Book Oblique\[dq] for font \[dq]URW Gothic\[dq] in style \[dq]URW Gothic Book Oblique\[dq].
+Font and style are space separated, e.g. \[dq]URW Gothic Book Oblique\[dq] for font \[dq]URW Gothic\[dq] in style \[dq]Book Oblique\[dq].
 The available font/style combinations can be listed with
-.Xr gs\-list\-fonts 1.
+.Xr gs\-list\-fonts 1 .
+Default: Noto Sans Bold.
 .It Fl S Ar percentage | Fl \-font\-size Ar percentage
 Specifies the font size, in percentage of the caption height.
 Range: 1\-100.

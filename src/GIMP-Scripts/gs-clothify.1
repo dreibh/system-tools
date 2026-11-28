@@ -28,7 +28,7 @@
 .\" Contact: thomas.dreibholz@gmail.com
 .\"
 .\" ###### Setup ############################################################
-.Dd October 17, 2026
+.Dd November 28, 2026
 .Dt gs\-clothify 1
 .Os gs\-clothify
 .\" ###### Name #############################################################
@@ -73,9 +73,7 @@ The input image.
 Any format supported by GIMP can be used.
 The format will be detected automatically.
 .It Ar output\_filename
-The name for the output image to be written.
-Any format supported by GIMP can be used.
-The format will be detected by the provided file name extension (e.g. .jpeg, .png, .webp, .pdf, ...).
+The name for the output image to be written (saved in PNG format).
 An existing output file will be overwritten.
 .It Fl X Ar value | Fl \-blur\-x Ar value
 Sets the blur X parameter for the \[dq]Clothify\[dq] filter. Range: 3\-100. Default: 3.
@@ -105,11 +103,11 @@ tool exits with 0 on success, and >0 in case of an error.
 .Sh EXAMPLES
 .Bl -bullet
 .It
-gs\-clothify Bergen.jpeg Bergen\-Clothify.jpeg
+gs\-clothify Bergen.jpeg Bergen\-Clothify.png
 .It
-gs\-clothify Bergen.jpeg Bergen\-Clothify\-with\-Border8.jpeg \-\-depth 8 \-\-verbose
+gs\-clothify Bergen.jpeg Bergen\-Clothify\-with\-Depth8.png \-\-depth 8 \-\-verbose
 .It
-gs\-clothify Bergen.jpeg Bergen\-Clothify\-with\-Depth5.jpeg \-D 5
+gs\-clothify Bergen.jpeg Bergen\-Clothify\-with\-Depth5.png \-D 5
 .It
 gs\-clothify \-\-help
 .It
