@@ -1,7 +1,7 @@
 # Maintainer: Thomas Dreibholz <thomas.dreibholz@gmail.com>
 pkgname=td-system-tools
-pkgver=2.7.15
-pkgrel=1
+pkgver=3.0.0
+pkgrel=0
 pkgdesc="Tools for basic system management"
 url="https://www.nntb.no/~dreibh/system-tools/"
 arch="all"
@@ -11,10 +11,17 @@ makedepends="
 	cmake
 	g++
 	gcc
+	gettext
 	gettext-dev
 	linux-headers
 	ninja
 	openssl-dev
+"
+checkdepends="
+	bash
+	openssh-keygen
+	openssl
+	util-linux-misc
 "
 subpackages="
 	libdisplaywidth:_libdisplaywidth
@@ -53,6 +60,11 @@ build() {
 	cmake --build build
 }
 
+check() {
+	cd "$builddir"
+	ctest --test-dir build --output-on-failure -LE network
+}
+
 package() {
 	cd "$builddir"
 	DESTDIR="$pkgdir" cmake --install build
@@ -69,8 +81,8 @@ package() {
 					if [ "$(head -c 2 "$f" 2>/dev/null | tr -d "\0")" = "#!" ] ; then
 						sed -i \
 							-e "s|^#!/usr/bin/env bash|#!/bin/bash|" \
-							-e "s|^#!/usr/bin/env python3|#!/bin/python3|" \
-							-e "s|^#!/usr/bin/env Rscript|#!/bin/Rscript|" \
+							-e "s|^#!/usr/bin/env python3|#!/usr/bin/python3|" \
+							-e "s|^#!/usr/bin/env Rscript|#!/usr/bin/Rscript|" \
 							"$f"
 					fi
 				done
@@ -102,7 +114,7 @@ _libsysteminfo() {
 
 _system_info() {
 	pkgdesc="Print basic system information and banners"
-	depends="$pkgname-print-utf8=$pkgver-r$pkgrel bash figlet gettext mbuffer"
+	depends="$pkgname-print-utf8=$pkgver-r$pkgrel bash figlet gettext"
 
 	mkdir -p "$subpkgdir"/usr/bin "$subpkgdir"/usr/share "$subpkgdir"/etc
 	mv "$pkgdir"/usr/bin/System-Info "$subpkgdir"/usr/bin/
@@ -121,7 +133,7 @@ _get_system_info() {
 
 _system_maintenance() {
 	pkgdesc="Perform basic system maintenance"
-	depends="bash gettext sudo"
+	depends="bash findutils gettext sudo util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin "$subpkgdir"/etc
 	mv "$pkgdir"/usr/bin/System-Maintenance "$subpkgdir"/usr/bin/
@@ -130,7 +142,7 @@ _system_maintenance() {
 
 _reset_machine_id() {
 	pkgdesc="Reset machine identity state"
-	depends="bash gettext sudo util-linux"
+	depends="bash findutils gettext sudo util-linux"
 
 	mkdir -p "$subpkgdir"/usr/bin
 	mv "$pkgdir"/usr/bin/Reset-Machine-ID "$subpkgdir"/usr/bin/
@@ -138,7 +150,7 @@ _reset_machine_id() {
 
 _fingerprint_ssh_keys() {
 	pkgdesc="Print SSH key fingerprints"
-	depends="bash gettext"
+	depends="bash findutils gettext openssh-keygen util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin
 	mv "$pkgdir"/usr/bin/Fingerprint-SSH-Keys "$subpkgdir"/usr/bin/
@@ -146,7 +158,7 @@ _fingerprint_ssh_keys() {
 
 _configure_grub() {
 	pkgdesc="Helper tool to adjust GRUB configuration"
-	depends="bash gettext"
+	depends="bash gettext util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin "$subpkgdir"/usr/share
 	mv "$pkgdir"/usr/bin/configure-grub "$subpkgdir"/usr/bin/
@@ -178,7 +190,7 @@ _unixtimestamp_tools() {
 
 _try_hard() {
 	pkgdesc="Make multiple trials to successfully run a command"
-	depends="bash gettext"
+	depends="$pkgname-random-sleep=$pkgver-r$pkgrel bash gettext util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin
 	mv "$pkgdir"/usr/bin/try-hard "$subpkgdir"/usr/bin/
@@ -193,7 +205,7 @@ _random_sleep() {
 
 _x509_tools() {
 	pkgdesc="X.509 certificate handling tools"
-	depends="$pkgname-print-utf8=$pkgver-r$pkgrel $pkgname-text-block=$pkgver-r$pkgrel bash gettext openssl util-linux"
+	depends="$pkgname-print-utf8=$pkgver-r$pkgrel $pkgname-text-block=$pkgver-r$pkgrel bash gettext openssl util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin "$subpkgdir"/usr/share/system-tools
 	mv "$pkgdir"/usr/bin/check-certificate "$subpkgdir"/usr/bin/
@@ -211,7 +223,7 @@ _x509_tools() {
 
 _gimp_scripts() {
 	pkgdesc="GIMP image processing scripts"
-	depends="bash fontconfig gimp graphicsmagick util-linux"
+	depends="bash findutils fontconfig gettext gimp graphicsmagick util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin
 	mv "$pkgdir"/usr/bin/gs-* "$subpkgdir"/usr/bin/
@@ -225,12 +237,14 @@ _gimp_scripts_examples() {
 }
 
 _basic() {
-	pkgdesc="Metapackage for basic system tools sub-packages"
+	pkgdesc="Metapackage for basic System-Tools sub-packages"
 
 	install_if="$pkgname=$pkgver-r$pkgrel"
 
 	depends="
 		$pkgname-fingerprint-ssh-keys=$pkgver-r$pkgrel
+		$pkgname-get-system-info=$pkgver-r$pkgrel
+		$pkgname-print-utf8=$pkgver-r$pkgrel
 		$pkgname-random-sleep=$pkgver-r$pkgrel
 		$pkgname-reset-machine-id=$pkgver-r$pkgrel
 		$pkgname-system-info=$pkgver-r$pkgrel
@@ -244,7 +258,7 @@ _basic() {
 }
 
 _complete() {
-	pkgdesc="Metapackage for complete system tools sub-packages"
+	pkgdesc="Metapackage for all System-Tools sub-packages"
 	depends="
 		$pkgname-basic=$pkgver-r$pkgrel
 		$pkgname-gimp-scripts=$pkgver-r$pkgrel
@@ -254,5 +268,5 @@ _complete() {
 }
 
 sha512sums="
-77ed158e7e18ca64ef8c5050b8668300338541fa25a2b18f19b49b52c8fd7074e9c161c533da4fb78ed08a23596177ceece932610961d37821a3fc6abeb78d1d  td-system-tools-2.7.15.tar.xz
+dbe22579a00f8b8d5e405eafdb8da27a932255547623e476fe5f24325053322357f7e8cc862005a9fdf1a2fe83f41c88a12220022e3c701995ee60d240663cf0  td-system-tools-3.0.0.tar.xz
 "
