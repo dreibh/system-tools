@@ -49,10 +49,15 @@ color2="\x1b[38;2;33;27;87m"    # SimulaMet dark blue: #211B57
 # color2="\x1b[31m"
 
 # ------ Get an UTF-8 icon --------------------------------------------------
-if [[ ! "$(uname)" =~ ^(CYGWIN.*|MINGW.*|MSYS.*|Windows_NT)$ ]] ; then
-   icon="🇳🇴"
+if console-supports-utf8 ; then
+   if [[ ! "$(uname)" =~ ^(CYGWIN.*|MINGW.*|MSYS.*|Windows_NT)$ ]] ; then
+      icon="🇳🇴"
+   else
+      icon="😀"   # The windows console has issues with 4-byte characters!
+   fi
 else
-   icon="😀"   # The windows console has issues with 4-byte characters!
+   # The console cannot print multi-byte characters like 😀 or 💻 -> no icon.
+   icon=""
 fi
 width="$(print-utf8 --width "${icon}")"
 width="${width//[$'\r\n']/}"

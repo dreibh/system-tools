@@ -61,6 +61,17 @@ else
 fi
 
 
+# ###### Check whether console supports UTF-8  ##############################
+function console-supports-utf8 ()
+{
+   local charmap="${LC_ALL:-${LC_CTYPE:-${LANG:-}}}"
+   if [[ ! "${charmap}" =~ ^(.*[Uu][Tt][Ff]-8.*|.*[Uu][Tt][Ff]8.*)$ ]] ; then
+      return 1
+   fi
+   return 0
+}
+
+
 # ###### Get current width of the console ###################################
 consolewidth()
 {
@@ -73,56 +84,15 @@ consolewidth()
       width="80"
    fi
    echo "${width}"
-
-   # ====== Old code without Print-UTF8 for reference =======================
-   # # Requires:
-   # # tput: for obtaining the console width (Ubuntu: ncurses-bin)
-   # if [ ! -v TERM ] || [ "${TERM}" == "" ] ; then
-   #    # TERM is not defined => assume a standard width of 80:
-   #    echo "80"
-   # else
-   #    tput cols
-   # fi
-   # ========================================================================
 }
 
 
 # ###### Get width of UTF-8 string in console characters ####################
-# For some more details, see also:
-# https://unix.stackexchange.com/questions/245013/get-the-display-width-of-a-string-of-characters
 stringwidth()
 {
    local width
    width="$(print-utf8 --width -- "$1")"
    echo "${width//[$'\r\n']/}"
-
-   # ====== Old code without Print-UTF8 for reference =======================
-   # local string
-   #
-   # # The ANSI escape sequences for coloring have to be filtered out!
-   # # shellcheck disable=SC2001
-   # string="$(echo "$1" | sed -e 's/\(\\x1b\[[0-9;:]*m\)//g')"
-   #
-   # # Unfortunately, this seems to only work under Linux:
-   # # wc -Lm <<< "${string}" | awk '{ print $2 }'
-   #
-   # Requires:
-   # col:  for computing the display width of a string (Ubuntu: bsdextrautils)
-   #
-   # awk '
-   #    BEGIN {
-   #       string = ARGV[1]
-   #       len    = length(string)
-   #       s1     = ""
-   #       s2     = ""
-   #       for (i = 0; i < len; i++) {
-   #          s1 = s1 ".."     # 2 characters of size 1
-   #          s2 = s2 "\b\b"   # 2 backspaces
-   #       }
-   #       print s1 string s2 s1
-   #       exit
-   #    }' "${string}" | col -b | awk '{ print length - 2 * length(ARGV[2]); exit }' - "${string}"
-   # ========================================================================
 }
 
 
@@ -130,21 +100,6 @@ stringwidth()
 function center ()
 {
    print-utf8 --newline --center -- "$1"
-
-   # ====== Old code without Print-UTF8 for reference =======================
-   # local text="$1"
-   # local consoleWidth
-   # local textLength
-   #
-   # consoleWidth="$(consolewidth)"   # Console width in characters
-   # textLength=$( stringwidth "${text}" )
-   # indent=$(( (consoleWidth-textLength) / 2 ))
-   # if [ ${indent} -lt 0 ] ; then
-   #    indent=0
-   # fi
-   # printf "%${indent}s"
-   # echo -e "${text}"
-   # ========================================================================
 }
 
 
@@ -164,29 +119,6 @@ function center_raw ()
 function separator ()
 {
    print-utf8 --newline --separator="$1" "$2" "$3"
-
-   # ====== Old code without Print-UTF8 for reference =======================
-   # local separatorLeftBorder="$1"
-   # local separatorCharacter="$2"
-   # local separatorRightBorder="$3"
-   # local separator=""
-   # local consoleWidth
-   # local i
-   #
-   # # The example uses a UTF-8 smiley (😀) as border decoration.
-   # # It uses 4 bytes, but needs a space of 2 characters in the output.
-   # consoleWidth=$(consolewidth)   # Console width in characters
-   # # Calculate width of the borders in characters:
-   # borderWidth=$( stringwidth "${separatorLeftBorder}${separatorRightBorder}" )
-   # separatorCharacterWidth=$( stringwidth "${separatorCharacter}" )
-   #
-   # i=${borderWidth}
-   # while [ $(( i+separatorCharacterWidth )) -lt "${consoleWidth}" ] ; do
-   #    separator="${separator}${separatorCharacter}"
-   #    i=$(( i+separatorCharacterWidth ))
-   # done
-   # echo "${separatorLeftBorder}${separator}${separatorRightBorder}"
-   # ========================================================================
 }
 
 

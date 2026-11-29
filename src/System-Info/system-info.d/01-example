@@ -41,11 +41,10 @@ configdir="$(dirname "$0")"
 
 # ====== Print banner =======================================================
 
-# ------ Get an UTF-8 icon --------------------------------------------------
-icon="😀"
-width="$(print-utf8 --width "${icon}")"
-width="${width//[$'\r\n']/}"
-if [ "${width}" -lt 1 ] ; then
+# ------ Get a UTF-8 icon ---------------------------------------------------
+if console-supports-utf8 ; then
+   icon="😀"
+else
    # The console cannot print multi-byte characters like 😀 or 💻 -> no icon.
    icon=""
 fi
@@ -60,18 +59,27 @@ echo -en "\x1b[1;31m"
 # You can produce ASCII text banners with "sysvbanner".
 # More advanced, UTF-8-capable tools are e.g. figlet and toilet.
 
-center "#     #                                                   ###"
-center "#  #  #  ######  #        ####    ####   #    #  ######   ###"
-center "#  #  #  #       #       #    #  #    #  ##  ##  #        ###"
-center "#  #  #  #####   #       #       #    #  # ## #  #####     # "
-center "#  #  #  #       #       #       #    #  #    #  #           "
-center "#  #  #  #       #       #    #  #    #  #    #  #        ###"
-center " ## ##   ######  ######   ####    ####   #    #  ######   ###"
+center_raw "#     #                                                   ###"
+center_raw "#  #  #  ######  #        ####    ####   #    #  ######   ###"
+center_raw "#  #  #  #       #       #    #  #    #  ##  ##  #        ###"
+center_raw "#  #  #  #####   #       #       #    #  # ## #  #####     # "
+center_raw "#  #  #  #       #       #       #    #  #    #  #           "
+center_raw "#  #  #  #       #       #    #  #    #  #    #  #        ###"
+center_raw " ## ##   ######  ######   ####    ####   #    #  ######   ###"
 echo -en "\x1b[1;34m"
 center ""
-# TRANSLATORS: Notice below welcome banner showing where banner scripts live:
-# ${configdir} = path to banner configuration directory (e.g. /etc/system-info.d)
-center "$(eval_gettext "You can change this banner in \${configdir}!")"
+notice="$(
+   if [ "$(gettext "LTR")" = "RTL" ] ; then
+      # Isolate path so leading '/' or './' does not flip in RTL terminals:
+      configdir=$'\xe2\x80\x8e'"${configdir//\\/\\\\}"$'\xe2\x80\x8f'
+   else
+      configdir="${configdir//\\/\\\\}"
+   fi
+   # TRANSLATORS: Notice below welcome banner showing where banner scripts live:
+   # ${configdir} = path to banner configuration directory (e.g. /etc/system-info.d)
+   eval_gettext "You can change this banner in \${configdir}!"
+)"
+center "${notice}"
 
 # ------ Print bottom separator ---------------------------------------------
 separator " <${icon}" "=" "${icon}> "
