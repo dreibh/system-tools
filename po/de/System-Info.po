@@ -48,8 +48,8 @@ msgid "ERROR: Unable to find configuration file {0}!"
 msgstr "FEHLER: Konfigurationsdatei {0} wurde nicht gefunden!"
 
 #, no-c-format
-msgid "#{0}:"
-msgstr "Nr. {0}:"
+msgid "#{0} {1}"
+msgstr "{0}. {1}"
 
 msgid "SSH Keys:"
 msgstr "SSH-Schlüssel:"

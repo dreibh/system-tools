@@ -456,12 +456,13 @@ static void addSshKeyFingerprints(const SystemInfo&  systemInfo,
       return;
    }
 
-   const bool isRtl = formatter.isRtl();
+   const bool        isRtl = formatter.isRtl();
+   const std::string lrm   = isRtl ? "\u200e" : "";
 
-   std::istringstream                                stringStream(sshKeyList);
-   std::string                                       keyIndex;
-   std::vector<std::pair<unsigned int, std::string>> entries;
-   unsigned int                                      keyNumber = 1;
+   std::istringstream stringStream(sshKeyList);
+   std::string        keyIndex;
+   std::string        sshKeysValue;
+   unsigned int       keyNumber = 1;
 
    while(stringStream >> keyIndex) {
       const std::string fingerprintKey = "ssh_key_fingerprint_" + keyIndex;
@@ -482,30 +483,31 @@ static void addSshKeyFingerprints(const SystemInfo&  systemInfo,
                                            ((bits > 0) ? (" " + std::to_string(bits)) : "") +
                                            ")";
             if(isRtl) {
-               keyInfo = "\u200e" + fingerprint + "\u200e\u200f \u200f\u200e" + typeSuffix + "\u200e";
+               keyInfo = "\u200f\u200e" + fingerprint + "\u200e\u200f \u200f\u200e" + typeSuffix + "\u200e";
             }
             else {
                keyInfo = fingerprint + " " + typeSuffix;
             }
          }
          else {
-            keyInfo = fingerprint;
+            keyInfo = isRtl ? ("\u200f\u200e" + fingerprint + "\u200e") : fingerprint;
          }
 
-         entries.emplace_back(keyNumber++, std::move(keyInfo));
+         if(!sshKeysValue.empty()) {
+            sshKeysValue += '\n';
+         }
+         // TRANSLATORS: SSH host key entry:
+         // {0} = key index (#1)
+         // {1} = fingerprint and key type details
+         const std::string sshEntry = formatText("#{0} {1}", keyNumber, keyInfo);
+         sshKeysValue += lrm + sshEntry;
+         keyNumber++;
       }
    }
 
-   if(!entries.empty()) {
+   if(!sshKeysValue.empty()) {
       // TRANSLATORS: Table row label for SSH host key fingerprints section.
-      formatter.addLine(0, gettext("SSH Keys:"));
-      for(const auto& [num, info] : entries) {
-         // TRANSLATORS: SSH host key entry index label:
-         // {0} = key index (#1:)
-         const std::string keyLabel = formatText("#{0}:", num);
-         formatter.add(1, keyLabel, info);
-      }
-      formatter.newSection();
+      formatter.add(gettext("SSH Keys:"), sshKeysValue);
    }
 }
 

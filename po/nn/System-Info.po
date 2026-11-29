@@ -50,8 +50,8 @@ msgid "ERROR: Unable to find configuration file {0}!"
 msgstr "FEIL: Fann ikkje konfigurasjonsfila {0}!"
 
 #, no-c-format
-msgid "#{0}:"
-msgstr "№{0}:"
+msgid "#{0} {1}"
+msgstr "№{0} {1}"
 
 msgid "SSH Keys:"
 msgstr "SSH-nøklar:"
