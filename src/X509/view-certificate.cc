@@ -80,20 +80,18 @@ static std::string formatPublicKeyAlgorithm(const X509* cert)
 
    const EVP_PKEY* evpKey = X509_get0_pubkey(cert);
    if(evpKey != nullptr) {
-#if defined(LIBRESSL_VERSION_NUMBER) && (LIBRESSL_VERSION_NUMBER < 0x3050000fL)
-      const int bits = EVP_PKEY_bits(evpKey);
-#else
-      const int bits = EVP_PKEY_get_bits(evpKey);
-#endif
       std::string groupName;
 #if (OPENSSL_VERSION_NUMBER >= 0x30000000L) && !defined(LIBRESSL_VERSION_NUMBER)
-      char   groupBuf[128] { };
-      size_t groupLen = 0;
+      const int bits     = EVP_PKEY_get_bits(evpKey);
+      char      groupBuf[128] { };
+      size_t    groupLen = 0;
       if((EVP_PKEY_get_utf8_string_param(evpKey, OSSL_PKEY_PARAM_GROUP_NAME,
                                          groupBuf, sizeof(groupBuf), &groupLen) == 1) &&
          (groupLen > 0)) {
          groupName.assign(groupBuf, groupLen);
       }
+#else
+      const int bits = EVP_PKEY_bits(evpKey);
 #endif
       if((bits > 0) && !groupName.empty()) {
          result += " (" + std::to_string(bits) + " bit, " + groupName + ")";
