@@ -45,29 +45,43 @@ configdir="$(dirname "$0")"
 # ====== Print banner =======================================================
 
 RSERPOOLDEMO_VERSION=""
-if [ -e /etc/simulamet/rserpooldemo-version ] ; then
+if [ -f /etc/simulamet/rserpooldemo-version ] && [ -r /etc/simulamet/rserpooldemo-version ] ; then
    RSERPOOLDEMO_VERSION="$(cat /etc/simulamet/rserpooldemo-version)"
 fi
 
+if console-supports-utf8 ; then
+   separatorChar="═"
+   leftArrows="◀◀◀"
+   rightArrows="▶▶▶"
+else
+   separatorChar="="
+   leftArrows="<<<"
+   rightArrows=">>>"
+fi
+
 echo -en "\x1b[1;34m"
-separator "  " "═" "  "
+separator "  " "${separatorChar}" "  "
 echo -en "\x1b[1;31m"
-center " ____  ____  ____  _     ___ ____  "
-center "|  _ \/ ___||  _ \| |   |_ _| __ ) "
-center "| |_) \___ \| |_) | |    | ||  _ \ "
-center "|  _ < ___) |  __/| |___ | || |_) |"
-center "|_| \_\____/|_|   |_____|___|____/ "
+center_raw ' ____  ____  ____  _     ___ ____  '
+center_raw '|  _ \/ ___||  _ \| |   |_ _| __ ) '
+center_raw '| |_) \___ \| |_) | |    | ||  _ \ '
+center_raw '|  _ < ___) |  __/| |___ | || |_) |'
+center_raw '|_| \_\____/|_|   |_____|___|____/ '
 echo
-center "◀◀◀ RSPLIB Project at the University of Duisburg-Essen ▶▶▶"
+center "${leftArrows} RSPLIB Project at the University of Duisburg-Essen ${rightArrows}"
 echo -en "\x1b[1;34m"
 if [ "${RSERPOOLDEMO_VERSION}" != "" ] ; then
    echo
-   center "${RSERPOOLDEMO_VERSION}"
+   while IFS= read -r line ; do
+      center "${line//[$'\r\n']/}"
+   done <<< "${RSERPOOLDEMO_VERSION}"
 fi
-separator "  " "═" "  "
+separator "  " "${separatorChar}" "  "
 echo -e "\x1b[0m"
 
 
-exit 1   # With exit code 1, no further files in /etc/system-info.d are processed!
+# ====== Finish =============================================================
 
-# Use exit code 0 to process further files!
+# With exit code 1, no further files in /etc/system-info.d are processed.
+# Use exit code 0 to continue processing files.
+exit 1   # 1 => No further processing
