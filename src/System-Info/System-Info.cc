@@ -262,6 +262,89 @@ static void readConfiguration(const std::string&              customConfiguratio
 }
 
 
+// ###### Isolate parenthesized spans in RTL text ###########################
+static std::string isolateBidiParentheses(std::string_view sv,
+                                          const bool       isRtl)
+{
+   if(!isRtl || sv.empty()) {
+      return std::string(sv);
+   }
+
+   static constexpr std::string_view utf8Lrm = "\xe2\x80\x8e"; // U+200E
+   static constexpr std::string_view utf8Rlm = "\xe2\x80\x8f"; // U+200F
+   static constexpr std::string_view utf8Lri = "\xe2\x81\xa6"; // U+2066
+   static constexpr std::string_view utf8Rli = "\xe2\x81\xa7"; // U+2067
+   static constexpr std::string_view utf8Pdi = "\xe2\x81\xa9"; // U+2069
+
+   std::string result;
+   result.reserve(sv.size() + 32);
+
+   size_t i = 0;
+   while(i < sv.size()) {
+      if(sv[i] == '(') {
+         size_t      j          = i + 1;
+         bool        validSpan  = true;
+         bool        onlyAscii  = true;
+         bool        hasContent = false;
+         std::string asciiInner;
+
+         while((j < sv.size()) && (sv[j] != ')')) {
+            if((sv[j] == '(') || (sv[j] == '\x1b') || (sv[j] == '\n')) {
+               validSpan = false;
+               break;
+            }
+            const std::string_view rem = sv.substr(j);
+            if(rem.starts_with(utf8Lrm) || rem.starts_with(utf8Rlm)) {
+               j += utf8Lrm.size();
+               continue;
+            }
+            const auto byte = static_cast<unsigned char>(sv[j]);
+            if(byte >= 0x80) {
+               onlyAscii  = false;
+               hasContent = true;
+            }
+            else {
+               if(std::isalnum(byte) != 0) {
+                  hasContent = true;
+               }
+               if(onlyAscii) {
+                  asciiInner += sv[j];
+               }
+            }
+            j++;
+         }
+
+         if(validSpan && hasContent && (j < sv.size()) && (sv[j] == ')')) {
+            if(onlyAscii) {
+               result += utf8Lrm;
+               result += '(';
+               result += asciiInner;
+               result += ')';
+               result += utf8Lrm;
+            }
+            else {
+               result += utf8Rlm;
+               result += utf8Lri;
+               result += '(';
+               result += utf8Rli;
+               result.append(sv.data() + i + 1, j - (i + 1));
+               result += utf8Pdi;
+               result += ')';
+               result += utf8Pdi;
+               result += utf8Rlm;
+            }
+            i = j + 1;
+            continue;
+         }
+      }
+
+      result += sv[i];
+      i++;
+   }
+   return result;
+}
+
+
 // ###### Locale thousands formatting helper ################################
 static std::string formatLocaleNumber(const uintmax_t value,
                                       const bool      isRtl = false)
@@ -373,10 +456,12 @@ static void addSshKeyFingerprints(const SystemInfo&  systemInfo,
       return;
    }
 
-   std::istringstream stringStream(sshKeyList);
-   std::string        keyIndex;
-   std::string        sshKeysValue;
-   unsigned int       keyNumber = 1;
+   const bool isRtl = formatter.isRtl();
+
+   std::istringstream                                stringStream(sshKeyList);
+   std::string                                       keyIndex;
+   std::vector<std::pair<unsigned int, std::string>> entries;
+   unsigned int                                      keyNumber = 1;
 
    while(stringStream >> keyIndex) {
       const std::string fingerprintKey = "ssh_key_fingerprint_" + keyIndex;
@@ -391,30 +476,36 @@ static void addSshKeyFingerprints(const SystemInfo&  systemInfo,
          }
          const uint32_t bits = systemInfo.getUInt32(bitsKey);
 
-         std::string keyInfo = fingerprint;
+         std::string keyInfo;
          if(!keyType.empty()) {
-            if(bits > 0) {
-               keyInfo += " (" + keyType + " " + std::to_string(bits) + ")";
+            const std::string typeSuffix = "(" + keyType +
+                                           ((bits > 0) ? (" " + std::to_string(bits)) : "") +
+                                           ")";
+            if(isRtl) {
+               keyInfo = "\u200e" + fingerprint + "\u200e\u200f \u200f\u200e" + typeSuffix + "\u200e";
             }
             else {
-               keyInfo += " (" + keyType + ")";
+               keyInfo = fingerprint + " " + typeSuffix;
             }
          }
-
-         if(!sshKeysValue.empty()) {
-            sshKeysValue += '\n';
+         else {
+            keyInfo = fingerprint;
          }
-         // TRANSLATORS: SSH host key entry:
-         // {0} = key index (#1)
-         // {1} = fingerprint and key type details
-         sshKeysValue += formatText("#{0} {1}", keyNumber, keyInfo);
-         keyNumber++;
+
+         entries.emplace_back(keyNumber++, std::move(keyInfo));
       }
    }
 
-   if(!sshKeysValue.empty()) {
+   if(!entries.empty()) {
       // TRANSLATORS: Table row label for SSH host key fingerprints section.
-      formatter.add(gettext("SSH Keys:"), sshKeysValue);
+      formatter.addLine(0, gettext("SSH Keys:"));
+      for(const auto& [num, info] : entries) {
+         // TRANSLATORS: SSH host key entry index label:
+         // {0} = key index (#1:)
+         const std::string keyLabel = formatText("#{0}:", num);
+         formatter.add(1, keyLabel, info);
+      }
+      formatter.newSection();
    }
 }
 
@@ -516,7 +607,7 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    std::snprintf(buffer, sizeof(buffer),
                  // TRANSLATORS: Number of days in system uptime (singular and plural).
                  ngettext("%s day", "%s days", static_cast<unsigned long>(uptimeDays)),
-                 formatLocaleNumber(static_cast<uintmax_t>(uptimeDays)).c_str());
+                 formatLocaleNumber(static_cast<uintmax_t>(uptimeDays), isRtl).c_str());
    const std::string uptimeInDays = buffer;
 
    std::snprintf(buffer, sizeof(buffer),
@@ -537,15 +628,15 @@ static void printSystemInformation(const SystemInfo& systemInfo)
                  static_cast<int>(uptimeSecs));
    const std::string uptimeInSeconds = buffer;
 
+   // TRANSLATORS: Plural uptime components:
+   // {0} = days
+   // {1} = hours
+   // {2} = minutes
+   // {3} = seconds
+   const std::string uptimeValue = formatText("{0}, {1}, {2}, and {3}",
+                                              uptimeInDays, uptimeInHours, uptimeInMinutes, uptimeInSeconds);
    // TRANSLATORS: Table row label for system uptime.
-   formatter.add(gettext("Uptime:"),
-                 // TRANSLATORS: Plural uptime components:
-                 // {0} = days
-                 // {1} = hours
-                 // {2} = minutes
-                 // {3} = seconds
-                 formatText("{0}, {1}, {2}, and {3}",
-                            uptimeInDays, uptimeInHours, uptimeInMinutes, uptimeInSeconds));
+   formatter.add(gettext("Uptime:"), isolateBidiParentheses(uptimeValue, isRtl));
 
    // ====== Operating System ===============================================
    std::string osName = systemInfo.getString("os_name");
@@ -583,33 +674,33 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    std::snprintf(buffer, sizeof(buffer),
                  // TRANSLATORS: Number of active processes running on the system (singular and plural).
                  ngettext("%s process", "%s processes", static_cast<unsigned long>(procs)),
-                 formatLocaleNumber(static_cast<uintmax_t>(procs)).c_str());
+                 formatLocaleNumber(static_cast<uintmax_t>(procs), isRtl).c_str());
    const std::string processesString = buffer;
 
    std::snprintf(buffer, sizeof(buffer),
                  // TRANSLATORS: Number of logged-in users (singular and plural).
                  ngettext("%s user", "%s users", static_cast<unsigned long>(users)),
-                 formatLocaleNumber(static_cast<uintmax_t>(users)).c_str());
+                 formatLocaleNumber(static_cast<uintmax_t>(users), isRtl).c_str());
    const std::string usersString = buffer;
 
    std::snprintf(buffer, sizeof(buffer),
                  // TRANSLATORS: Number of CPU cores (singular and plural).
                  ngettext("%s core", "%s cores", static_cast<unsigned long>(cores)),
-                 formatLocaleNumber(static_cast<uintmax_t>(cores)).c_str());
+                 formatLocaleNumber(static_cast<uintmax_t>(cores), isRtl).c_str());
    const std::string coresString = buffer;
 
+   // TRANSLATORS: Processor details:
+   // {0} = formatted core count string
+   // {1} = CPU machine architecture (e.g. x86_64, aarch64)
+   // {2} = formatted processes count string
+   // {3} = formatted users count string
+   const std::string processorValue = formatText("{0} ({1}); {2}; {3}",
+                                                 coresString,
+                                                 systemInfo.getString("system_machine"),
+                                                 processesString,
+                                                 usersString);
    // TRANSLATORS: Table row label for processor, process count, and user count.
-   formatter.add(gettext("Processor:"),
-                 // TRANSLATORS: Processor details:
-                 // {0} = formatted core count string
-                 // {1} = CPU machine architecture (e.g. x86_64, aarch64)
-                 // {2} = formatted processes count string
-                 // {3} = formatted users count string
-                 formatText("{0} ({1}); {2}; {3}",
-                            coresString,
-                            systemInfo.getString("system_machine"),
-                            processesString,
-                            usersString));
+   formatter.add(gettext("Processor:"), isolateBidiParentheses(processorValue, isRtl));
 
    // ====== Load ===========================================================
 #if !defined(_WIN32)
@@ -623,7 +714,8 @@ static void printSystemInformation(const SystemInfo& systemInfo)
                  systemInfo.getDouble("system_load_avg5min"),
                  systemInfo.getDouble("system_load_avg15min"));
    // TRANSLATORS: Table row label for system load averages.
-   formatter.add(gettext("Load (1/5/15 min):"), buffer);
+   const std::string loadLabel = gettext("Load (1/5/15 min):");
+   formatter.add(isolateBidiParentheses(loadLabel, isRtl), buffer);
 #endif
 
    // ====== Battery ========================================================
@@ -669,13 +761,19 @@ static void printSystemInformation(const SystemInfo& systemInfo)
                break;
          }
 
-         batterySummary += separator;
-         batterySummary += statusColor;
          // TRANSLATORS: Battery status entry:
          // {0} = battery number (#1)
          // {1} = charging status (e.g. charging, discharging)
          // {2} = capacity percentage
-         batterySummary += formatText("#{0} {1}, {2} %", batteryNumber, statusString, capacity);
+         const std::string batteryEntry = formatText("#{0} {1}, {2} %",
+                                                     std::to_string(batteryNumber) + rlm,
+                                                     statusString,
+                                                     lrm + std::to_string(capacity) + rlm);
+
+         batterySummary += separator;
+         batterySummary += statusColor;
+         batterySummary += lrm;
+         batterySummary += isolateBidiParentheses(batteryEntry, isRtl);
          batterySummary += colors.Basic;
       }
       // TRANSLATORS: Table row label for battery section.
@@ -695,7 +793,7 @@ static void printSystemInformation(const SystemInfo& systemInfo)
                  formatMemoryMiB(systemInfo.getUInt64("system_mem_free"), isRtl).c_str(),
                  formatPercentage5_1(systemInfo.getDouble("system_mem_freepct"), isRtl).c_str());
    // TRANSLATORS: Table row label for physical RAM utilization.
-   formatter.add(gettext("Used Memory:"), buffer);
+   formatter.add(gettext("Used Memory:"), isolateBidiParentheses(buffer, isRtl));
 
    if(systemInfo.getUInt64("system_swap_total") > 0) {
       std::snprintf(buffer, sizeof(buffer), memoryFormat,
@@ -704,13 +802,14 @@ static void printSystemInformation(const SystemInfo& systemInfo)
                     formatMemoryMiB(systemInfo.getUInt64("system_swap_free"), isRtl).c_str(),
                     formatPercentage5_1(systemInfo.getDouble("system_swap_freepct"), isRtl).c_str());
       // TRANSLATORS: Table row label for swap space utilization.
-      formatter.add(gettext("Used Swap:"), buffer);
+      formatter.add(gettext("Used Swap:"), isolateBidiParentheses(buffer, isRtl));
    }
    else {
+      // TRANSLATORS: Message displayed when no swap space is configured.
+      const std::string noSwapMessage = gettext("no swap available!");
       // TRANSLATORS: Table row label for swap space utilization.
       formatter.add(gettext("Used Swap:"),
-                    // TRANSLATORS: Message displayed when no swap space is configured.
-                    colors.Inactive + gettext("no swap available!") + colors.Basic);
+                    colors.Inactive + isolateBidiParentheses(noSwapMessage, isRtl) + colors.Basic);
    }
 
    // ====== Storage =========================================================
@@ -808,7 +907,8 @@ static void printSystemInformation(const SystemInfo& systemInfo)
             else {
                // TRANSLATORS: Displayed when a network interface has no IPv4
                // address configured.
-               formattedIpv4 = gettext("(No IPv4)");
+               const std::string noIpv4Message = gettext("(No IPv4)");
+               formattedIpv4 = isolateBidiParentheses(noIpv4Message, isRtl);
             }
 
             std::string networkLabel = std::string(colorA) + ifName + ":";
@@ -898,6 +998,11 @@ static void usage(const char* program, const int exitCode)
                                 std::string("\x1b]8;;\a\x1b[0m]") +
                                 (rtl ? std::string("\xe2\x80\x8f") : std::string("")));
 
+   // TRANSLATORS: Informational message at the end of usage:
+   // {0} = manpage name, {1} = documentation URL, {2} = repository URL
+   const std::string furtherInfo = formatText("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM.",
+                                              manpage, homepage, repository);
+
    // TRANSLATORS: Command-line syntax message prefix:
    // "Usage: <program> [options]".
    std::cerr << HEADER(gettext("Usage:")) << "\n"
@@ -911,10 +1016,7 @@ static void usage(const char* program, const int exitCode)
              << CMD(program) << "\n"
                    ENTRY(OPT("-v") PIPE OPT("--version"))
              << "\n"
-             // TRANSLATORS: Informational message at the end of usage:
-             // {0} = manpage name, {1} = documentation URL, {2} = repository URL
-             << formatText("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM.",
-                           manpage, homepage, repository) << "\n";
+             << isolateBidiParentheses(furtherInfo, rtl) << "\n";
    std::exit(exitCode);
 }
 // ------ END-OF-USAGE-BLOCK ------

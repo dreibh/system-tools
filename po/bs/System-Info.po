@@ -50,8 +50,8 @@ msgid "ERROR: Unable to find configuration file {0}!"
 msgstr "GREŠKA: Nije moguće pronaći konfiguracijsku datoteku {0}!"
 
 #, no-c-format
-msgid "#{0} {1}"
-msgstr "#{0} {1}"
+msgid "#{0}:"
+msgstr "#{0}:"
 
 msgid "SSH Keys:"
 msgstr "SSH ključevi:"
