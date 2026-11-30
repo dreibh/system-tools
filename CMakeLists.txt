@@ -312,7 +312,10 @@ ENDIF()
 
 # ====== OpenSSL support for X.509 Tools ====================================
 IF (WITH_X509_TOOLS)
-   FIND_PACKAGE(OpenSSL)
+   IF ((CMAKE_SYSTEM_NAME MATCHES "SunOS") AND (NOT OPENSSL_ROOT_DIR))
+      SET(OPENSSL_ROOT_DIR "/usr/openssl/3")
+   ENDIF()
+   FIND_PACKAGE(OpenSSL 1.1.1)
    IF (OPENSSL_FOUND)
       MESSAGE(STATUS "OpenSSL support found:")
       MESSAGE(STATUS " OPENSSL_INCLUDE_DIR:     ${OPENSSL_INCLUDE_DIR}")
@@ -328,7 +331,7 @@ IF (WITH_X509_TOOLS)
               " * FreeBSD:       (included in base system)\n"
               " * NetBSD:        (included in base system)\n"
               " * OpenBSD:       (included in base system — LibreSSL)\n"
-              " * Solaris:       sudo pkg install library/security/openssl\n"
+              " * Solaris:       sudo pkg install library/security/openssl-3\n"
               " * Apple:         brew install openssl@3\n"
               " * Windows:       vcpkg install openssl:x64-windows\n")
    ENDIF()
