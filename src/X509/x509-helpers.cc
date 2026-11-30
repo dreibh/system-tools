@@ -59,8 +59,6 @@ void initialiseLocaleAndI18n(const char* domain)
    _setmode(_fileno(stdin), _O_BINARY);
 #endif
 
-   std::ios_base::sync_with_stdio(false);
-
    if(std::setlocale(LC_ALL, "") == nullptr) {
       std::setlocale(LC_ALL, "C.UTF-8");
    }
@@ -428,7 +426,7 @@ static bool readStreamBounded(std::istream&         inputStream,
          break;
       }
    }
-   return !inputStream.bad();
+   return inputStream.eof() && !inputStream.bad();
 }
 
 
