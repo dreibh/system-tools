@@ -294,14 +294,28 @@ if [ -n "${sshDirectory}" ] && [ -n "${SSH_KEYGEN}" ] ; then
                # ${hostname} = system hostname or FQDN
                printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Fingerprints of \${hostname} in raw format:")"
             fi
-            keyNumber=1
-            if [ "${FORMAT}" == "python" ] ; then
-               echo "'public-keys': {"
-            fi
+
+            rawKeyTypes=( )
+            rawKeyData=( )
+            maxKeyTypeLength=0
             while IFS= read -r keyFile ; do
                [ -r "${keyFile}" ] || continue
                read -r keyType keyData _ < "${keyFile}" || continue
                [ -n "${keyType:-}" ] && [ -n "${keyData:-}" ] || continue
+               rawKeyTypes+=( "${keyType}" )
+               rawKeyData+=( "${keyData}" )
+               if [ "${#keyType}" -gt "${maxKeyTypeLength}" ] ; then
+                  maxKeyTypeLength="${#keyType}"
+               fi
+            done < <(find -L "${sshDirectory}" -maxdepth 1 -type f -name "ssh_host_*.pub" -print | sort)
+
+            if [ "${FORMAT}" == "python" ] ; then
+               echo "'public-keys': {"
+            fi
+            for (( i = 0; i < ${#rawKeyTypes[@]}; i++ )) ; do
+               keyNumber=$((i + 1))
+               keyType="${rawKeyTypes[i]}"
+               keyData="${rawKeyData[i]}"
                case "${FORMAT}" in
                   text)
                      echo "#${keyNumber}: ${keyType} ${keyData}"
@@ -313,13 +327,12 @@ if [ -n "${sshDirectory}" ] && [ -n "${SSH_KEYGEN}" ] ; then
                      if [ "${keyNumber}" -gt 1 ] ; then
                         echo ","
                      fi
-                     printf "   '%s': '%s'" "${keyType}" "${keyData}"
+                     printf "   %-*s '%s'" "$((maxKeyTypeLength + 3))" "'${keyType}':" "${keyData}"
                      ;;
                esac
-               keyNumber=$((keyNumber + 1))
-            done < <(find -L "${sshDirectory}" -maxdepth 1 -type f -name "ssh_host_*.pub" -print | sort)
+            done
             if [ "${FORMAT}" == "python" ] ; then
-               if [ "${keyNumber}" -gt 1 ] ; then
+               if [ "${#rawKeyTypes[@]}" -gt 0 ] ; then
                   printf '\n}\n'
                else
                   printf '}\n'
@@ -336,10 +349,11 @@ if [ -n "${sshDirectory}" ] && [ -n "${SSH_KEYGEN}" ] ; then
                # ${hostname} = system hostname or FQDN
                printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Fingerprints of \${hostname} in SSH format:")"
             fi
-            keyNumber=1
-            if [ "${FORMAT}" == "python" ] ; then
-               echo "'ssh-fingerprints': {"
-            fi
+
+            sshKeyTypes=( )
+            sshKeyBits=( )
+            sshKeyFingerprints=( )
+            maxKeyTypeLength=0
             while IFS= read -r keyFile ; do
                [ -r "${keyFile}" ] || continue
                if ! sshFpLine="$("${SSH_KEYGEN}" -lf "${keyFile}" 2>/dev/null)" || [ -z "${sshFpLine}" ] ; then
@@ -352,6 +366,22 @@ if [ -n "${sshDirectory}" ] && [ -n "${SSH_KEYGEN}" ] ; then
                else
                   continue
                fi
+               sshKeyTypes+=( "${keyType}" )
+               sshKeyBits+=( "${bits}" )
+               sshKeyFingerprints+=( "${fingerprint}" )
+               if [ "${#keyType}" -gt "${maxKeyTypeLength}" ] ; then
+                  maxKeyTypeLength="${#keyType}"
+               fi
+            done < <(find -L "${sshDirectory}" -maxdepth 1 -type f -name "ssh_host_*.pub" -print | sort)
+
+            if [ "${FORMAT}" == "python" ] ; then
+               echo "'ssh-fingerprints': {"
+            fi
+            for (( i = 0; i < ${#sshKeyTypes[@]}; i++ )) ; do
+               keyNumber=$((i + 1))
+               keyType="${sshKeyTypes[i]}"
+               bits="${sshKeyBits[i]}"
+               fingerprint="${sshKeyFingerprints[i]}"
                case "${FORMAT}" in
                   text)
                      echo "#${keyNumber}: ${fingerprint} (${keyType} ${bits})"
@@ -363,13 +393,13 @@ if [ -n "${sshDirectory}" ] && [ -n "${SSH_KEYGEN}" ] ; then
                      if [ "${keyNumber}" -gt 1 ] ; then
                         echo ","
                      fi
-                     printf "   '%s': { 'bits': %s, 'fingerprint': '%s' }" "${keyType}" "${bits}" "${fingerprint}"
+                     printf "   %-*s { 'bits': %5d, 'fingerprint': '%s' }" \
+                        "$((maxKeyTypeLength + 3))" "'${keyType}':" "$((10#${bits}))" "${fingerprint}"
                      ;;
                esac
-               keyNumber=$((keyNumber + 1))
-            done < <(find -L "${sshDirectory}" -maxdepth 1 -type f -name "ssh_host_*.pub" -print | sort)
+            done
             if [ "${FORMAT}" == "python" ] ; then
-               if [ "${keyNumber}" -gt 1 ] ; then
+               if [ "${#sshKeyTypes[@]}" -gt 0 ] ; then
                   printf '\n}\n'
                else
                   printf '}\n'
