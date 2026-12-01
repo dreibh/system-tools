@@ -29,8 +29,53 @@
 
 SET(TEST_LOCALE_DIR "${CMAKE_BINARY_DIR}/po")
 
-# Find bash interpreter for deterministic script execution
-FIND_PROGRAM(BASH_EXECUTABLE bash REQUIRED)
+# Find bash interpreter for deterministic script execution.
+# On Windows, prefer MSYS2's /usr/bin/bash.exe over Git for Windows' bash.exe
+# (avoiding cross-msys-2.0.dll console mode resets) and avoid the WSL launcher
+# stub in C:/Windows/System32/bash.exe.
+IF(WIN32)
+   SET(_MSYS2_BASH_HINTS)
+   IF(DEFINED ENV{MSYSTEM_PREFIX} AND NOT "$ENV{MSYSTEM_PREFIX}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS
+         "$ENV{MSYSTEM_PREFIX}/bin"
+         "$ENV{MSYSTEM_PREFIX}/../usr/bin"
+      )
+   ENDIF()
+   IF(DEFINED ENV{MSYS2_ROOT} AND NOT "$ENV{MSYS2_ROOT}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS "$ENV{MSYS2_ROOT}/usr/bin")
+   ENDIF()
+   IF(DEFINED ENV{RUNNER_TEMP} AND NOT "$ENV{RUNNER_TEMP}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS "$ENV{RUNNER_TEMP}/msys64/usr/bin")
+   ENDIF()
+   LIST(APPEND _MSYS2_BASH_HINTS
+      "C:/msys64/usr/bin"
+      "D:/a/_temp/msys64/usr/bin"
+   )
+   FIND_PROGRAM(BASH_EXECUTABLE bash
+      HINTS ${_MSYS2_BASH_HINTS}
+      NO_DEFAULT_PATH
+   )
+   UNSET(_MSYS2_BASH_HINTS)
+   IF(NOT BASH_EXECUTABLE)
+      SET(_GIT_BASH_HINTS)
+      IF(DEFINED ENV{ProgramFiles} AND NOT "$ENV{ProgramFiles}" STREQUAL "")
+         LIST(APPEND _GIT_BASH_HINTS "$ENV{ProgramFiles}/Git/usr/bin")
+      ENDIF()
+      IF(DEFINED ENV{ProgramW6432} AND NOT "$ENV{ProgramW6432}" STREQUAL "")
+         LIST(APPEND _GIT_BASH_HINTS "$ENV{ProgramW6432}/Git/usr/bin")
+      ENDIF()
+      FIND_PROGRAM(BASH_EXECUTABLE bash
+         HINTS ${_GIT_BASH_HINTS}
+         REQUIRED
+      )
+      UNSET(_GIT_BASH_HINTS)
+   ENDIF()
+   GET_FILENAME_COMPONENT(_BASH_BIN_DIR "${BASH_EXECUTABLE}" DIRECTORY)
+   FILE(TO_NATIVE_PATH "${_BASH_BIN_DIR}" BASH_BIN_DIR_NATIVE)
+   UNSET(_BASH_BIN_DIR)
+ELSE()
+   FIND_PROGRAM(BASH_EXECUTABLE bash REQUIRED)
+ENDIF()
 
 # Resolve path to configured System-Maintenance script
 IF(EXISTS "${CMAKE_CURRENT_BINARY_DIR}/../System-Maintenance.versioned")
@@ -48,6 +93,16 @@ ENDIF()
 #### Helper Functions                                                    ####
 #############################################################################
 
+# Ensure Windows tests resolve POSIX tools (uname, getopt, gettext) from the
+# same runtime directory as BASH_EXECUTABLE
+FUNCTION(APPLY_SYSMAINT_TEST_PATH TEST_NAME)
+   IF(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.22")
+      SET_TESTS_PROPERTIES(${TEST_NAME} PROPERTIES
+         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${BASH_BIN_DIR_NATIVE}"
+      )
+   ENDIF()
+ENDFUNCTION()
+
 # Helper for commands expected to succeed (exit code 0)
 FUNCTION(ADD_SYSMAINT_TEST TEST_NAME)
    ADD_TEST(
@@ -59,6 +114,7 @@ FUNCTION(ADD_SYSMAINT_TEST TEST_NAME)
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR;ERROR:"
       LABELS "System-Maintenance;cli"
    )
+   APPLY_SYSMAINT_TEST_PATH(${TEST_NAME})
 ENDFUNCTION()
 
 # Helper for commands verified by PASS_REGULAR_EXPRESSION (success or error)
@@ -72,6 +128,7 @@ FUNCTION(ADD_SYSMAINT_MATCH_TEST TEST_NAME)
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR"
       LABELS "System-Maintenance;cli"
    )
+   APPLY_SYSMAINT_TEST_PATH(${TEST_NAME})
 ENDFUNCTION()
 
 # Helper for commands asserting non-zero exit code without matching specific output
@@ -86,6 +143,7 @@ FUNCTION(ADD_SYSMAINT_FAIL_TEST TEST_NAME)
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR"
       LABELS "System-Maintenance;negative;error"
    )
+   APPLY_SYSMAINT_TEST_PATH(${TEST_NAME})
 ENDFUNCTION()
 
 
@@ -173,16 +231,16 @@ SET_TESTS_PROPERTIES(sysmaint_precedence_long_k_then_version PROPERTIES
 #### 3. Superuser Permission Verification (Safe Non-Root Guard)          ####
 #############################################################################
 
-# Check whether CMake/CTest is running as root
+# Check whether CMake/CTest is running as root (matching Bash's EUID check)
 EXECUTE_PROCESS(
-   COMMAND id -u
+   COMMAND "${BASH_EXECUTABLE}" -c "echo \${EUID}"
    OUTPUT_VARIABLE CURRENT_UID
    OUTPUT_STRIP_TRAILING_WHITESPACE
    ERROR_QUIET
 )
 
 # Only run execution tests that trigger the root guard when unprivileged
-IF(NOT CURRENT_UID EQUAL 0)
+IF(NOT "${CURRENT_UID}" STREQUAL "0")
    # Test error when invoked without arguments as non-root user
    ADD_SYSMAINT_MATCH_TEST(sysmaint_permission_denied_default)
    SET_TESTS_PROPERTIES(sysmaint_permission_denied_default PROPERTIES
@@ -329,6 +387,7 @@ IF(BASH_COMPLETION_FILE)
    SET_TESTS_PROPERTIES(sysmaint_syntax_check_bash_completion PROPERTIES
       LABELS "System-Maintenance;syntax;completion"
    )
+   APPLY_SYSMAINT_TEST_PATH(sysmaint_syntax_check_bash_completion)
 ENDIF()
 
 # Test XX-example hook script syntax and dummy invocation
@@ -341,6 +400,7 @@ IF(XX_EXAMPLE_SCRIPT)
    SET_TESTS_PROPERTIES(sysmaint_syntax_check_xx_example PROPERTIES
       LABELS "System-Maintenance;syntax;hooks"
    )
+   APPLY_SYSMAINT_TEST_PATH(sysmaint_syntax_check_xx_example)
 
    # Create empty package list fixture
    SET(MOCK_EMPTY_PKG_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_packages_empty.txt")
@@ -356,13 +416,15 @@ IF(XX_EXAMPLE_SCRIPT)
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR;ERROR:"
       LABELS "System-Maintenance;hooks"
    )
+   APPLY_SYSMAINT_TEST_PATH(sysmaint_run_xx_example_empty)
 
-   # Create populated mock package list fixture
+   # Create populated mock package list fixture with Unix LF endings
    SET(MOCK_POPULATED_PKG_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_packages_populated.txt")
-   FILE(WRITE "${MOCK_POPULATED_PKG_FILE}"
-      "system-tools 2.7.15\n"
-      "bash 5.2.21\n"
-      "cmake 3.28.3\n"
+   FILE(CONFIGURE
+      OUTPUT "${MOCK_POPULATED_PKG_FILE}"
+      CONTENT "system-tools 2.7.15\nbash 5.2.21\ncmake 3.28.3\n"
+      @ONLY
+      NEWLINE_STYLE LF
    )
 
    # Test running XX-example against populated package list
@@ -375,4 +437,5 @@ IF(XX_EXAMPLE_SCRIPT)
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR;ERROR:"
       LABELS "System-Maintenance;hooks"
    )
+   APPLY_SYSMAINT_TEST_PATH(sysmaint_run_xx_example_populated)
 ENDIF()

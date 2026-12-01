@@ -29,8 +29,53 @@
 
 SET(TEST_LOCALE_DIR "${CMAKE_BINARY_DIR}/po")
 
-# Find bash interpreter for cross-platform script execution (required on Windows)
-FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe REQUIRED)
+# Find bash interpreter for cross-platform script execution.
+# On Windows, prefer MSYS2's /usr/bin/bash.exe over Git for Windows' bash.exe
+# (avoiding cross-msys-2.0.dll console mode resets) and avoid the WSL launcher
+# stub in C:/Windows/System32/bash.exe.
+IF(WIN32)
+   SET(_MSYS2_BASH_HINTS)
+   IF(DEFINED ENV{MSYSTEM_PREFIX} AND NOT "$ENV{MSYSTEM_PREFIX}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS
+         "$ENV{MSYSTEM_PREFIX}/bin"
+         "$ENV{MSYSTEM_PREFIX}/../usr/bin"
+      )
+   ENDIF()
+   IF(DEFINED ENV{MSYS2_ROOT} AND NOT "$ENV{MSYS2_ROOT}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS "$ENV{MSYS2_ROOT}/usr/bin")
+   ENDIF()
+   IF(DEFINED ENV{RUNNER_TEMP} AND NOT "$ENV{RUNNER_TEMP}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS "$ENV{RUNNER_TEMP}/msys64/usr/bin")
+   ENDIF()
+   LIST(APPEND _MSYS2_BASH_HINTS
+      "C:/msys64/usr/bin"
+      "D:/a/_temp/msys64/usr/bin"
+   )
+   FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe
+      HINTS ${_MSYS2_BASH_HINTS}
+      NO_DEFAULT_PATH
+   )
+   UNSET(_MSYS2_BASH_HINTS)
+   IF(NOT BASH_EXECUTABLE)
+      SET(_GIT_BASH_HINTS)
+      IF(DEFINED ENV{ProgramFiles} AND NOT "$ENV{ProgramFiles}" STREQUAL "")
+         LIST(APPEND _GIT_BASH_HINTS "$ENV{ProgramFiles}/Git/usr/bin")
+      ENDIF()
+      IF(DEFINED ENV{ProgramW6432} AND NOT "$ENV{ProgramW6432}" STREQUAL "")
+         LIST(APPEND _GIT_BASH_HINTS "$ENV{ProgramW6432}/Git/usr/bin")
+      ENDIF()
+      FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe
+         HINTS ${_GIT_BASH_HINTS}
+         REQUIRED
+      )
+      UNSET(_GIT_BASH_HINTS)
+   ENDIF()
+   GET_FILENAME_COMPONENT(_BASH_BIN_DIR "${BASH_EXECUTABLE}" DIRECTORY)
+   FILE(TO_NATIVE_PATH "${_BASH_BIN_DIR}" BASH_BIN_DIR_NATIVE)
+   UNSET(_BASH_BIN_DIR)
+ELSE()
+   FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe REQUIRED)
+ENDIF()
 
 # Resolve path to configured Fingerprint-SSH-Keys script
 IF(NOT FINGERPRINT_SSH_KEYS_EXECUTABLE)
@@ -53,20 +98,36 @@ ENDIF()
 SET(MOCK_SSH_DIR "${CMAKE_CURRENT_BINARY_DIR}/mock-ssh-keys")
 FILE(MAKE_DIRECTORY "${MOCK_SSH_DIR}")
 
-# Deterministic RFC 4253 / OpenSSH public key files:
+# Deterministic RFC 4253 / OpenSSH public key files (enforcing Unix LF endings):
 # RFC 8032 Section 7.1 Test Vector 1 (valid Curve25519 point):
-FILE(WRITE "${MOCK_SSH_DIR}/ssh_host_ed25519_key.pub"
-     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea root@nordmarka\n"
+FILE(CONFIGURE
+   OUTPUT "${MOCK_SSH_DIR}/ssh_host_ed25519_key.pub"
+   CONTENT "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINdamAGCsQq31Uv+08lkBzoO4XLz2qYjJa8CGmj3B1Ea root@nordmarka\n"
+   @ONLY
+   NEWLINE_STYLE LF
 )
 # Valid NIST P-256 base generator point G
-FILE(WRITE "${MOCK_SSH_DIR}/ssh_host_ecdsa_key.pub"
-     "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGsX0fLhLEJH+Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT+NC4v4af5uO5+tKfA+eFivOM1drMV7Oy7ZAaDe/UfU= root@nordmarka\n"
+FILE(CONFIGURE
+   OUTPUT "${MOCK_SSH_DIR}/ssh_host_ecdsa_key.pub"
+   CONTENT "ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBGsX0fLhLEJH+Lzm5WOkQPJ3A32BLeszoPShOUXYmMKWT+NC4v4af5uO5+tKfA+eFivOM1drMV7Oy7ZAaDe/UfU= root@nordmarka\n"
+   @ONLY
+   NEWLINE_STYLE LF
 )
 
 
 #############################################################################
 #### Helper Functions                                                    ####
 #############################################################################
+
+# Ensure Windows tests resolve POSIX tools (uname, getopt, gettext, ssh-keygen)
+# from the same runtime directory as BASH_EXECUTABLE
+FUNCTION(APPLY_FPSSHKEYS_TEST_PATH TEST_NAME)
+   IF(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.22")
+      SET_TESTS_PROPERTIES(${TEST_NAME} PROPERTIES
+         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${BASH_BIN_DIR_NATIVE}"
+      )
+   ENDIF()
+ENDFUNCTION()
 
 # Helper for deterministic commands (expected return code: 0)
 FUNCTION(ADD_FINGERPRINT_SSH_KEYS_TEST TEST_NAME)
@@ -80,6 +141,7 @@ FUNCTION(ADD_FINGERPRINT_SSH_KEYS_TEST TEST_NAME)
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR;ERROR:"
       LABELS "${TEST_LABELS}"
    )
+   APPLY_FPSSHKEYS_TEST_PATH(${TEST_NAME})
 ENDFUNCTION()
 
 # Helper for expected failures (expected return code: non-zero)
@@ -95,6 +157,7 @@ FUNCTION(ADD_FINGERPRINT_SSH_KEYS_FAIL_TEST TEST_NAME)
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR"
       LABELS "${TEST_LABELS}"
    )
+   APPLY_FPSSHKEYS_TEST_PATH(${TEST_NAME})
 ENDFUNCTION()
 
 
