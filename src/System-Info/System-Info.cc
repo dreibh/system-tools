@@ -421,7 +421,7 @@ static void printBanners(const std::vector<std::string>& directories)
                std::isdigit(static_cast<unsigned char>(filename[0])) &&
                std::isdigit(static_cast<unsigned char>(filename[1])) &&
                (filename.back() != '~')) {
-               bannerScripts.push_back(directoryEntry.path().string());
+               bannerScripts.push_back(directoryEntry.path().generic_string());
             }
          }
       }
@@ -439,7 +439,12 @@ static void printBanners(const std::vector<std::string>& directories)
          }
 #endif
          std::cout.flush();
+#if !defined(_WIN32)
          if(std::system(script.c_str()) != 0) {
+#else
+         const std::string command = "bash \"" + script + "\"";
+         if(std::system(command.c_str()) != 0) {
+#endif
             break;
          }
       }
@@ -1074,17 +1079,17 @@ int main(int argc, char** argv)
 #endif
 
    std::vector<std::string> scriptDirectories = {
-      "/etc/system-info.d",
+      PROJECT_SYSCONFDIR "/system-info.d",
       "/usr/local/etc/system-info.d"
    };
 #if defined(__linux__)
    scriptDirectories.push_back("/home/linuxbrew/.linuxbrew/etc/system-info.d");
 #elif defined(__NetBSD__)
    scriptDirectories.push_back("/usr/pkg/etc/system-info.d");
-#elif defined(__APPLE__)
-   scriptDirectories.push_back("/opt/homebrew/etc/system-info.d");
 #elif defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__sun) || defined(__gnu_hurd__) || defined(_WIN32)
    // No additional directories
+#elif defined(__APPLE__)
+   scriptDirectories.push_back("/opt/homebrew/etc/system-info.d");
 #else
 #error Missing case!
 #endif
