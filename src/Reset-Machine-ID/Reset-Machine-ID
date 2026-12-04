@@ -53,18 +53,59 @@ RSA_BITS=16384
 
 # ###### Clean up temporary staging files on exit or signal #################
 zabbixNewConfig=""
+tempCurrentState=""
+tempUpdatedState=""
 cleanup ()
 {
    rm -f -- \
       /etc/hosts.updated \
       /etc/hostname.updated \
+      /etc/myname.updated \
       /etc/rc.conf.updated \
       /etc/nodename.updated \
       /etc/ssh/ssh_config.suggested \
       /etc/ssh/sshd_config.suggested \
-      "${zabbixNewConfig}"
+      ${zabbixNewConfig:+"${zabbixNewConfig}"} \
+      ${tempCurrentState:+"${tempCurrentState}"} \
+      ${tempUpdatedState:+"${tempUpdatedState}"}
 }
 trap cleanup EXIT INT TERM HUP
+
+
+# ###### Obtain current FQDN hostname safely across OSes ####################
+get-current-hostname ()
+{
+   case "${UNAME}" in
+      SunOS | OpenBSD | NetBSD)
+         hostname 2>/dev/null || uname -n 2>/dev/null || echo "localhost"
+         ;;
+      *)
+         hostname -f 2>/dev/null || hostname 2>/dev/null || uname -n 2>/dev/null || echo "localhost"
+         ;;
+   esac
+}
+
+
+# ###### Stage hostname="..." update for BSD /etc/rc.conf ###################
+prepare-rc-conf-hostname ()
+{
+   local newFqdn="$1"
+   if [ -e /etc/rc.conf ] ; then
+      if grep -q '^hostname=' /etc/rc.conf ; then
+         sed -e "s/^hostname=.*$/hostname=\"${newFqdn}\"/" \
+            </etc/rc.conf >/etc/rc.conf.updated
+      else
+         cat /etc/rc.conf >/etc/rc.conf.updated
+         echo "hostname=\"${newFqdn}\"" >>/etc/rc.conf.updated
+      fi
+      echo "/etc/rc.conf:"
+      colordiff /etc/rc.conf /etc/rc.conf.updated || differences=$((differences + 1))
+   else
+      echo "hostname=\"${newFqdn}\"" >/etc/rc.conf.updated
+      echo "/etc/rc.conf:"
+      colordiff /dev/null /etc/rc.conf.updated || differences=$((differences + 1))
+   fi
+}
 
 
 # ###### Test SSH options and select supported choices in preferred order ###
@@ -107,7 +148,7 @@ colordiff ()
       # GNU diff:
       diff --color=always "$@"
    else
-      # Diff without --color option (e.g. BusyBox):
+      # Diff without --color option (e.g. BusyBox, BSD):
       diff "$@"
    fi
 }
@@ -127,6 +168,12 @@ restart-ssh-daemon ()
       rc-service sshd restart 2>/dev/null || true
    elif command -v rcctl >/dev/null ; then
       rcctl restart sshd 2>/dev/null || true
+   elif command -v svcadm >/dev/null ; then
+      svcadm restart ssh 2>/dev/null || true
+   elif [ "${UNAME}" == "Darwin" ] && command -v launchctl >/dev/null ; then
+      if launchctl print system/com.openssh.sshd >/dev/null 2>&1 ; then
+         launchctl kickstart -k system/com.openssh.sshd 2>/dev/null || true
+      fi
    fi
 }
 
@@ -306,7 +353,7 @@ case "${UNAME}" in
       GETOPT="$(PATH="/usr/gnu/bin:${PATH}" command -v getopt || true)"
       ;;
    Darwin)
-      GETOPT="$(env PATH="/opt/homebrew/opt/gnu-getopt/bin:/usr/local/opt/gnu-getopt/bin:${PATH}" command -v getopt || true)"
+      GETOPT="$(PATH="/opt/homebrew/opt/gnu-getopt/bin:/usr/local/opt/gnu-getopt/bin:${PATH}" command -v getopt || true)"
       ;;
    *)
       GETOPT="$(command -v getopt || true)"
@@ -328,7 +375,7 @@ YES_TO_ALL=0
 SKIP_MACHINE_ID=0
 SKIP_SSH_CONFIGURATION=0
 SKIP_SSH_KEY_REPLACEMENT=0
-OLD_HOSTNAME_FQDN="$(hostname -f 2>/dev/null || hostname 2>/dev/null || echo "localhost")"
+OLD_HOSTNAME_FQDN="$(get-current-hostname)"
 OLD_HOSTNAME="${OLD_HOSTNAME_FQDN%%.*}"
 NEW_HOSTNAME_FQDN="${OLD_HOSTNAME_FQDN}"
 NEW_HOSTNAME="${OLD_HOSTNAME}"
@@ -406,7 +453,6 @@ if [ "${EUID}" -ne 0 ] ; then
 fi
 
 # ====== Obtain system details ==============================================
-UNAME="$(uname)"
 ID="${UNAME,,}"
 VERSION_CODENAME=""
 if [ -f /etc/os-release ] ; then
@@ -426,7 +472,7 @@ if [ "${OLD_HOSTNAME_FQDN}" != "${NEW_HOSTNAME_FQDN}" ] ; then
    while IFS= read -r line || [[ -n "${line}" ]] ; do
 
       if [[ "${line}" =~ ^(127\.0\.0\.1|127\.0\.1\.1|::1)[[:blank:]] ]] ; then
-         currentNames="$(printf '%s\n' "${line}" | sed -e 's/^[0-9a-fA-F.:]*[[:blank:]]*//' -e 's/[[:blank:]][[:blank:]]*/\n/g' | sort -u)"
+         currentNames="$(printf '%s\n' "${line}" | sed -e 's/^[0-9a-fA-F.:]*[[:blank:]]*//' -e 's/[[:blank:]]*#.*$//' | tr ' \t' '\n\n' | sort -u)"
          newNames="${NEW_HOSTNAME_FQDN}"
          if [ "${NEW_HOSTNAME}" != "${NEW_HOSTNAME_FQDN}" ] ; then
             newNames="${newNames} ${NEW_HOSTNAME}"
@@ -441,10 +487,10 @@ if [ "${OLD_HOSTNAME_FQDN}" != "${NEW_HOSTNAME_FQDN}" ] ; then
 
       elif [[ "${line}" =~ ^(([0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3}[.][0-9]{1,3})|((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])(\.(25[0-5]|2[0-4][0-9]|1[0-9][0-9]|[1-9]?[0-9])){3}))|:)))(%.+)?)[[:blank:]] ]] ; then
          if [ -n "${OLD_HOSTNAME_FQDN}" ] && [ "${OLD_HOSTNAME_FQDN}" != "localhost" ] ; then
-            line="$(printf '%s\n' "${line}" | sed -e "s/\([[:blank:]]\)\(${oldFqdnRegex}\)\([[:blank:]]\|$\)/\1${NEW_HOSTNAME_FQDN}\3/g")"
+            line="$(printf '%s\n' "${line}" | sed -E -e "s/([[:blank:]])(${oldFqdnRegex})([[:blank:]]|$)/\1${NEW_HOSTNAME_FQDN}\3/g")"
          fi
          if [ -n "${OLD_HOSTNAME}" ] && [ "${OLD_HOSTNAME}" != "localhost" ] ; then
-            line="$(printf '%s\n' "${line}" | sed -e "s/\([[:blank:]]\)\(${oldHostRegex}\)\([[:blank:]]\|$\)/\1${NEW_HOSTNAME}\3/g")"
+            line="$(printf '%s\n' "${line}" | sed -E -e "s/([[:blank:]])(${oldHostRegex})([[:blank:]]|$)/\1${NEW_HOSTNAME}\3/g")"
          fi
       fi
 
@@ -455,23 +501,124 @@ if [ "${OLD_HOSTNAME_FQDN}" != "${NEW_HOSTNAME_FQDN}" ] ; then
    colordiff /etc/hosts /etc/hosts.updated || differences=$((differences + 1))
 
 
-   # ====== Update /etc/hostname or /etc/rc.conf ============================
-   if [ -e /etc/hostname ] ; then
-      echo "${NEW_HOSTNAME_FQDN}" >/etc/hostname.updated
-      echo "/etc/hostname:"
-      colordiff /etc/hostname /etc/hostname.updated || differences=$((differences + 1))
-   elif [ -e /etc/rc.conf ] ; then
-      echo "/etc/rc.conf:"
-      sed -e "s/^hostname=.*$/hostname=\"${NEW_HOSTNAME_FQDN}\"/g" \
-         </etc/rc.conf >/etc/rc.conf.updated
-      colordiff /etc/rc.conf /etc/rc.conf.updated || differences=$((differences + 1))
-   elif [ -e /etc/nodename ] ; then
-      echo "${NEW_HOSTNAME_FQDN}" >/etc/nodename.updated
-      echo "/etc/nodename:"
-      colordiff /etc/nodename /etc/nodename.updated || differences=$((differences + 1))
-   else
-      echo >&2 "INTERNAL ERROR: Missing case!"
-   fi
+   # ====== Prepare OS-specific hostname configuration ======================
+   hostnameFiles=( )
+   useScutil=0
+   useSvccfg=0
+
+   case "${UNAME}" in
+      Linux | GNU)
+         echo "${NEW_HOSTNAME_FQDN}" >/etc/hostname.updated
+         echo "/etc/hostname:"
+         if [ -e /etc/hostname ] ; then
+            colordiff /etc/hostname /etc/hostname.updated || differences=$((differences + 1))
+         else
+            colordiff /dev/null /etc/hostname.updated || differences=$((differences + 1))
+         fi
+         hostnameFiles+=( "/etc/hostname" )
+         ;;
+
+      FreeBSD)
+         prepare-rc-conf-hostname "${NEW_HOSTNAME_FQDN}"
+         hostnameFiles+=( "/etc/rc.conf" )
+         ;;
+
+      NetBSD)
+         if [ -e /etc/myname ] && ! grep -q '^hostname=' /etc/rc.conf 2>/dev/null ; then
+            echo "${NEW_HOSTNAME_FQDN}" >/etc/myname.updated
+            echo "/etc/myname:"
+            colordiff /etc/myname /etc/myname.updated || differences=$((differences + 1))
+            hostnameFiles+=( "/etc/myname" )
+         else
+            prepare-rc-conf-hostname "${NEW_HOSTNAME_FQDN}"
+            hostnameFiles+=( "/etc/rc.conf" )
+            if [ -e /etc/myname ] ; then
+               echo "${NEW_HOSTNAME_FQDN}" >/etc/myname.updated
+               echo "/etc/myname:"
+               colordiff /etc/myname /etc/myname.updated || differences=$((differences + 1))
+               hostnameFiles+=( "/etc/myname" )
+            fi
+         fi
+         ;;
+
+      OpenBSD)
+         echo "${NEW_HOSTNAME_FQDN}" >/etc/myname.updated
+         echo "/etc/myname:"
+         if [ -e /etc/myname ] ; then
+            colordiff /etc/myname /etc/myname.updated || differences=$((differences + 1))
+         else
+            colordiff /dev/null /etc/myname.updated || differences=$((differences + 1))
+         fi
+         hostnameFiles+=( "/etc/myname" )
+         ;;
+
+      SunOS)
+         if [ -e /etc/nodename ] || ! svccfg -s system/identity:node listprop config/nodename >/dev/null 2>&1 ; then
+            echo "${NEW_HOSTNAME_FQDN}" >/etc/nodename.updated
+            echo "/etc/nodename:"
+            if [ -e /etc/nodename ] ; then
+               colordiff /etc/nodename /etc/nodename.updated || differences=$((differences + 1))
+            else
+               colordiff /dev/null /etc/nodename.updated || differences=$((differences + 1))
+            fi
+            hostnameFiles+=( "/etc/nodename" )
+         else
+            if ! currentNodename="$(svccfg -s system/identity:node listprop -o value config/nodename 2>/dev/null)" ; then
+               currentNodename=""
+            fi
+            tempCurrentState="$(mktemp "${TMPDIR:-/tmp}/nodename-current.XXXXXXXXXX")"
+            tempUpdatedState="$(mktemp "${TMPDIR:-/tmp}/nodename-updated.XXXXXXXXXX")"
+            echo "config/nodename=${currentNodename}" >"${tempCurrentState}"
+            echo "config/nodename=${NEW_HOSTNAME_FQDN}" >"${tempUpdatedState}"
+            echo "svc:/system/identity:node:"
+            colordiff "${tempCurrentState}" "${tempUpdatedState}" || differences=$((differences + 1))
+            rm -f -- "${tempCurrentState}" "${tempUpdatedState}"
+            tempCurrentState=""
+            tempUpdatedState=""
+            useSvccfg=1
+         fi
+         ;;
+
+      Darwin)
+         if [ ! -x /usr/sbin/scutil ] ; then
+            echo >&2 "ERROR: /usr/sbin/scutil not found!"
+            exit 1
+         fi
+         if ! currentHostName="$(/usr/sbin/scutil --get HostName 2>/dev/null)" ; then
+            currentHostName=""
+         fi
+         if ! currentLocalHostName="$(/usr/sbin/scutil --get LocalHostName 2>/dev/null)" ; then
+            currentLocalHostName=""
+         fi
+         if ! currentComputerName="$(/usr/sbin/scutil --get ComputerName 2>/dev/null)" ; then
+            currentComputerName=""
+         fi
+         tempCurrentState="$(mktemp "${TMPDIR:-/tmp}/scutil-current.XXXXXXXXXX")"
+         tempUpdatedState="$(mktemp "${TMPDIR:-/tmp}/scutil-updated.XXXXXXXXXX")"
+         {
+            echo "HostName=${currentHostName}"
+            echo "LocalHostName=${currentLocalHostName}"
+            echo "ComputerName=${currentComputerName}"
+         } >"${tempCurrentState}"
+         {
+            echo "HostName=${NEW_HOSTNAME_FQDN}"
+            echo "LocalHostName=${NEW_HOSTNAME}"
+            echo "ComputerName=${NEW_HOSTNAME}"
+         } >"${tempUpdatedState}"
+         echo "scutil:"
+         colordiff "${tempCurrentState}" "${tempUpdatedState}" || differences=$((differences + 1))
+         rm -f -- "${tempCurrentState}" "${tempUpdatedState}"
+         tempCurrentState=""
+         tempUpdatedState=""
+         useScutil=1
+         ;;
+
+      *)
+         echo >&2 "INTERNAL ERROR: Missing case!"
+         exit 1
+         ;;
+   esac
+
 
    # ====== Apply changes ===================================================
    if [ "${differences}" -gt 0 ] ; then
@@ -482,73 +629,141 @@ if [ "${OLD_HOSTNAME_FQDN}" != "${NEW_HOSTNAME_FQDN}" ] ; then
       fi
       if [ "${applyChanges}" == "yes" ] || [ "${applyChanges}" == "y" ] ; then
          mv /etc/hosts.updated /etc/hosts
-         if [ -e /etc/hostname ] ; then
-            mv /etc/hostname.updated /etc/hostname
-         elif [ -e /etc/rc.conf ] ; then
-            mv /etc/rc.conf.updated /etc/rc.conf
-         elif [ -e /etc/nodename ] ; then
-            mv /etc/nodename.updated /etc/nodename
+         for targetFile in "${hostnameFiles[@]}" ; do
+            mv "${targetFile}.updated" "${targetFile}"
+         done
+         if [ "${useScutil}" -eq 1 ] ; then
+            /usr/sbin/scutil --set HostName "${NEW_HOSTNAME_FQDN}"
+            /usr/sbin/scutil --set LocalHostName "${NEW_HOSTNAME}"
+            /usr/sbin/scutil --set ComputerName "${NEW_HOSTNAME}"
+            if [ -x /usr/bin/dscacheutil ] ; then
+               /usr/bin/dscacheutil -flushcache 2>/dev/null || true
+            fi
+         elif [ "${useSvccfg}" -eq 1 ] ; then
+            svccfg -s system/identity:node setprop config/nodename = astring: "${NEW_HOSTNAME_FQDN}"
+            svcadm refresh system/identity:node 2>/dev/null || true
          fi
-         if command -v hostnamectl >/dev/null ; then
-            hostnamectl hostname "${NEW_HOSTNAME_FQDN}" 2>/dev/null || hostname "${NEW_HOSTNAME_FQDN}"
+         if command -v hostnamectl >/dev/null 2>&1 ; then
+            hostnamectl hostname "${NEW_HOSTNAME_FQDN}" 2>/dev/null || \
+               hostnamectl set-hostname "${NEW_HOSTNAME_FQDN}" 2>/dev/null || \
+               hostname "${NEW_HOSTNAME_FQDN}"
          else
             hostname "${NEW_HOSTNAME_FQDN}"
          fi
       else
-         rm -f -- /etc/hosts.updated /etc/hostname.updated /etc/rc.conf.updated /etc/nodename.updated
+         rm -f -- /etc/hosts.updated
+         for targetFile in "${hostnameFiles[@]}" ; do
+            rm -f -- "${targetFile}.updated"
+         done
          # TRANSLATORS: Status message shown when user chooses not to apply changes.
          gettext "Skipped!"
          echo
       fi
    else
-      rm -f -- /etc/hosts.updated /etc/hostname.updated /etc/rc.conf.updated /etc/nodename.updated
+      rm -f -- /etc/hosts.updated
+      for targetFile in "${hostnameFiles[@]}" ; do
+         rm -f -- "${targetFile}.updated"
+      done
    fi
 fi
 
 
 # ====== Reset machine ID ===================================================
-if [ "${SKIP_MACHINE_ID}" -eq 0 ] && [ -e /etc/machine-id ] ; then
-   if [ "${YES_TO_ALL}" -ne 1 ] ; then
-      # shellcheck disable=SC2034
-      machineID="$(cat /etc/machine-id)"
-      # TRANSLATORS: Prompt asking whether to reset system machine ID:
-      # ${machineID} = current machine ID string
-      printf '\x1b[34m%s: %s [yes/no]\x1b[0m ' "$(date +%FT%H:%M:%S)" "$(eval_gettext "The current machine ID is \${machineID}. Reset it?")"
-      read -er applyChanges
-   fi
-   if [ "${applyChanges}" == "yes" ] || [ "${applyChanges}" == "y" ] ; then
-      # ------ Set new machine ID -------------------------------------------
-      if command -v systemd-machine-id-setup >/dev/null ; then
-         rm -f /etc/machine-id
-         systemd-machine-id-setup >/dev/null
-      elif command -v dbus-uuidgen >/dev/null ; then
-         # Generate new ID already now:
-         rm -f /etc/machine-id
-         dbus-uuidgen --ensure=/etc/machine-id
-      else
-         # The ID should be reset during the next boot:
-         truncate -s 0 /etc/machine-id
-      fi
-      if [ -e /var/lib/dbus/machine-id ] || [ -L /var/lib/dbus/machine-id ] ; then
-         ln -sf /etc/machine-id /var/lib/dbus/machine-id
-      fi
-      # shellcheck disable=SC2034
-      machineID="$(cat /etc/machine-id)"
-      # TRANSLATORS: Status message displaying newly generated machine ID:
-      # ${machineID} = new machine ID string
-      eval_gettext "The new machine ID is \${machineID}."
-      echo
+if [ "${SKIP_MACHINE_ID}" -eq 0 ] ; then
+   machineIdMode=""
+   # shellcheck disable=SC2034
+   machineID=""
+   case "${UNAME}" in
+      Linux | GNU)
+         if [ -e /etc/machine-id ] ; then
+            machineIdMode="etc-machine-id"
+            machineID="$(cat /etc/machine-id)"
+         elif [ -e /var/lib/dbus/machine-id ] && command -v dbus-uuidgen >/dev/null ; then
+            machineIdMode="dbus-machine-id"
+            machineID="$(cat /var/lib/dbus/machine-id)"
+         fi
+         ;;
+      FreeBSD)
+         if [ -e /etc/hostid ] && command -v service >/dev/null ; then
+            machineIdMode="freebsd-hostid"
+            machineID="$(cat /etc/hostid)"
+         elif [ -e /var/lib/dbus/machine-id ] && [ ! -L /var/lib/dbus/machine-id ] && command -v dbus-uuidgen >/dev/null ; then
+            machineIdMode="dbus-machine-id"
+            machineID="$(cat /var/lib/dbus/machine-id)"
+         fi
+         ;;
+      NetBSD | OpenBSD | SunOS | Darwin)
+         if [ -e /var/lib/dbus/machine-id ] && [ ! -L /var/lib/dbus/machine-id ] && command -v dbus-uuidgen >/dev/null ; then
+            machineIdMode="dbus-machine-id"
+            machineID="$(cat /var/lib/dbus/machine-id)"
+         fi
+         ;;
+   esac
 
-      # ------ Set new ID in Debian Popularity Contest configuration --------
-      if [ -e /etc/popularity-contest.conf ] ; then
-         hostID="$(( uuid 2>/dev/null || uuidgen ) | tr -d '-')"
-         sed -e "s/^MY_HOSTID=.*$/MY_HOSTID=\"${hostID}\"/" -i /etc/popularity-contest.conf
-         rm -f /var/lib/popularity-contest/lastsub /var/log/popularity-contest
+   if [ -n "${machineIdMode}" ] ; then
+      if [ "${YES_TO_ALL}" -ne 1 ] ; then
+         # TRANSLATORS: Prompt asking whether to reset system machine ID:
+         # ${machineID} = current machine ID string
+         printf '\x1b[34m%s: %s [yes/no]\x1b[0m ' "$(date +%FT%H:%M:%S)" "$(eval_gettext "The current machine ID is \${machineID}. Reset it?")"
+         read -er applyChanges
       fi
-   else
-      # TRANSLATORS: Status message shown when user chooses not to apply changes.
-      gettext "Skipped!"
-      echo
+      if [ "${applyChanges}" == "yes" ] || [ "${applyChanges}" == "y" ] ; then
+         case "${machineIdMode}" in
+            etc-machine-id)
+               # ------ Set new machine ID ----------------------------------
+               if command -v systemd-machine-id-setup >/dev/null ; then
+                  rm -f /etc/machine-id
+                  systemd-machine-id-setup >/dev/null
+               elif command -v dbus-uuidgen >/dev/null ; then
+                  # Generate new ID already now:
+                  rm -f /etc/machine-id
+                  dbus-uuidgen --ensure=/etc/machine-id
+               else
+                  # The ID should be reset during the next boot:
+                  truncate -s 0 /etc/machine-id
+               fi
+               if [ -e /var/lib/dbus/machine-id ] || [ -L /var/lib/dbus/machine-id ] ; then
+                  ln -sf /etc/machine-id /var/lib/dbus/machine-id
+               fi
+               # shellcheck disable=SC2034
+               machineID="$(cat /etc/machine-id)"
+
+               # ------ Set new ID in Debian Popularity Contest configuration
+               if [ -e /etc/popularity-contest.conf ] ; then
+                  hostID="$(( uuid 2>/dev/null || uuidgen ) | tr -d '-')"
+                  sed -e "s/^MY_HOSTID=.*$/MY_HOSTID=\"${hostID}\"/" -i /etc/popularity-contest.conf
+                  rm -f /var/lib/popularity-contest/lastsub /var/log/popularity-contest
+               fi
+               ;;
+
+            freebsd-hostid)
+               rm -f /etc/hostid
+               service hostid onereset >/dev/null
+               service hostid_save onestart >/dev/null 2>&1 || true
+               if [ -e /var/lib/dbus/machine-id ] && [ ! -L /var/lib/dbus/machine-id ] && command -v dbus-uuidgen >/dev/null ; then
+                  rm -f /var/lib/dbus/machine-id
+                  dbus-uuidgen --ensure=/var/lib/dbus/machine-id
+               fi
+               # shellcheck disable=SC2034
+               machineID="$(cat /etc/hostid 2>/dev/null || sysctl -n kern.hostuuid)"
+               ;;
+
+            dbus-machine-id)
+               rm -f /var/lib/dbus/machine-id
+               dbus-uuidgen --ensure=/var/lib/dbus/machine-id
+               # shellcheck disable=SC2034
+               machineID="$(cat /var/lib/dbus/machine-id)"
+               ;;
+         esac
+         # TRANSLATORS: Status message displaying newly generated machine ID:
+         # ${machineID} = new machine ID string
+         eval_gettext "The new machine ID is \${machineID}."
+         echo
+      else
+         # TRANSLATORS: Status message shown when user chooses not to apply changes.
+         gettext "Skipped!"
+         echo
+      fi
    fi
 fi
 
@@ -613,7 +828,7 @@ if [ -n "${ZABBIX_SERVER}" ] ; then
       zabbixOptions="$(grep -E "^(LogFile(Size)?=|PidFile=)" "${zabbixConfig}" || true)"
       zabbixNewConfig="${zabbixConfig}.new"
       cat >"${zabbixNewConfig}" <<EOF
-# Hostname=$(hostname -f 2>/dev/null || hostname 2>/dev/null || echo "localhost")
+# Hostname=$(get-current-hostname)
 HostnameItem=system.hostname
 Server=${ZABBIX_SERVER}
 ServerActive=${ZABBIX_SERVER}
@@ -761,7 +976,7 @@ EOF
       if [ "${p2}" != "yes" ] && [ "${p2}" != "no" ] ; then
          p2="yes"
       fi
-      if [ "${ID}" == "alpine" ] || [ "${ID}" == "openbsd" ] || [ "${ID}" == "sunos" ] ; then
+      if [ "${ID}" == "alpine" ] || [ "${UNAME}" == "OpenBSD" ] || [ "${UNAME}" == "SunOS" ] ; then
          usePAM="# "   # Disable "UsePAM" line.
       else
          usePAM=""     # Enable "UsePAM" line.
