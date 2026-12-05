@@ -101,6 +101,9 @@ for directory in %{_bindir} \
 done
 # ===========================================================================
 
+%check
+%ctest --label-exclude network
+
 %files
 
 
