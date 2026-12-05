@@ -52,6 +52,16 @@ FOREACH(TYPE shared;static)
          SOVERSION                  ${PROJECT_VERSION_MAJOR}
          WINDOWS_EXPORT_ALL_SYMBOLS ON
       )
+      IF (MSVC)
+         SET_TARGET_PROPERTIES(libpropertyformatter-${TYPE} PROPERTIES
+            COMPILE_PDB_NAME "propertyformatter-${TYPE}"
+         )
+         IF ("${TYPE}" STREQUAL "static")
+            SET_TARGET_PROPERTIES(libpropertyformatter-${TYPE} PROPERTIES
+               ARCHIVE_OUTPUT_NAME "propertyformatter-static"
+            )
+         ENDIF()
+      ENDIF()
       TARGET_INCLUDE_DIRECTORIES(libpropertyformatter-${TYPE} PUBLIC
                                  ${CMAKE_CURRENT_SOURCE_DIR})
       IF (NOT MSVC)

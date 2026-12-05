@@ -77,6 +77,16 @@ FOREACH(TYPE shared;static)
          SOVERSION                  ${PROJECT_VERSION_MAJOR}
          WINDOWS_EXPORT_ALL_SYMBOLS ON
       )
+      IF (MSVC)
+         SET_TARGET_PROPERTIES(libsysteminfo-${TYPE} PROPERTIES
+            COMPILE_PDB_NAME "systeminfo-${TYPE}"
+         )
+         IF ("${TYPE}" STREQUAL "static")
+            SET_TARGET_PROPERTIES(libsysteminfo-${TYPE} PROPERTIES
+               ARCHIVE_OUTPUT_NAME "systeminfo-static"
+            )
+         ENDIF()
+      ENDIF()
       TARGET_COMPILE_DEFINITIONS(libsysteminfo-${TYPE} PRIVATE _FILE_OFFSET_BITS=64 _TIME_BITS=64)
       TARGET_INCLUDE_DIRECTORIES(libsysteminfo-${TYPE}
                                  PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}

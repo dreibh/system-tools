@@ -52,6 +52,16 @@ FOREACH(TYPE shared;static)
          SOVERSION                  ${PROJECT_VERSION_MAJOR}
          WINDOWS_EXPORT_ALL_SYMBOLS ON
       )
+      IF (MSVC)
+         SET_TARGET_PROPERTIES(libdisplaywidth-${TYPE} PROPERTIES
+            COMPILE_PDB_NAME "displaywidth-${TYPE}"
+         )
+         IF ("${TYPE}" STREQUAL "static")
+            SET_TARGET_PROPERTIES(libdisplaywidth-${TYPE} PROPERTIES
+               ARCHIVE_OUTPUT_NAME "displaywidth-static"
+            )
+         ENDIF()
+      ENDIF()
       TARGET_INCLUDE_DIRECTORIES(libdisplaywidth-${TYPE} PUBLIC
                                  ${CMAKE_CURRENT_SOURCE_DIR})
       IF (NOT MSVC)
