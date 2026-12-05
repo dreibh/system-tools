@@ -43,13 +43,13 @@ IF (WITH_SYSTEM_INFO)
    TARGET_COMPILE_DEFINITIONS(System-Info PRIVATE _FILE_OFFSET_BITS=64 _TIME_BITS=64)
    TARGET_INCLUDE_DIRECTORIES(System-Info PRIVATE
                               ${CMAKE_CURRENT_SOURCE_DIR}
-                              ${SYSTEMD_INCLUDE_DIR}
+                              ${GETOPT_INCLUDE_DIR}
                               ${Intl_INCLUDE_DIRS})
    TARGET_LINK_LIBRARIES(System-Info PRIVATE
                          libpropertyformatter-${libraryType}
                          libsysteminfo-${libraryType}
-                         ${Intl_LIBRARIES}
-                         ${GETOPT_LIBRARY})
+                         ${GETOPT_LIBRARY}
+                         ${Intl_LIBRARIES})
    IF (WIN32)
       TARGET_LINK_LIBRARIES(System-Info PRIVATE ws2_32)
    ENDIF()
@@ -72,12 +72,12 @@ IF (WITH_GET_SYSTEM_INFO)
    TARGET_COMPILE_DEFINITIONS(get-system-info PRIVATE _FILE_OFFSET_BITS=64 _TIME_BITS=64)
    TARGET_INCLUDE_DIRECTORIES(get-system-info PRIVATE
                               ${CMAKE_CURRENT_SOURCE_DIR}
-                              ${SYSTEMD_INCLUDE_DIR}
+                              ${GETOPT_INCLUDE_DIR}
                               ${Intl_INCLUDE_DIRS})
    TARGET_LINK_LIBRARIES(get-system-info PRIVATE
                          libsysteminfo-${libraryType}
-                         ${Intl_LIBRARIES}
-                         ${GETOPT_LIBRARY})
+                         ${GETOPT_LIBRARY}
+                         ${Intl_LIBRARIES})
    IF (WIN32)
       TARGET_LINK_LIBRARIES(get-system-info PRIVATE ws2_32)
    ENDIF()

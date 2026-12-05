@@ -34,7 +34,9 @@
 
 ADD_EXECUTABLE(text-block text-block.cc)
 TARGET_COMPILE_DEFINITIONS(text-block PRIVATE _FILE_OFFSET_BITS=64 _TIME_BITS=64)
-TARGET_INCLUDE_DIRECTORIES(text-block PRIVATE ${Intl_INCLUDE_DIRS})
+TARGET_INCLUDE_DIRECTORIES(text-block PRIVATE
+                           ${GETOPT_INCLUDE_DIR}
+                           ${Intl_INCLUDE_DIRS})
 TARGET_LINK_LIBRARIES(text-block ${GETOPT_LIBRARY} ${Intl_LIBRARIES})
 IF(NOT MSVC)
    TARGET_COMPILE_OPTIONS(text-block PRIVATE -Wall -Wextra -Wpedantic -Wsign-conversion)

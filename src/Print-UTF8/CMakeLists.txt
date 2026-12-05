@@ -40,7 +40,9 @@ ENDIF()
 
 ADD_EXECUTABLE(print-utf8 print-utf8.cc)
 TARGET_COMPILE_DEFINITIONS(print-utf8 PRIVATE _FILE_OFFSET_BITS=64 _TIME_BITS=64)
-TARGET_INCLUDE_DIRECTORIES(print-utf8 PRIVATE ${Intl_INCLUDE_DIRS})
+TARGET_INCLUDE_DIRECTORIES(print-utf8 PRIVATE
+                           ${GETOPT_INCLUDE_DIR}
+                           ${Intl_INCLUDE_DIRS})
 TARGET_LINK_LIBRARIES(print-utf8 PRIVATE
                       libdisplaywidth-${libraryType}
                       ${Intl_LIBRARIES}

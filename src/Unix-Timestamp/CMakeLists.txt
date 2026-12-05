@@ -34,7 +34,9 @@
 
 ADD_EXECUTABLE(time2unixts time2unixts.cc)
 TARGET_COMPILE_DEFINITIONS(time2unixts PRIVATE _FILE_OFFSET_BITS=64 _TIME_BITS=64)
-TARGET_INCLUDE_DIRECTORIES(time2unixts PRIVATE ${Intl_INCLUDE_DIRS})
+TARGET_INCLUDE_DIRECTORIES(time2unixts PRIVATE
+                           ${GETOPT_INCLUDE_DIR}
+                           ${Intl_INCLUDE_DIRS})
 TARGET_LINK_LIBRARIES(time2unixts ${Intl_LIBRARIES} ${GETOPT_LIBRARY})
 IF(NOT MSVC)
    TARGET_COMPILE_OPTIONS(time2unixts PRIVATE -Wall -Wextra -Wpedantic -Wsign-conversion)
@@ -49,7 +51,9 @@ INSTALL(FILES       time2unixts.bash-completion
 
 ADD_EXECUTABLE(unixts2time unixts2time.cc)
 TARGET_COMPILE_DEFINITIONS(unixts2time PRIVATE _FILE_OFFSET_BITS=64 _TIME_BITS=64)
-TARGET_INCLUDE_DIRECTORIES(unixts2time PRIVATE ${Intl_INCLUDE_DIRS})
+TARGET_INCLUDE_DIRECTORIES(unixts2time PRIVATE
+                           ${GETOPT_INCLUDE_DIR}
+                           ${Intl_INCLUDE_DIRS})
 TARGET_LINK_LIBRARIES(unixts2time ${Intl_LIBRARIES} ${GETOPT_LIBRARY})
 IF(NOT MSVC)
    TARGET_COMPILE_OPTIONS(unixts2time PRIVATE -Wall -Wextra -Wpedantic -Wsign-conversion)
