@@ -87,6 +87,7 @@ FOREACH(TYPE shared;static)
             )
          ENDIF()
       ENDIF()
+
       TARGET_COMPILE_DEFINITIONS(libsysteminfo-${TYPE} PRIVATE _FILE_OFFSET_BITS=64 _TIME_BITS=64)
       TARGET_INCLUDE_DIRECTORIES(libsysteminfo-${TYPE}
                                  PUBLIC  ${CMAKE_CURRENT_SOURCE_DIR}

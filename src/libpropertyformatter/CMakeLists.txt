@@ -62,6 +62,7 @@ FOREACH(TYPE shared;static)
             )
          ENDIF()
       ENDIF()
+
       TARGET_INCLUDE_DIRECTORIES(libpropertyformatter-${TYPE} PUBLIC
                                  ${CMAKE_CURRENT_SOURCE_DIR})
       IF (NOT MSVC)
