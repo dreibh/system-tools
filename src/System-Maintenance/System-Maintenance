@@ -89,6 +89,7 @@ ${cmd}${program}${reset}
 
 EOF
    # shellcheck disable=SC2059
+   # xgettext:c-format
    # TRANSLATORS: Informational message at the end of usage:
    # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
    printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \
@@ -417,15 +418,33 @@ if [ "${ID}" == "debian" ] || [ "${ID}" == "ubuntu" ] ; then
       kernelDiskVersion="$({ find /boot -name "vmlinuz-*-${kernelType}" 2>/dev/null || true ; } | sort -rV | sed -n "1{s|^/boot/vmlinuz-||;s|-${kernelType}\$||;p;q;}")"
    fi
 
-   # TRANSLATORS: Header label showing the kernel flavor/type
+   # TRANSLATORS: Header label showing the kernel flavour/type
    # (e.g. generic, server).
-   # Note the trailing spaces used for fixed-width column alignment.
-   echo "$(gettext "Kernel Type:        ") ${kernelType}"
+   labelKernelType="$(gettext "Kernel Type:")"
    # TRANSLATORS: Header label showing currently running booted kernel version.
-   echo "$(gettext "Kernel Boot Version:") ${kernelBootVersion}"
+   labelKernelBoot="$(gettext "Kernel Boot Version:")"
    # TRANSLATORS: Header label showing newest kernel version found
    # installed on disk.
-   echo "$(gettext "Kernel Disk Version:") ${kernelDiskVersion}"
+   labelKernelDisk="$(gettext "Kernel Disk Version:")"
+   if command -v print-utf8 >/dev/null 2>&1 ; then
+      widthKernelType="$(print-utf8 -w "${labelKernelType}")"
+      widthKernelBoot="$(print-utf8 -w "${labelKernelBoot}")"
+      widthKernelDisk="$(print-utf8 -w "${labelKernelDisk}")"
+   else
+      widthKernelType="${#labelKernelType}"
+      widthKernelBoot="${#labelKernelBoot}"
+      widthKernelDisk="${#labelKernelDisk}"
+   fi
+   maxKernelLabelWidth="${widthKernelType}"
+   if (( widthKernelBoot > maxKernelLabelWidth )) ; then
+      maxKernelLabelWidth="${widthKernelBoot}"
+   fi
+   if (( widthKernelDisk > maxKernelLabelWidth )) ; then
+      maxKernelLabelWidth="${widthKernelDisk}"
+   fi
+   printf '%s%*s %s\n' "${labelKernelType}" "$((maxKernelLabelWidth - widthKernelType))" "" "${kernelType}"
+   printf '%s%*s %s\n' "${labelKernelBoot}" "$((maxKernelLabelWidth - widthKernelBoot))" "" "${kernelBootVersion}"
+   printf '%s%*s %s\n' "${labelKernelDisk}" "$((maxKernelLabelWidth - widthKernelDisk))" "" "${kernelDiskVersion}"
 
    # Escape "." and "+" for ERE matching:
    kernelTypeRegex="${kernelType//./\\.}"
@@ -604,7 +623,7 @@ fi
 
 
 # ====== Fix time ===========================================================
-# TRANSLATORS: Progress notification when synchronizing clock with
+# TRANSLATORS: Progress notification when synchronising clock with
 # external NTP time servers.
 printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(gettext "Synchronising system time ...")"
 
@@ -675,7 +694,7 @@ fi
 if [ "${updatedTime}" -eq 1 ] ; then
    # shellcheck disable=SC2034
    now="$(date)"
-   # TRANSLATORS: Status message upon successful NTP time synchronization:
+   # TRANSLATORS: Status message upon successful NTP time synchronisation:
    # ${now} = formatted current date and time string
    eval_gettext "Updated system time to \${now}."
    echo
@@ -691,7 +710,7 @@ if [ "${updatedTime}" -eq 1 ] ; then
       date -v +0S || true
    fi
 else
-   # TRANSLATORS: Status message when NTP time synchronization fails on
+   # TRANSLATORS: Status message when NTP time synchronisation fails on
    # all configured servers.
    gettext "No system time update possible."
    echo

@@ -41,7 +41,9 @@ if command -v gettext.sh >/dev/null 2>&1 ; then
    . gettext.sh
 else
    gettext () { printf "%s" "$1"; }
+   ngettext () { if [ "$3" -eq 1 ] ; then printf "%s" "$1" ; else printf "%s" "$2" ; fi ; }
    eval_gettext () { eval "printf '%s' \"$1\""; }
+   eval_ngettext () { if [ "$3" -eq 1 ] ; then eval "printf '%s' \"$1\"" ; else eval "printf '%s' \"$2\"" ; fi ; }
 fi
 
 
@@ -96,6 +98,7 @@ ${cmd}${program}${reset}
 
 EOF
    # shellcheck disable=SC2059
+   # xgettext:c-format
    # TRANSLATORS: Informational message at the end of usage:
    # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
    printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \
@@ -104,6 +107,22 @@ EOF
 }
 # ------ END-OF-USAGE-BLOCK ------
 
+
+
+# ###### Validate non-negative floating-point delay parameter ###############
+validate_delay_value () {
+   # shellcheck disable=SC2034
+   local delayValue="$1"
+   if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
+      # TRANSLATORS: Error message when a delay or backoff parameter
+      # (-m|--min-delay, -A|--additive-increase, -M|--multiplicative-increase,
+      # -T|--truncate-delay, or max_delay) is invalid:
+      # ${delayValue} = specified delay value
+      eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
+      echo >&2
+      exit 1
+   fi
+}
 
 
 # ###### Main program #######################################################
@@ -157,60 +176,24 @@ DETERMINISTIC=0
 while [ $# -gt 0 ] ; do
    case "$1" in
       -m | --min-delay)
-         # shellcheck disable=SC2034
-         delayValue="$2"
+         MIN_DELAY="$2"
          shift
-         if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
-            # TRANSLATORS: Error message when the minimum delay parameter
-            # is invalid:
-            # ${delayValue} = specified minimum delay string
-            eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
-            echo >&2
-            exit 1
-         fi
-         MIN_DELAY="${delayValue}"
+         validate_delay_value "${MIN_DELAY}"
          ;;
       -A | --additive-increase)
-         # shellcheck disable=SC2034
-         delayValue="$2"
+         ADDITIVE_INCREASE="$2"
          shift
-         if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
-            # TRANSLATORS: Error message when the additive increase increment
-            # is invalid:
-            # ${delayValue} = specified additive increment string
-            eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
-            echo >&2
-            exit 1
-         fi
-         ADDITIVE_INCREASE="${delayValue}"
+         validate_delay_value "${ADDITIVE_INCREASE}"
          ;;
       -M | --multiplicative-increase)
-         # shellcheck disable=SC2034
-         delayValue="$2"
+         MULTIPLICATIVE_INCREASE="$2"
          shift
-         if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
-            # TRANSLATORS: Error message when the multiplicative increase factor
-            # is invalid:
-            # ${delayValue} = specified multiplicative factor string
-            eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
-            echo >&2
-            exit 1
-         fi
-         MULTIPLICATIVE_INCREASE="${delayValue}"
+         validate_delay_value "${MULTIPLICATIVE_INCREASE}"
          ;;
       -T | --truncate-delay)
-         # shellcheck disable=SC2034
-         delayValue="$2"
+         TRUNCATE_DELAY="$2"
          shift
-         if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
-            # TRANSLATORS: Error message when the maximum delay
-            # ceiling/truncation value is invalid:
-            # ${delayValue} = specified delay truncation ceiling string
-            eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
-            echo >&2
-            exit 1
-         fi
-         TRUNCATE_DELAY="${delayValue}"
+         validate_delay_value "${TRUNCATE_DELAY}"
          ;;
       -D | --deterministic)
          DETERMINISTIC=1
@@ -253,24 +236,14 @@ if [[ ! "${MAX_TRIALS}" =~ ^[0-9]+$ ]] || [ "${MAX_TRIALS}" -lt 1 ] ; then
    echo >&2
    exit 1
 fi
-# shellcheck disable=SC2034
-delayValue="$2"
-if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
-   # TRANSLATORS: Error message when the initial maximum delay value
-   # is invalid:
-   # ${delayValue} = specified maximum delay string
-   eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
-   echo >&2
-   exit 1
-fi
+MAX_DELAY="$2"
+validate_delay_value "${MAX_DELAY}"
 if [ "${DETERMINISTIC}" -eq 0 ] && ! command -v random-sleep >/dev/null ; then
-   # TRANSLATORS: Error message when the random-sleep utility is not found
-   # in PATH.
-   gettext >&2 "ERROR: Cannot find random-sleep in the search path!"
+   # TRANSLATORS: Error message when random-sleep utility is not installed.
+   gettext >&2 "ERROR: random-sleep is not installed!"
    echo >&2
    exit 1
 fi
-MAX_DELAY="${delayValue}"
 shift 2
 
 
@@ -313,9 +286,10 @@ while true ; do
    if [ "${trial}" -ge "${MAX_TRIALS}" ] ; then
       if [ "${VERBOSE}" -eq 1 ] ; then
          # TRANSLATORS: Notification when retry limit has been exceeded
-         # without success:
+         # without success (singular and plural):
          # ${MAX_TRIALS} = total number of attempts executed
-         printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Tried \${MAX_TRIALS} times -> giving up now!")"
+         printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" \
+            "$(eval_ngettext "Tried \${MAX_TRIALS} time -> giving up now!" "Tried \${MAX_TRIALS} times -> giving up now!" "${MAX_TRIALS}")"
       fi
       exit "${exitStatus}"
    fi

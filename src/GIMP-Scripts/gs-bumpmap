@@ -105,6 +105,7 @@ ${cmd}${program}${reset}
 
 EOF
    # shellcheck disable=SC2059
+   # xgettext:c-format
    # TRANSLATORS: Informational message at the end of usage:
    # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
    printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \
@@ -375,9 +376,9 @@ INPUT_FILENAME="$1"
 OUTPUT_FILENAME="$2"
 
 if [ ! -f "${INPUT_FILENAME}" ] ; then
-   # TRANSLATORS: Error message when the specified input file does not exist:
+   # TRANSLATORS: Error message when the specified input file cannot be found:
    # ${INPUT_FILENAME} = input file path
-   eval_gettext >&2 "ERROR: Input file \${INPUT_FILENAME} does not exist!"
+   eval_gettext >&2 "ERROR: Unable to find input file \${INPUT_FILENAME}!"
    echo >&2
    exit 1
 fi

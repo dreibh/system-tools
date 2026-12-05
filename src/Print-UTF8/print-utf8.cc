@@ -781,8 +781,8 @@ int main(int argc, char** argv)
             if(optind + 1 < argc) {
                long parsedIndent = 0;
                if(!parseSignedInt(optarg, parsedIndent) || (parsedIndent < -4096) || (parsedIndent > 4096)) {
-                  // TRANSLATORS: Error message when --multiline-indent/-I is given
-                  // fewer than the required arguments (indentation, left, right).
+                  // TRANSLATORS: Error message when -I|--multiline-indent is given invalid
+                  // or too few arguments (indentation, left, right).
                   std::cerr << gettext("ERROR: Invalid arguments for multiline-indent!") << '\n';
                   return 1;
                }
@@ -792,8 +792,8 @@ int main(int argc, char** argv)
                optind += 2;
             }
             else {
-               // TRANSLATORS: Error message when --multiline-indent/-I is given
-               // fewer than the required arguments (indentation, left, right).
+               // TRANSLATORS: Error message when -I|--multiline-indent is given invalid
+               // or too few arguments (indentation, left, right).
                std::cerr << gettext("ERROR: Invalid arguments for multiline-indent!") << '\n';
                return 1;
             }
@@ -806,7 +806,7 @@ int main(int argc, char** argv)
                optind++;
             }
             else {
-               // TRANSLATORS: Error message when --multiline-center/-C is given
+               // TRANSLATORS: Error message when -C|--multiline-center is given
                // fewer than the required arguments (left, right).
                std::cerr << gettext("ERROR: Invalid arguments for multiline-center!") << '\n';
                return 1;
@@ -821,7 +821,7 @@ int main(int argc, char** argv)
                optind += 2;
             }
             else {
-               // TRANSLATORS: Error message when --separator/-s is given
+               // TRANSLATORS: Error message when -s|--separator is given
                // fewer than the required arguments (border_left, separator,
                // border_right).
                std::cerr << gettext("ERROR: Invalid separator setting!") << '\n';
@@ -831,8 +831,8 @@ int main(int argc, char** argv)
          case 'x': {
             long parsedColumns = 0;
             if(!parseSignedInt(optarg, parsedColumns)) {
-               // TRANSLATORS: Error message when console width exceeds
-               // maximum permitted width of 4096 columns:
+               // TRANSLATORS: Error message when -x|--columns console width is invalid
+               // or exceeds maximum permitted width of 4096 columns:
                // {0} = specified console width
                std::cerr << formatText(gettext("ERROR: Invalid console width {0}!"), optarg) << '\n';
                return 1;
@@ -841,8 +841,8 @@ int main(int argc, char** argv)
                parsedColumns = static_cast<long>(defaultConsoleWidth) + parsedColumns;
             }
             if(parsedColumns > 4096) {
-               // TRANSLATORS: Error message when console width exceeds
-               // maximum permitted width of 4096 columns:
+               // TRANSLATORS: Error message when -x|--columns console width is invalid
+               // or exceeds maximum permitted width of 4096 columns:
                // {0} = specified console width
                std::cerr << formatText(gettext("ERROR: Invalid console width {0}!"), parsedColumns) << '\n';
                return 1;
@@ -887,7 +887,7 @@ int main(int argc, char** argv)
       }
       utf8String = unescape(argv[optind++]);
       while(optind < argc) {
-         // TRANSLATORS: Warning message when extraneous unrecognized command
+         // TRANSLATORS: Warning message when extraneous unrecognised command
          // line parameters are encountered:
          // {0} = unhandled parameter argument
          std::cerr << formatText(gettext("WARNING: Unhandled parameter {0}!"), argv[optind++]) << '\n';

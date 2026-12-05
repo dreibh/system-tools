@@ -240,7 +240,7 @@ static void readConfiguration(const std::string&              customConfiguratio
       const std::filesystem::path customPath{ customConfigurationFile };
       if(!std::filesystem::is_regular_file(customPath, errorCode)) {
          // TRANSLATORS: Error message when configuration file specified via
-         // -C/--config cannot be found:
+         // -C|--config cannot be found:
          // {0} = file path
          std::cerr << formatText(gettext("ERROR: Unable to find configuration file {0}!"),
                                  customConfigurationFile) << '\n';
@@ -383,14 +383,22 @@ static std::string formatMemoryMiB(const uint64_t bytes,
 }
 
 
+// ###### Fixed-precision floating-point formatting helper ##################
+static std::string formatFixedDouble(const double value,
+                                     const int    precision)
+{
+   const double safeValue = std::isfinite(value) ? value : 0.0;
+   char buffer[64];
+   std::snprintf(buffer, sizeof(buffer), "%.*f", precision, safeValue);
+   return buffer;
+}
+
+
 // ###### Percentage string formatting helper ###############################
 static std::string formatPercentage5_1(const double percentage,
                                        const bool   isRtl = false)
 {
-   const double safePct = std::isfinite(percentage) ? percentage : 0.0;
-   char buffer[32];
-   std::snprintf(buffer, sizeof(buffer), "%.1f", safePct);
-   const std::string number  = buffer;
+   const std::string number  = formatFixedDouble(percentage, 1);
    const size_t      width   = computeDisplayWidth(number);
    const std::string padding = (width < 5) ? std::string(5 - width, ' ') : "";
 
@@ -524,7 +532,7 @@ static void loadTestSystemInfo(std::string_view filePath,
    std::ifstream fileStream{ std::string(filePath) };
    if(!fileStream.is_open()) {
       // TRANSLATORS: Error message when test input file specified via
-      // -Y/--test-system-info cannot be found:
+      // -Y|--test-system-info cannot be found:
       // {0} = file path
       std::cerr << formatText(gettext("ERROR: Unable to find input file {0}!"), filePath) << '\n';
       std::exit(1);
@@ -591,9 +599,7 @@ static void loadTestSystemInfo(std::string_view filePath,
 // ###### Print formatted system information ################################
 static void printSystemInformation(const SystemInfo& systemInfo)
 {
-   // TRANSLATORS: "LTR" stands for Left-to-Right layout direction.
-   // Translators of Right-to-Left languages (such as Arabic, Hebrew, Persian)
-   // must translate this string to "RTL".
+   // TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
    const bool        isRtl = (std::strcmp(gettext("LTR"), "RTL") == 0);
    const std::string rlm   = isRtl ? "\u200f" : "";
    const std::string lrm   = isRtl ? "\u200e" : "";
@@ -610,30 +616,29 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    const uint32_t uptimeMins  = systemInfo.getUInt32("uptime_mins");
    const uint32_t uptimeSecs  = systemInfo.getUInt32("uptime_secs");
 
-   char buffer[512];
-   std::snprintf(buffer, sizeof(buffer),
-                 // TRANSLATORS: Number of days in system uptime (singular and plural).
-                 ngettext("%s day", "%s days", static_cast<unsigned long>(uptimeDays)),
-                 formatLocaleNumber(static_cast<uintmax_t>(uptimeDays), isRtl).c_str());
-   const std::string uptimeInDays = buffer;
+   const std::string uptimeInDays =
+      // TRANSLATORS: Number of days in system uptime (singular and plural):
+      // {0} = formatted number of days
+      formatText(ngettext("{0} day", "{0} days", static_cast<unsigned long>(uptimeDays)),
+                 formatLocaleNumber(static_cast<uintmax_t>(uptimeDays), isRtl));
 
-   std::snprintf(buffer, sizeof(buffer),
-                 // TRANSLATORS: Number of hours in system uptime (singular and plural).
-                 ngettext("%d hour", "%d hours", static_cast<unsigned long>(uptimeHours)),
-                 static_cast<int>(uptimeHours));
-   const std::string uptimeInHours = buffer;
+   const std::string uptimeInHours =
+      // TRANSLATORS: Number of hours in system uptime (singular and plural):
+      // {0} = number of hours
+      formatText(ngettext("{0} hour", "{0} hours", static_cast<unsigned long>(uptimeHours)),
+                 uptimeHours);
 
-   std::snprintf(buffer, sizeof(buffer),
-                 // TRANSLATORS: Number of minutes in system uptime (singular and plural).
-                 ngettext("%d minute", "%d minutes", static_cast<unsigned long>(uptimeMins)),
-                 static_cast<int>(uptimeMins));
-   const std::string uptimeInMinutes = buffer;
+   const std::string uptimeInMinutes =
+      // TRANSLATORS: Number of minutes in system uptime (singular and plural):
+      // {0} = number of minutes
+      formatText(ngettext("{0} minute", "{0} minutes", static_cast<unsigned long>(uptimeMins)),
+                 uptimeMins);
 
-   std::snprintf(buffer, sizeof(buffer),
-                 // TRANSLATORS: Number of seconds in system uptime (singular and plural).
-                 ngettext("%d second", "%d seconds", static_cast<unsigned long>(uptimeSecs)),
-                 static_cast<int>(uptimeSecs));
-   const std::string uptimeInSeconds = buffer;
+   const std::string uptimeInSeconds =
+      // TRANSLATORS: Number of seconds in system uptime (singular and plural):
+      // {0} = number of seconds
+      formatText(ngettext("{0} second", "{0} seconds", static_cast<unsigned long>(uptimeSecs)),
+                 uptimeSecs);
 
    // TRANSLATORS: Plural uptime components:
    // {0} = days
@@ -678,23 +683,23 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    const uint32_t users = systemInfo.getUInt32("system_users");
    const uint32_t cores = systemInfo.getUInt32("system_cores");
 
-   std::snprintf(buffer, sizeof(buffer),
-                 // TRANSLATORS: Number of active processes running on the system (singular and plural).
-                 ngettext("%s process", "%s processes", static_cast<unsigned long>(procs)),
-                 formatLocaleNumber(static_cast<uintmax_t>(procs), isRtl).c_str());
-   const std::string processesString = buffer;
+   const std::string processesString =
+      // TRANSLATORS: Number of active processes running on the system (singular and plural):
+      // {0} = formatted number of processes
+      formatText(ngettext("{0} process", "{0} processes", static_cast<unsigned long>(procs)),
+                 formatLocaleNumber(static_cast<uintmax_t>(procs), isRtl));
 
-   std::snprintf(buffer, sizeof(buffer),
-                 // TRANSLATORS: Number of logged-in users (singular and plural).
-                 ngettext("%s user", "%s users", static_cast<unsigned long>(users)),
-                 formatLocaleNumber(static_cast<uintmax_t>(users), isRtl).c_str());
-   const std::string usersString = buffer;
+   const std::string usersString =
+      // TRANSLATORS: Number of logged-in users (singular and plural):
+      // {0} = formatted number of users
+      formatText(ngettext("{0} user", "{0} users", static_cast<unsigned long>(users)),
+                 formatLocaleNumber(static_cast<uintmax_t>(users), isRtl));
 
-   std::snprintf(buffer, sizeof(buffer),
-                 // TRANSLATORS: Number of CPU cores (singular and plural).
-                 ngettext("%s core", "%s cores", static_cast<unsigned long>(cores)),
-                 formatLocaleNumber(static_cast<uintmax_t>(cores), isRtl).c_str());
-   const std::string coresString = buffer;
+   const std::string coresString =
+      // TRANSLATORS: Number of CPU cores (singular and plural):
+      // {0} = formatted number of cores
+      formatText(ngettext("{0} core", "{0} cores", static_cast<unsigned long>(cores)),
+                 formatLocaleNumber(static_cast<uintmax_t>(cores), isRtl));
 
    // TRANSLATORS: Processor details:
    // {0} = formatted core count string
@@ -711,18 +716,18 @@ static void printSystemInformation(const SystemInfo& systemInfo)
 
    // ====== Load ===========================================================
 #if !defined(_WIN32)
-   std::snprintf(buffer, sizeof(buffer),
-                 // TRANSLATORS: System load averages in percent:
-                 // 1st argument = 1-minute load average
-                 // 2nd argument = 5-minute load average
-                 // 3rd argument = 15-minute load average
-                 gettext("%1.1f %% / %1.1f %% / %1.1f %%"),
-                 systemInfo.getDouble("system_load_avg1min"),
-                 systemInfo.getDouble("system_load_avg5min"),
-                 systemInfo.getDouble("system_load_avg15min"));
+   const std::string loadValue =
+      // TRANSLATORS: System load averages in percent:
+      // {0} = 1-minute load average
+      // {1} = 5-minute load average
+      // {2} = 15-minute load average
+      formatText(gettext("{0} % / {1} % / {2} %"),
+                 formatFixedDouble(systemInfo.getDouble("system_load_avg1min"), 1),
+                 formatFixedDouble(systemInfo.getDouble("system_load_avg5min"), 1),
+                 formatFixedDouble(systemInfo.getDouble("system_load_avg15min"), 1));
    // TRANSLATORS: Table row label for system load averages.
    const std::string loadLabel = gettext("Load (1/5/15 min):");
-   formatter.add(isolateBidiParentheses(loadLabel, isRtl), buffer);
+   formatter.add(isolateBidiParentheses(loadLabel, isRtl), loadValue);
 #endif
 
    // ====== Battery ========================================================
@@ -788,33 +793,36 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    }
 
    // ====== Memory =========================================================
+   // xgettext: no-c-format
    // TRANSLATORS: Memory usage:
-   // 1st %s = used MiB
-   // 2nd %s = total MiB
-   // 3rd %s = free/available MiB
-   // 4th %s = free percentage
-   const char* memoryFormat = gettext("%s MiB of %s MiB (%s MiB available: %s %%)");
-   std::snprintf(buffer, sizeof(buffer), memoryFormat,
-                 formatMemoryMiB(systemInfo.getUInt64("system_mem_used"), isRtl).c_str(),
-                 formatMemoryMiB(systemInfo.getUInt64("system_mem_total"), isRtl).c_str(),
-                 formatMemoryMiB(systemInfo.getUInt64("system_mem_free"), isRtl).c_str(),
-                 formatPercentage5_1(systemInfo.getDouble("system_mem_freepct"), isRtl).c_str());
-   // TRANSLATORS: Table row label for physical RAM utilization.
-   formatter.add(gettext("Used Memory:"), isolateBidiParentheses(buffer, isRtl));
+   // {0} = used MiB
+   // {1} = total MiB
+   // {2} = free/available MiB
+   // {3} = free percentage
+   const std::string memoryFormat = gettext("{0} MiB of {1} MiB ({2} MiB available: {3} %)");
+   const std::string memoryValue =
+      formatText(memoryFormat,
+                 formatMemoryMiB(systemInfo.getUInt64("system_mem_used"), isRtl),
+                 formatMemoryMiB(systemInfo.getUInt64("system_mem_total"), isRtl),
+                 formatMemoryMiB(systemInfo.getUInt64("system_mem_free"), isRtl),
+                 formatPercentage5_1(systemInfo.getDouble("system_mem_freepct"), isRtl));
+   // TRANSLATORS: Table row label for physical RAM utilisation.
+   formatter.add(gettext("Used Memory:"), isolateBidiParentheses(memoryValue, isRtl));
 
    if(systemInfo.getUInt64("system_swap_total") > 0) {
-      std::snprintf(buffer, sizeof(buffer), memoryFormat,
-                    formatMemoryMiB(systemInfo.getUInt64("system_swap_used"), isRtl).c_str(),
-                    formatMemoryMiB(systemInfo.getUInt64("system_swap_total"), isRtl).c_str(),
-                    formatMemoryMiB(systemInfo.getUInt64("system_swap_free"), isRtl).c_str(),
-                    formatPercentage5_1(systemInfo.getDouble("system_swap_freepct"), isRtl).c_str());
-      // TRANSLATORS: Table row label for swap space utilization.
-      formatter.add(gettext("Used Swap:"), isolateBidiParentheses(buffer, isRtl));
+      const std::string swapValue =
+         formatText(memoryFormat,
+                    formatMemoryMiB(systemInfo.getUInt64("system_swap_used"), isRtl),
+                    formatMemoryMiB(systemInfo.getUInt64("system_swap_total"), isRtl),
+                    formatMemoryMiB(systemInfo.getUInt64("system_swap_free"), isRtl),
+                    formatPercentage5_1(systemInfo.getDouble("system_swap_freepct"), isRtl));
+      // TRANSLATORS: Table row label for swap space utilisation.
+      formatter.add(gettext("Used Swap:"), isolateBidiParentheses(swapValue, isRtl));
    }
    else {
       // TRANSLATORS: Message displayed when no swap space is configured.
       const std::string noSwapMessage = gettext("no swap available!");
-      // TRANSLATORS: Table row label for swap space utilization.
+      // TRANSLATORS: Table row label for swap space utilisation.
       formatter.add(gettext("Used Swap:"),
                     colors.Inactive + isolateBidiParentheses(noSwapMessage, isRtl) + colors.Basic);
    }
@@ -843,21 +851,20 @@ static void printSystemInformation(const SystemInfo& systemInfo)
                diskColor = colors.Disk80Percent;
             }
 
-            char diskBuffer[128];
-            std::snprintf(diskBuffer, sizeof(diskBuffer),
-                          // TRANSLATORS: Disk partition utilization:
-                          // 1st argument = percentage used
-                          // 2nd argument = mount point path
-                          gettext("%1.0f %% on %s"),
-                          percentage,
-                          (lrm + mountPoint + rlm).c_str());
+            const std::string diskEntry =
+               // TRANSLATORS: Disk partition utilisation:
+               // {0} = percentage used
+               // {1} = mount point path
+               formatText(gettext("{0} % on {1}"),
+                          formatFixedDouble(percentage, 0),
+                          lrm + mountPoint + rlm);
             diskSummary += separator;
             diskSummary += diskColor;
-            diskSummary += diskBuffer;
+            diskSummary += diskEntry;
             diskSummary += colors.Basic;
          }
       }
-      // TRANSLATORS: Table row label for storage diskspace utilization.
+      // TRANSLATORS: Table row label for storage diskspace utilisation.
       formatter.add(gettext("Used Diskspace:"), diskSummary);
    }
 
@@ -1174,7 +1181,7 @@ int main(int argc, char** argv)
       std::cout.flush();
       if(!std::cout) {
          // TRANSLATORS: Error message when writing to standard output fails.
-         std::cerr << gettext("ERROR: Failed to write output!") << '\n';
+         std::cerr << gettext("ERROR: Unable to write output!") << '\n';
          return 1;
       }
    }

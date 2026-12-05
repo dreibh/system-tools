@@ -365,7 +365,7 @@ int main(int argc, char** argv)
          case 'c': {
             unsigned long parsedVersion = 0;
             if(!parseUnsignedVersion(optarg, parsedVersion)) {
-               // TRANSLATORS: Error message when -c/--compatibility argument is not a valid unsigned integer:
+               // TRANSLATORS: Error message when -c|--compatibility argument is not a valid unsigned integer:
                // {0} = invalid version argument
                std::cerr << formatText(gettext("ERROR: Invalid compatibility version \"{0}\"!"),
                                        optarg) << '\n';
@@ -421,7 +421,7 @@ int main(int argc, char** argv)
       std::cout.flush();
       if(!std::cout) {
          // TRANSLATORS: Error message when writing to standard output fails.
-         std::cerr << gettext("ERROR: Failed to write output!") << '\n';
+         std::cerr << gettext("ERROR: Unable to write output!") << '\n';
          return 1;
       }
    }

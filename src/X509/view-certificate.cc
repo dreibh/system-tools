@@ -185,7 +185,7 @@ static bool displayCertificateFile(const std::string& certificateFile,
       if(!std::filesystem::exists(certificateFile, errorCode)) {
          // TRANSLATORS: Error message when certificate file cannot be found:
          // {0} = file path
-         std::cerr << formatText("ERROR: Unable to find certificate file {0}!", certificateFile) << '\n';
+         std::cerr << formatText(gettext("ERROR: Unable to find certificate file {0}!"), certificateFile) << '\n';
          return false;
       }
    }
@@ -194,7 +194,7 @@ static bool displayCertificateFile(const std::string& certificateFile,
    if(!readInputBytes(certificateFile, rawBytes)) {
       // TRANSLATORS: Error message when certificate file cannot be read:
       // {0} = file path
-      std::cerr << formatText("ERROR: Unable to read certificate file {0}!", displayPath) << '\n';
+      std::cerr << formatText(gettext("ERROR: Unable to read certificate file {0}!"), displayPath) << '\n';
       return false;
    }
 
@@ -202,7 +202,7 @@ static bool displayCertificateFile(const std::string& certificateFile,
    if(certificates.empty()) {
       // TRANSLATORS: Error message when input is not a valid PEM or DER X.509 certificate:
       // {0} = file path
-      std::cerr << formatText("ERROR: Unable to parse X.509 certificate in {0}!", displayPath) << '\n';
+      std::cerr << formatText(gettext("ERROR: Unable to parse X.509 certificate in {0}!"), displayPath) << '\n';
       return false;
    }
 
@@ -224,7 +224,7 @@ static bool displayCertificateFile(const std::string& certificateFile,
    std::cout << colors.Header
              // TRANSLATORS: Header line for certificate properties:
              // {0} = certificate file path
-             << formatText("Certificate in {0}:", displayPath)
+             << formatText(gettext("Certificate in {0}:"), displayPath)
              << colors.Reset << '\n';
 
    PropertyFormatter detailsFormatter("   ", { "", "", "" }, "", isRtl);
@@ -266,7 +266,7 @@ static bool displayCertificateFile(const std::string& certificateFile,
    std::cout << colors.Header
              // TRANSLATORS: Header line for certificate chain hierarchy:
              // {0} = certificate file path
-             << formatText("Hierarchy in {0}:", displayPath)
+             << formatText(gettext("Hierarchy in {0}:"), displayPath)
              << colors.Reset << '\n';
 
    PropertyFormatter hierarchyFormatter(" ", { " " }, "", isRtl);
@@ -276,7 +276,7 @@ static bool displayCertificateFile(const std::string& certificateFile,
 
       // TRANSLATORS: Certificate chain entry index:
       // {0} = 1-based position in certificate hierarchy (#1.)
-      hierarchyFormatter.add(colors.Label + formatText("#{0}.", i + 1),
+      hierarchyFormatter.add(colors.Label + formatText(gettext("#{0}."), i + 1),
                              coloriseLines(entrySubject, entryColor, colors.Reset));
    }
 
@@ -380,9 +380,7 @@ int main(int argc, char** argv)
       usage(argv[0], 1);
    }
 
-   // TRANSLATORS: "LTR" stands for Left-to-Right layout direction.
-   // Translators of Right-to-Left languages (such as Arabic, Hebrew, Persian)
-   // must translate this string to "RTL".
+   // TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
    const bool isRtl = (std::strcmp(gettext("LTR"), "RTL") == 0);
 
    for(int i = optind; i < argc; ++i) {

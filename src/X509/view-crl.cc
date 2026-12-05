@@ -138,7 +138,7 @@ static void displaySingleCrl(const X509_CRL*    crl,
    std::cout << colors.Header
              // TRANSLATORS: Header line for CRL properties:
              // {0} = CRL file path
-             << formatText("CRL in {0}:", displayPath)
+             << formatText(gettext("CRL in {0}:"), displayPath)
              << colors.Reset << '\n';
 
    PropertyFormatter detailsFormatter("   ", { "", "", "" }, "", isRtl);
@@ -200,7 +200,7 @@ static void displaySingleCrl(const X509_CRL*    crl,
    const std::string_view indexPattern = gettext("#{0}.");
    // TRANSLATORS: Revoked certificate entry details:
    // {0} = certificate serial number (hexadecimal)
-   // {1} = localized revocation timestamp
+   // {1} = localised revocation timestamp
    // xgettext: no-c-format
    const std::string_view revokedPattern = gettext("Certificate {0} revoked on {1}");
 
@@ -240,7 +240,7 @@ static bool displayCrlFile(const std::string& crlFile,
       if(!std::filesystem::exists(crlFile, errorCode)) {
          // TRANSLATORS: Error message when CRL file cannot be found:
          // {0} = file path
-         std::cerr << formatText("ERROR: Unable to find CRL file {0}!", crlFile) << '\n';
+         std::cerr << formatText(gettext("ERROR: Unable to find CRL file {0}!"), crlFile) << '\n';
          return false;
       }
    }
@@ -249,7 +249,7 @@ static bool displayCrlFile(const std::string& crlFile,
    if(!readInputBytes(crlFile, rawBytes)) {
       // TRANSLATORS: Error message when CRL file cannot be read:
       // {0} = file path
-      std::cerr << formatText("ERROR: Unable to read CRL file {0}!", displayPath) << '\n';
+      std::cerr << formatText(gettext("ERROR: Unable to read CRL file {0}!"), displayPath) << '\n';
       return false;
    }
 
@@ -257,7 +257,7 @@ static bool displayCrlFile(const std::string& crlFile,
    if(crls.empty()) {
       // TRANSLATORS: Error message when input is not a valid PEM or DER X.509 CRL:
       // {0} = file path
-      std::cerr << formatText("ERROR: Unable to parse X.509 CRL in {0}!", displayPath) << '\n';
+      std::cerr << formatText(gettext("ERROR: Unable to parse X.509 CRL in {0}!"), displayPath) << '\n';
       return false;
    }
 
@@ -363,9 +363,7 @@ int main(int argc, char** argv)
       usage(argv[0], 1);
    }
 
-   // TRANSLATORS: "LTR" stands for Left-to-Right layout direction.
-   // Translators of Right-to-Left languages (such as Arabic, Hebrew, Persian)
-   // must translate this string to "RTL".
+   // TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
    const bool isRtl = (std::strcmp(gettext("LTR"), "RTL") == 0);
 
    for(int i = optind; i < argc; ++i) {

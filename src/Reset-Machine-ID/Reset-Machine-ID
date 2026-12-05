@@ -319,6 +319,7 @@ ${cmd}${program}${reset}
 
 EOF
    # shellcheck disable=SC2059
+   # xgettext:c-format
    # TRANSLATORS: Informational message at the end of usage:
    # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
    printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \
@@ -581,7 +582,9 @@ if [ "${OLD_HOSTNAME_FQDN}" != "${NEW_HOSTNAME_FQDN}" ] ; then
 
       Darwin)
          if [ ! -x /usr/sbin/scutil ] ; then
-            echo >&2 "ERROR: /usr/sbin/scutil not found!"
+            # TRANSLATORS: Error message on macOS when /usr/sbin/scutil cannot be found.
+            gettext >&2 "ERROR: Unable to find /usr/sbin/scutil!"
+            echo >&2
             exit 1
          fi
          if ! currentHostName="$(/usr/sbin/scutil --get HostName 2>/dev/null)" ; then
@@ -802,8 +805,9 @@ if [ -n "${ZABBIX_SERVER}" ] ; then
                fi
             fi
          else
-            # TRANSLATORS: Error message when Zabbix agent config file is still missing after installation.
-            gettext >&2 "ERROR: Tried to configure Zabbix agent, but no configuration file found! Check Zabbix agent installation!"
+            # TRANSLATORS: Error message when Zabbix agent configuration file cannot be
+            # found after installation.
+            gettext >&2 "ERROR: Unable to find Zabbix agent configuration file! Check Zabbix agent installation!"
             echo >&2
             exit 1
          fi
@@ -893,8 +897,9 @@ if [ "${SKIP_SSH_CONFIGURATION}" -eq 0 ] && [ -d /etc/ssh ] && command -v ssh >/
    if [ -z "${sshCiphers}" ] || \
       [ -z "${sshMACs}" ] || \
       [ -z "${sshKexAlgorithms}" ] ; then
-      # TRANSLATORS: Error message when OpenSSH algorithm query returns an empty set.
-      gettext >&2 "ERROR: Something seems to be wrong!"
+      # TRANSLATORS: Error message when querying supported OpenSSH algorithms
+      # returns an empty set.
+      gettext >&2 "ERROR: Unable to query supported SSH algorithms!"
       echo >&2
       echo >&2 "sshCiphers=${sshCiphers}"
       echo >&2 "sshMACs=${sshMACs}"

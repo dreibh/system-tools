@@ -41,7 +41,9 @@ if command -v gettext.sh >/dev/null 2>&1 ; then
    . gettext.sh
 else
    gettext () { printf "%s" "$1"; }
+   ngettext () { if [ "$3" -eq 1 ] ; then printf "%s" "$1" ; else printf "%s" "$2" ; fi ; }
    eval_gettext () { eval "printf '%s' \"$1\""; }
+   eval_ngettext () { if [ "$3" -eq 1 ] ; then eval "printf '%s' \"$1\"" ; else eval "printf '%s' \"$2\"" ; fi ; }
 fi
 
 
@@ -94,6 +96,7 @@ ${cmd}${program}${reset}
 
 EOF
    # shellcheck disable=SC2059
+   # xgettext:c-format
    # TRANSLATORS: Informational message at the end of usage:
    # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
    printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \
@@ -123,7 +126,7 @@ commit_pending_entry () {
    if [ "${skipEntry}" -ne 0 ] ; then
       rm -f -- "${pendingTmp}"
       if [ "${QUIET}" -eq 0 ] ; then
-         # TRANSLATORS: Status label printed when an extracted PEM entry is skipped due to -f or -l.
+         # TRANSLATORS: Status label printed when an extracted PEM entry is skipped due to -f|--skip-first-entry or -l|--skip-last-entry.
          printf '=> %s %s\n' "$(gettext "SKIPPING")" "${pendingOutputFile}"
       fi
    else
@@ -282,7 +285,7 @@ extract_stream () {
 
 # ====== Handle arguments ===================================================
 if (( BASH_VERSINFO[0] < 4 )) || (( (BASH_VERSINFO[0] == 4) && (BASH_VERSINFO[1] < 4) )) ; then
-   # TRANSLATORS: Error message when Bash version is older than 4.4.
+   # TRANSLATORS: Error message when installed Bash version is older than 4.4.
    gettext >&2 "ERROR: Bash 4.4 or higher is required!"
    echo >&2
    exit 1
@@ -309,7 +312,8 @@ case "${UNAME}" in
       ;;
 esac
 if [[ -z "${GETOPT}" ]] || "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]] ; then
-   # TRANSLATORS: Error message when enhanced/GNU getopt is not available.
+   # TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+   # incompatible.
    gettext >&2 "ERROR: Enhanced/GNU getopt is required!"
    echo >&2
    exit 1
@@ -372,7 +376,7 @@ fi
 if [ "${ONLY_FIRST_ENTRY}" -eq 1 ] ; then
    if [ "${SKIP_FIRST_ENTRY}" -ne 0 ] || [ "${SKIP_LAST_ENTRY}" -ne 0 ] ; then
       # TRANSLATORS: Error message when conflicting entry selection flags are combined.
-      gettext >&2 "ERROR: --only-first-entry and --skip-first-entry/--skip-last-entry are mutually exclusive!"
+      gettext >&2 "ERROR: -1|--only-first-entry and -f|--skip-first-entry, -l|--skip-last-entry are mutually exclusive!"
       echo >&2
       exit 1
    fi
@@ -422,7 +426,24 @@ while [ $# -gt 0 ] ; do
 done
 
 if [ "${QUIET}" -eq 0 ] ; then
+   # shellcheck disable=SC2034
+   # TRANSLATORS: Number of extracted certificates in summary (singular and plural):
+   # ${certificate} = certificate count
+   certificatesText="$(eval_ngettext "\${certificate} certificate" "\${certificate} certificates" "${certificate}")"
+   # shellcheck disable=SC2034
+   # TRANSLATORS: Number of extracted CSRs in summary (singular and plural):
+   # ${csr} = CSR count
+   csrsText="$(eval_ngettext "\${csr} CSR" "\${csr} CSRs" "${csr}")"
+   # shellcheck disable=SC2034
+   # TRANSLATORS: Number of extracted CRLs in summary (singular and plural):
+   # ${crl} = CRL count
+   crlsText="$(eval_ngettext "\${crl} CRL" "\${crl} CRLs" "${crl}")"
+   # shellcheck disable=SC2034
+   # TRANSLATORS: Number of extracted private keys in summary (singular and plural):
+   # ${key} = private key count
+   keysText="$(eval_ngettext "\${key} key" "\${key} keys" "${key}")"
    # TRANSLATORS: Summary message after PEM extraction completes:
-   # ${certificate} = certificate count, ${csr} = CSR count, ${crl} = CRL count, ${key} = private key count
-   printf '%s%s%s\n' "${COLOR_HEADER}" "$(eval_gettext "Done: \${certificate} certificates, \${csr} CSRs, \${crl} CRLs, \${key} keys")" "${COLOR_RESET}"
+   # ${certificatesText} = formatted certificate count, ${csrsText} = formatted CSR count,
+   # ${crlsText} = formatted CRL count, ${keysText} = formatted private key count
+   printf '%s%s%s\n' "${COLOR_HEADER}" "$(eval_gettext "Done: \${certificatesText}, \${csrsText}, \${crlsText}, \${keysText}")" "${COLOR_RESET}"
 fi
