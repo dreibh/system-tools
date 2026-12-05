@@ -46,6 +46,7 @@
 #include <random>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 #include <thread>
 
 #if defined(ENABLE_NLS)
@@ -61,17 +62,16 @@
 #include "package-version.h"
 
 
-// ###### C++20 gettext runtime format helper ################################
+// ###### C++20 gettext runtime format helper ###############################
 template<typename... Args>
-static std::string formatText(const char* messageIdentifier,
-                              const Args&... arguments)
+static std::string formatText(std::string_view formatString,
+                              const Args&...   arguments)
 {
    try {
-      return std::vformat(gettext(messageIdentifier),
-                          std::make_format_args(arguments...));
+      return std::vformat(formatString, std::make_format_args(arguments...));
    }
    catch(const std::format_error&) {
-      return gettext(messageIdentifier);
+      return std::string(formatString);
    }
 }
 
@@ -150,7 +150,7 @@ static void usage(const char* program, const int exitCode)
              << "\n"
              // TRANSLATORS: Informational message at the end of usage:
              // {0} = manpage name, {1} = documentation URL, {2} = repository URL
-             << formatText("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM.",
+             << formatText(gettext("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."),
                            manpage, homepage, repository) << "\n";
    std::exit(exitCode);
 }
@@ -267,7 +267,7 @@ int main(int argc, char** argv)
    if(verboseMode) {
       // TRANSLATORS: Verbose status message before entering sleep:
       // {0:1.6f} = sleep duration in seconds (fractional floating point)
-      std::cout << formatText("Sleeping for {0:1.6f} s ...", delay) << std::endl;
+      std::cout << formatText(gettext("Sleeping for {0:1.6f} s ..."), delay) << std::endl;
    }
 
    // ====== Sleep (chunked to avoid std::chrono::nanoseconds overflow) =====

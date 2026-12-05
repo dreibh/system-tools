@@ -39,7 +39,6 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
-#include <cstdio>
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
@@ -74,17 +73,16 @@ using int128_type = long long;
 #endif
 
 
-// ###### C++20 gettext runtime format helper ################################
+// ###### C++20 gettext runtime format helper ###############################
 template<typename... Args>
-static std::string formatText(const char* messageIdentifier,
-                              const Args&... arguments)
+static std::string formatText(std::string_view formatString,
+                              const Args&...   arguments)
 {
    try {
-      return std::vformat(gettext(messageIdentifier),
-                          std::make_format_args(arguments...));
+      return std::vformat(formatString, std::make_format_args(arguments...));
    }
    catch(const std::format_error&) {
-      return gettext(messageIdentifier);
+      return std::string(formatString);
    }
 }
 
@@ -195,17 +193,18 @@ static const char* parseSecondsWithFraction(const char* input,
 }
 
 
-// ###### Print integer value ###############################################
-static void printBigInteger(
+// ###### Format integer value as string ####################################
+static std::string formatBigInteger(
    int128_type value,
    const int   base,
-   const bool  withPrefix) noexcept
+   const bool  withPrefix)
 {
+   std::string result;
    if(value < 0) {
-      std::putchar('-');
+      result.push_back('-');
    }
    if(withPrefix && (base == 16)) {
-      std::fputs("0x", stdout);
+      result.append("0x");
    }
 
    char buffer[64];
@@ -229,8 +228,9 @@ static void printBigInteger(
    }
 
    while(idx > 0) {
-      std::putchar(buffer[--idx]);
+      result.push_back(buffer[--idx]);
    }
+   return result;
 }
 
 
@@ -370,9 +370,9 @@ static const char* strptime(const char* buffer,
 
 
 // ###### Version ###########################################################
-[[noreturn]] static void version() noexcept
+[[noreturn]] static void version()
 {
-   std::printf("time2unixts %s\n", PROJECT_VERSION);
+   std::cout << "time2unixts " << PROJECT_VERSION << '\n';
    std::exit(0);
 }
 
@@ -430,7 +430,7 @@ static void usage(const char* program, const int exitCode)
              << "\n"
              // TRANSLATORS: Informational message at the end of usage:
              // {0} = manpage name, {1} = documentation URL, {2} = repository URL
-             << formatText("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM.",
+             << formatText(gettext("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."),
                            manpage, homepage, repository) << "\n";
    std::exit(exitCode);
 }
@@ -550,8 +550,8 @@ int main(int argc, char** argv)
             break;
          default:
             // This should not happen: wrong getopt parameters, or missing case?
-            std::fprintf(stderr, "INTERNAL ERROR: Unhandled option code=%x!\n",
-                         static_cast<unsigned int>(option));
+            std::cerr << std::format("INTERNAL ERROR: Unhandled option code={:x}!\n",
+                                     static_cast<unsigned int>(option));
             return 1;
       }
    }
@@ -616,56 +616,58 @@ int main(int argc, char** argv)
          if((remainder == nullptr) || (*remainder != '\0') ||
             !tm_to_timepoint(t, secondsSinceEpoch)) {
             // TRANSLATORS: Error message when parsing time string fails:
-            // 1st %s = input time string
-            // 2nd %s = time format template
-            std::fprintf(stderr, gettext("ERROR: Unable to parse time string \"%s\" with format template \"%s\"!"),
-                         timeString, timeFormatTemplate);
-            std::fputs("\n", stderr);
-            std::exit(1);
+            // {0} = input time string
+            // {1} = time format template
+            std::cerr << formatText(gettext("ERROR: Unable to parse time string \"{0}\" with format template \"{1}\"!"),
+                                    timeString, timeFormatTemplate) << '\n';
+            return 1;
          }
 
          unixTS = (static_cast<int128_type>(1000000000LL) * secondsSinceEpoch) + nanoseconds;
       }
 
       // ====== Convert timespec to Unix timestamp ==========================
+      std::string timestampOutput;
       if(useInteger == 16) {
-         printBigInteger(unixTS / divideBy, 16, false);
+         timestampOutput = formatBigInteger(unixTS / divideBy, 16, false);
       }
       else if(useInteger == -16) {
-         printBigInteger(unixTS / divideBy, 16, true);
+         timestampOutput = formatBigInteger(unixTS / divideBy, 16, true);
       }
       else {
          const int128_type wholeUnits = unixTS / divideBy;
          if((useInteger == 0) && (unixTS < 0) && (wholeUnits == 0)) {
-            std::putchar('-');
+            timestampOutput.push_back('-');
          }
-         printBigInteger(wholeUnits, 10, false);
+         timestampOutput += formatBigInteger(wholeUnits, 10, false);
          if(useInteger == 0) {
             const int128_type  rawFractional    = unixTS - (wholeUnits * divideBy);
             const unsigned int fractionalUnixTS =
                static_cast<unsigned int>(rawFractional < 0 ? -rawFractional : rawFractional);
-            const char* format;
             if(divideBy == 1000000000) {
-               format = ".%09u";
+               timestampOutput += std::format(".{:09}", fractionalUnixTS);
             }
             else if(divideBy == 1000000) {
-               format = ".%06u";
+               timestampOutput += std::format(".{:06}", fractionalUnixTS);
             }
             else if(divideBy == 1000) {
-               format = ".%03u";
+               timestampOutput += std::format(".{:03}", fractionalUnixTS);
             }
             else {
-               format = ".%u";
+               timestampOutput += std::format(".{}", fractionalUnixTS);
             }
-            std::printf(format, fractionalUnixTS);
          }
       }
       if(humanReadable) {
-         // TRANSLATORS: Suffix appended to human-readable timestamp output:
-         // %s = time unit (e.g. s, ms, µs, ns)
-         std::printf(gettext(" %s since the Unix Epoch"), unit);
+         // TRANSLATORS: Human-readable timestamp conversion output:
+         // {0} = formatted timestamp value
+         // {1} = time unit (e.g. s, ms, µs, ns)
+         std::cout << formatText(gettext("{0} {1} since the Unix Epoch"),
+                                 timestampOutput, unit) << '\n';
       }
-      std::fputs("\n", stdout);
+      else {
+         std::cout << timestampOutput << '\n';
+      }
    }
 
    return 0;

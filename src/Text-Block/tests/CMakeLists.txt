@@ -170,6 +170,59 @@ FILE(WRITE "${MOCK_LONGLINE_FILE}"
 "Finish line\n"
 )
 
+# 73728-byte line (> 64 KiB streamBufferSize) to test std::filebuf refill boundary
+SET(LONG_64K "${LONG_8K}${LONG_8K}${LONG_8K}${LONG_8K}${LONG_8K}${LONG_8K}${LONG_8K}${LONG_8K}")
+SET(LONG_72K "${LONG_64K}${LONG_8K}")
+SET(MOCK_LONGLINE_72K_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_longline_72k.txt")
+FILE(WRITE "${MOCK_LONGLINE_72K_FILE}"
+"Start 72K\n"
+"<BEGIN>\n"
+"${LONG_72K}\n"
+"<END>\n"
+"Finish 72K\n"
+)
+
+# > 160 KiB multi-line file (> 2 x 64 KiB streamBufferSize) to test countLines() + seekg(0)
+SET(LARGE_LINES_BODY "LargeRow_First_0001_${LONG_CHUNK}\n")
+FOREACH(I RANGE 2 2047)
+   STRING(APPEND LARGE_LINES_BODY "LargeRow_Mid_${I}_${LONG_CHUNK}\n")
+ENDFOREACH()
+STRING(APPEND LARGE_LINES_BODY "LargeRow_Penultimate_2048_${LONG_CHUNK}\n")
+STRING(APPEND LARGE_LINES_BODY "LargeRow_Final_2049_${LONG_CHUNK}\n")
+SET(MOCK_LARGE_MULTILINE_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_large_multiline.txt")
+FILE(WRITE "${MOCK_LARGE_MULTILINE_FILE}" "${LARGE_LINES_BODY}")
+UNSET(LARGE_LINES_BODY)
+
+# > 64 KiB insert payload to test multi-chunk copyInsertFileIntoOutputFile() and InsertMemoryStream
+SET(MOCK_LARGE_INSERT_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_large_insert.txt")
+FILE(WRITE "${MOCK_LARGE_INSERT_FILE}" "LARGE_INS_BEGIN_${LONG_72K}_LARGE_INS_END\n")
+
+# File without trailing newline at EOF
+SET(MOCK_NO_EOF_NL_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_no_eof_nl.txt")
+FILE(WRITE "${MOCK_NO_EOF_NL_FILE}" "First line with newline\nFinal line without newline")
+
+# Explicit CRLF (\r\n) fixture preserved across all platforms
+SET(MOCK_CRLF_TEMPLATE "${CMAKE_CURRENT_BINARY_DIR}/mock_crlf.txt.in")
+SET(MOCK_CRLF_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_crlf.txt")
+FILE(WRITE "${MOCK_CRLF_TEMPLATE}"
+"CRLF Header\n"
+"<BEGIN>\n"
+"CRLF Payload\n"
+"<END>\n"
+"CRLF Footer\n"
+)
+CONFIGURE_FILE("${MOCK_CRLF_TEMPLATE}" "${MOCK_CRLF_FILE}" @ONLY NEWLINE_STYLE CRLF)
+
+# Non-ASCII UTF-8 file path fixture (NFC == NFD across Windows, Linux, BSD, and macOS)
+SET(MOCK_UTF8_PATH_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_utf8_αβγ.txt")
+FILE(WRITE "${MOCK_UTF8_PATH_FILE}"
+"UTF8 Header\n"
+"<B>\n"
+"UTF8 Body αβγ\n"
+"</B>\n"
+"UTF8 Footer\n"
+)
+
 # Dedicated mock files for in-place updates to avoid concurrent test race conditions
 SET(TEST_INPLACE_FILE "${CMAKE_CURRENT_BINARY_DIR}/inplace_target.txt")
 FILE(WRITE "${TEST_INPLACE_FILE}" "Alpha\nBeta\nGamma\nDelta\n")
@@ -226,6 +279,104 @@ FILE(WRITE "${RUN_STDIN_INPUT_SCRIPT}"
 "endif()\n"
 )
 
+SET(RUN_FILE_IO_SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/run_file_io.cmake")
+FILE(WRITE "${RUN_FILE_IO_SCRIPT}"
+"if(DEFINED SEED_SOURCE_FILE)\n"
+"   file(REMOVE \"\${TARGET_FILE}~\")\n"
+"   configure_file(\"\${SEED_SOURCE_FILE}\" \"\${TARGET_FILE}\" COPYONLY)\n"
+"elseif(DEFINED CLEAN_BEFORE AND CLEAN_BEFORE)\n"
+"   file(REMOVE \"\${TARGET_FILE}\" \"\${TARGET_FILE}~\")\n"
+"endif()\n"
+"string(REPLACE \"@@\" \";\" CMD_LIST \"\${CMD_ARGS}\")\n"
+"execute_process(\n"
+"   COMMAND \"\${PROG}\" \${CMD_LIST}\n"
+"   RESULT_VARIABLE RES\n"
+"   OUTPUT_VARIABLE OUT\n"
+"   ERROR_VARIABLE ERR\n"
+")\n"
+"if(DEFINED EXPECT_FAIL AND EXPECT_FAIL)\n"
+"   if(RES EQUAL 0)\n"
+"      message(FATAL_ERROR \"Expected non-zero exit code, got 0\")\n"
+"   endif()\n"
+"   if(ERR MATCHES \"INTERNAL ERROR\")\n"
+"      message(FATAL_ERROR \"Unexpected INTERNAL ERROR: \${ERR}\")\n"
+"   endif()\n"
+"else()\n"
+"   if(NOT RES EQUAL 0)\n"
+"      message(FATAL_ERROR \"Process failed with code \${RES}: \${ERR}\")\n"
+"   endif()\n"
+"   if(ERR MATCHES \"INTERNAL ERROR|ERROR:\")\n"
+"      message(FATAL_ERROR \"Unexpected error output: \${ERR}\")\n"
+"   endif()\n"
+"endif()\n"
+"if(DEFINED EXPECT_TARGET_EXISTS)\n"
+"   if(EXPECT_TARGET_EXISTS AND NOT EXISTS \"\${TARGET_FILE}\")\n"
+"      message(FATAL_ERROR \"Expected file '\${TARGET_FILE}' to exist\")\n"
+"   elseif(NOT EXPECT_TARGET_EXISTS AND EXISTS \"\${TARGET_FILE}\")\n"
+"      message(FATAL_ERROR \"Expected file '\${TARGET_FILE}' to be removed\")\n"
+"   endif()\n"
+"endif()\n"
+"if(DEFINED EXPECT_ABSENT_FILE AND EXISTS \"\${EXPECT_ABSENT_FILE}\")\n"
+"   message(FATAL_ERROR \"Temporary file '\${EXPECT_ABSENT_FILE}' was not cleaned up\")\n"
+"endif()\n"
+"if(DEFINED EXPECTED_FILE_MATCH)\n"
+"   file(READ \"\${TARGET_FILE}\" FILE_CONTENT)\n"
+"   string(REPLACE \"\r\n\" \"\n\" FILE_CONTENT_NORM \"\${FILE_CONTENT}\")\n"
+"   string(REPLACE \"<NL>\" \"\n\" EXPECTED_REGEX \"\${EXPECTED_FILE_MATCH}\")\n"
+"   if(NOT FILE_CONTENT_NORM MATCHES \"\${EXPECTED_REGEX}\")\n"
+"      message(FATAL_ERROR \"File '\${TARGET_FILE}' did not match '\${EXPECTED_FILE_MATCH}': \${FILE_CONTENT}\")\n"
+"   endif()\n"
+"endif()\n"
+"if(DEFINED FORBIDDEN_FILE_MATCH)\n"
+"   file(READ \"\${TARGET_FILE}\" FILE_CONTENT)\n"
+"   if(FILE_CONTENT MATCHES \"\${FORBIDDEN_FILE_MATCH}\")\n"
+"      message(FATAL_ERROR \"File '\${TARGET_FILE}' matched forbidden '\${FORBIDDEN_FILE_MATCH}': \${FILE_CONTENT}\")\n"
+"   endif()\n"
+"endif()\n"
+)
+
+SET(RUN_BINARY_EXACT_SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/run_binary_exact.cmake")
+FILE(WRITE "${RUN_BINARY_EXACT_SCRIPT}"
+"file(REMOVE \"\${OUT_FILE}\")\n"
+"if(DEFINED COPY_SOURCE_TO)\n"
+"   configure_file(\"\${SOURCE_FILE}\" \"\${COPY_SOURCE_TO}\" COPYONLY)\n"
+"endif()\n"
+"if(DEFINED STDIN_FILE)\n"
+"   execute_process(\n"
+"      COMMAND \"\${PROG}\" \${CMD_ARGS}\n"
+"      INPUT_FILE \"\${STDIN_FILE}\"\n"
+"      RESULT_VARIABLE RES\n"
+"      ERROR_VARIABLE ERR\n"
+"   )\n"
+"else()\n"
+"   execute_process(\n"
+"      COMMAND \"\${PROG}\" \${CMD_ARGS}\n"
+"      RESULT_VARIABLE RES\n"
+"      ERROR_VARIABLE ERR\n"
+"   )\n"
+"endif()\n"
+"if(NOT RES EQUAL 0)\n"
+"   message(FATAL_ERROR \"Process failed with code \${RES}: \${ERR}\")\n"
+"endif()\n"
+"file(SHA256 \"\${EXPECTED_REF_FILE}\" REF_SHA)\n"
+"file(SHA256 \"\${OUT_FILE}\" OUT_SHA)\n"
+"if(NOT \"\${REF_SHA}\" STREQUAL \"\${OUT_SHA}\")\n"
+"   message(FATAL_ERROR \"SHA256 mismatch: expected \${REF_SHA}, got \${OUT_SHA}\")\n"
+"endif()\n"
+"if(DEFINED REQUIRE_HEX_SUBSTR)\n"
+"   file(READ \"\${OUT_FILE}\" OUT_HEX HEX)\n"
+"   if(NOT OUT_HEX MATCHES \"\${REQUIRE_HEX_SUBSTR}\")\n"
+"      message(FATAL_ERROR \"Missing required hex pattern '\${REQUIRE_HEX_SUBSTR}'\")\n"
+"   endif()\n"
+"endif()\n"
+"if(DEFINED FORBID_HEX_SUBSTR)\n"
+"   file(READ \"\${OUT_FILE}\" OUT_HEX HEX)\n"
+"   if(OUT_HEX MATCHES \"\${FORBID_HEX_SUBSTR}\")\n"
+"      message(FATAL_ERROR \"Found forbidden hex pattern '\${FORBID_HEX_SUBSTR}'\")\n"
+"   endif()\n"
+"endif()\n"
+)
+
 
 #############################################################################
 #### Helper Functions                                                    ####
@@ -257,6 +408,22 @@ FUNCTION(ADD_TEXT_BLOCK_FAIL_TEST TEST_NAME)
       ENVIRONMENT "LC_ALL=C.UTF-8;TEXTDOMAINDIR=${TEST_LOCALE_DIR}"
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR"
       LABELS "${TEST_LABELS}"
+   )
+ENDFUNCTION()
+
+# ###### Helper for isolated file I/O, append, in-place, and broken-file tests
+FUNCTION(ADD_TEXT_BLOCK_IO_TEST TEST_NAME TARGET_FILE)
+   ADD_TEST(
+      NAME ${TEST_NAME}
+      COMMAND ${CMAKE_COMMAND}
+         -D "PROG=$<TARGET_FILE:text-block>"
+         -D "TARGET_FILE=${TARGET_FILE}"
+         ${ARGN}
+         -P "${RUN_FILE_IO_SCRIPT}"
+   )
+   SET_TESTS_PROPERTIES(${TEST_NAME} PROPERTIES
+      ENVIRONMENT "LC_ALL=C.UTF-8;TEXTDOMAINDIR=${TEST_LOCALE_DIR}"
+      LABELS "text-block;io"
    )
 ENDFUNCTION()
 
@@ -1856,26 +2023,43 @@ SET_TESTS_PROPERTIES(textblock_suppress_warning_inverted_select PROPERTIES
 #### 12. File I/O Operations (-o, -o -, -a, -p, -k)                      ####
 #############################################################################
 
-SET(TEST_OUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/out_redirect.txt")
+SET(TEST_OUT_SHORT_FILE   "${CMAKE_CURRENT_BINARY_DIR}/out_redirect_short.txt")
+SET(TEST_OUT_LONGOPT_FILE "${CMAKE_CURRENT_BINARY_DIR}/out_redirect_long.txt")
+SET(TEST_OUT_EXTRACT_FILE "${CMAKE_CURRENT_BINARY_DIR}/out_redirect_extract.txt")
+SET(TEST_OUT_DELETE_FILE  "${CMAKE_CURRENT_BINARY_DIR}/out_redirect_delete.txt")
 
 # Test output redirection using short option -o
-ADD_TEXT_BLOCK_TEST(textblock_output_file_short
-   -i "${MOCK_LINES_FILE}" -o "${TEST_OUT_FILE}" -C
+ADD_TEXT_BLOCK_IO_TEST(textblock_output_file_short "${TEST_OUT_SHORT_FILE}"
+   -D "CLEAN_BEFORE=TRUE"
+   -D "CMD_ARGS=-i@@${MOCK_LINES_FILE}@@-o@@${TEST_OUT_SHORT_FILE}@@-C"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=Line 1.*Line 5"
 )
 
 # Test output redirection using long option --output
-ADD_TEXT_BLOCK_TEST(textblock_output_file_long
-   -i "${MOCK_LINES_FILE}" --output "${TEST_OUT_FILE}" -C
+ADD_TEXT_BLOCK_IO_TEST(textblock_output_file_long "${TEST_OUT_LONGOPT_FILE}"
+   -D "CLEAN_BEFORE=TRUE"
+   -D "CMD_ARGS=-i@@${MOCK_LINES_FILE}@@--output@@${TEST_OUT_LONGOPT_FILE}@@-C"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=Line 1.*Line 5"
 )
 
 # Test output redirection combined with Extract mode
-ADD_TEXT_BLOCK_TEST(textblock_output_with_extract
-   -i "${MOCK_TAGGED_FILE}" -o "${TEST_OUT_FILE}" -X -b "<BEGIN>" -e "<END>"
+ADD_TEXT_BLOCK_IO_TEST(textblock_output_with_extract "${TEST_OUT_EXTRACT_FILE}"
+   -D "CLEAN_BEFORE=TRUE"
+   -D "CMD_ARGS=-i@@${MOCK_TAGGED_FILE}@@-o@@${TEST_OUT_EXTRACT_FILE}@@-X@@-b@@<BEGIN>@@-e@@<END>"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=Block line 1.*Block line 2"
+   -D "FORBIDDEN_FILE_MATCH=Header line|Footer line"
 )
 
 # Test output redirection combined with Delete mode
-ADD_TEXT_BLOCK_TEST(textblock_output_with_delete
-   -i "${MOCK_TAGGED_FILE}" -o "${TEST_OUT_FILE}" -D -b "<BEGIN>" -e "<END>" -f -y
+ADD_TEXT_BLOCK_IO_TEST(textblock_output_with_delete "${TEST_OUT_DELETE_FILE}"
+   -D "CLEAN_BEFORE=TRUE"
+   -D "CMD_ARGS=-i@@${MOCK_TAGGED_FILE}@@-o@@${TEST_OUT_DELETE_FILE}@@-D@@-b@@<BEGIN>@@-e@@<END>@@-f@@-y"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=Header line<NL>Footer line"
+   -D "FORBIDDEN_FILE_MATCH=Block line|<BEGIN>|<END>"
 )
 
 # Test explicit stdout routing placeholder (-o -) in Cat mode
@@ -1897,30 +2081,83 @@ SET_TESTS_PROPERTIES(textblock_output_stdout_placeholder_extract PROPERTIES
    LABELS "text-block;io"
 )
 
-# Test file appending using short option -a
-ADD_TEXT_BLOCK_TEST(textblock_append_file_short
-   -i "${MOCK_LINES_FILE}" -o "${TEST_OUT_FILE}" -a -C
+SET(TEST_APPEND_SHORT_FILE  "${CMAKE_CURRENT_BINARY_DIR}/out_append_short.txt")
+SET(TEST_APPEND_LONG_FILE   "${CMAKE_CURRENT_BINARY_DIR}/out_append_long.txt")
+SET(WORK_INPLACE_SHORT_FILE "${CMAKE_CURRENT_BINARY_DIR}/work_inplace_short.txt")
+SET(WORK_INPLACE_LONG_FILE  "${CMAKE_CURRENT_BINARY_DIR}/work_inplace_long.txt")
+SET(TEST_BROKEN_KEPT        "${CMAKE_CURRENT_BINARY_DIR}/broken_kept.txt")
+SET(TEST_BROKEN_KEPT_LONG   "${CMAKE_CURRENT_BINARY_DIR}/broken_kept_long.txt")
+SET(TEST_BROKEN_DELETED     "${CMAKE_CURRENT_BINARY_DIR}/broken_deleted.txt")
+SET(WORK_BROKEN_INPLACE     "${CMAKE_CURRENT_BINARY_DIR}/work_broken_inplace.txt")
+
+# Test file appending using short option -a (preserving seeded content)
+ADD_TEXT_BLOCK_IO_TEST(textblock_append_file_short "${TEST_APPEND_SHORT_FILE}"
+   -D "SEED_SOURCE_FILE=${MOCK_INSERT_FILE}"
+   -D "CMD_ARGS=-i@@${MOCK_LINES_FILE}@@-o@@${TEST_APPEND_SHORT_FILE}@@-a@@-C"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=INSERTED_PAYLOAD.*Line 1.*Line 5"
 )
 
-# Test file appending using long option --append
-ADD_TEXT_BLOCK_TEST(textblock_append_file_long
-   -i "${MOCK_LINES_FILE}" -o "${TEST_OUT_FILE}" --append -C
+# Test file appending using long option --append (preserving seeded content)
+ADD_TEXT_BLOCK_IO_TEST(textblock_append_file_long "${TEST_APPEND_LONG_FILE}"
+   -D "SEED_SOURCE_FILE=${MOCK_INSERT_FILE}"
+   -D "CMD_ARGS=-i@@${MOCK_LINES_FILE}@@-o@@${TEST_APPEND_LONG_FILE}@@--append@@-C"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=INSERTED_PAYLOAD.*Line 1.*Line 5"
 )
 
 # Test in-place file modification using short option -p
-ADD_TEXT_BLOCK_TEST(textblock_inplace_short
-   -i "${TEST_INPLACE_FILE}" -p -s 2 2 -D
+ADD_TEXT_BLOCK_IO_TEST(textblock_inplace_short "${WORK_INPLACE_SHORT_FILE}"
+   -D "SEED_SOURCE_FILE=${TEST_INPLACE_FILE}"
+   -D "CMD_ARGS=-i@@${WORK_INPLACE_SHORT_FILE}@@-p@@-s@@2@@2@@-D"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECT_ABSENT_FILE=${WORK_INPLACE_SHORT_FILE}~"
+   -D "EXPECTED_FILE_MATCH=Alpha<NL>Gamma<NL>Delta"
+   -D "FORBIDDEN_FILE_MATCH=Beta"
 )
 
 # Test in-place file modification using long option --in-place
-ADD_TEXT_BLOCK_TEST(textblock_inplace_long
-   -i "${TEST_INPLACE_FILE}" --in-place -s 1 1 -D
+ADD_TEXT_BLOCK_IO_TEST(textblock_inplace_long "${WORK_INPLACE_LONG_FILE}"
+   -D "SEED_SOURCE_FILE=${TEST_INPLACE_FILE}"
+   -D "CMD_ARGS=-i@@${WORK_INPLACE_LONG_FILE}@@--in-place@@-s@@1@@1@@-D"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECT_ABSENT_FILE=${WORK_INPLACE_LONG_FILE}~"
+   -D "EXPECTED_FILE_MATCH=Beta<NL>Gamma<NL>Delta"
+   -D "FORBIDDEN_FILE_MATCH=Alpha"
 )
 
 # Test keeping broken output file on error via -k flag
-SET(TEST_BROKEN_KEPT "${CMAKE_CURRENT_BINARY_DIR}/broken_kept.txt")
-ADD_TEXT_BLOCK_FAIL_TEST(textblock_keep_broken_output
-   -i "${MOCK_TAGGED_FILE}" -o "${TEST_BROKEN_KEPT}" -X -b "<BEGIN>" -e "<END>" -m 2 -k
+ADD_TEXT_BLOCK_IO_TEST(textblock_keep_broken_output "${TEST_BROKEN_KEPT}"
+   -D "CLEAN_BEFORE=TRUE"
+   -D "EXPECT_FAIL=TRUE"
+   -D "CMD_ARGS=-i@@${MOCK_TAGGED_FILE}@@-o@@${TEST_BROKEN_KEPT}@@-X@@-b@@<BEGIN>@@-e@@<END>@@-m@@2@@-k"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+)
+
+# Test keeping broken output file on error via --keep-broken long flag
+ADD_TEXT_BLOCK_IO_TEST(textblock_keep_broken_output_long "${TEST_BROKEN_KEPT_LONG}"
+   -D "CLEAN_BEFORE=TRUE"
+   -D "EXPECT_FAIL=TRUE"
+   -D "CMD_ARGS=-i@@${MOCK_TAGGED_FILE}@@-o@@${TEST_BROKEN_KEPT_LONG}@@-X@@-b@@<BEGIN>@@-e@@<END>@@-m@@2@@--keep-broken"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+)
+
+# Test deleting broken output file by default on error when -k is omitted
+ADD_TEXT_BLOCK_IO_TEST(textblock_delete_broken_output_default "${TEST_BROKEN_DELETED}"
+   -D "CLEAN_BEFORE=TRUE"
+   -D "EXPECT_FAIL=TRUE"
+   -D "CMD_ARGS=-i@@${MOCK_TAGGED_FILE}@@-o@@${TEST_BROKEN_DELETED}@@-X@@-b@@<BEGIN>@@-e@@<END>@@-m@@2"
+   -D "EXPECT_TARGET_EXISTS=FALSE"
+)
+
+# Test deleting temporary ~ file and preserving original input when --in-place fails
+ADD_TEXT_BLOCK_IO_TEST(textblock_delete_broken_inplace_temp "${WORK_BROKEN_INPLACE}"
+   -D "SEED_SOURCE_FILE=${TEST_INPLACE_FILE}"
+   -D "EXPECT_FAIL=TRUE"
+   -D "CMD_ARGS=-i@@${WORK_BROKEN_INPLACE}@@-p@@-s@@2@@2@@-D@@-m@@5"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECT_ABSENT_FILE=${WORK_BROKEN_INPLACE}~"
+   -D "EXPECTED_FILE_MATCH=Alpha<NL>Beta<NL>Gamma<NL>Delta"
 )
 
 
@@ -2017,6 +2254,55 @@ ADD_TEXT_BLOCK_TEST(textblock_longline_enumerate
 SET_TESTS_PROPERTIES(textblock_longline_enumerate PROPERTIES
    PASS_REGULAR_EXPRESSION "# 1: Start line.*# 3: 0123456789ABCDEF.*# 5: Finish line"
    LABELS "text-block;buffer;enumerate"
+)
+
+# Test Cat mode on a 73728-byte line (> 64 KiB streamBufferSize)
+ADD_TEXT_BLOCK_TEST(textblock_longline_72k_cat
+   -i "${MOCK_LONGLINE_72K_FILE}" -C
+)
+SET_TESTS_PROPERTIES(textblock_longline_72k_cat PROPERTIES
+   PASS_REGULAR_EXPRESSION "Start 72K.*0123456789ABCDEF.*Finish 72K"
+   LABELS "text-block;buffer"
+)
+
+# Test Extract mode on a 73728-byte line (> 64 KiB streamBufferSize)
+ADD_TEXT_BLOCK_TEST(textblock_longline_72k_extract
+   -i "${MOCK_LONGLINE_72K_FILE}" -X -b "<BEGIN>" -e "<END>"
+)
+SET_TESTS_PROPERTIES(textblock_longline_72k_extract PROPERTIES
+   PASS_REGULAR_EXPRESSION "0123456789ABCDEF"
+   FAIL_REGULAR_EXPRESSION "Start 72K|Finish 72K|<BEGIN>|<END>"
+   LABELS "text-block;buffer;extract"
+)
+
+# Test negative --select on > 160 KiB file (countLines() + seekg(0) across 64 KiB buffers)
+ADD_TEXT_BLOCK_TEST(textblock_large_multiline_neg_select_tail
+   -i "${MOCK_LARGE_MULTILINE_FILE}" -s -2 -1 -X
+)
+SET_TESTS_PROPERTIES(textblock_large_multiline_neg_select_tail PROPERTIES
+   PASS_REGULAR_EXPRESSION "LargeRow_Penultimate_2048_.*LargeRow_Final_2049_"
+   FAIL_REGULAR_EXPRESSION "LargeRow_First_0001_|LargeRow_Mid_"
+   LABELS "text-block;buffer;select"
+)
+
+# Test negative --select targeting line 1 after > 160 KiB countLines() rewind
+ADD_TEXT_BLOCK_TEST(textblock_large_multiline_neg_select_head
+   -i "${MOCK_LARGE_MULTILINE_FILE}" -s -2049 -2049 -X
+)
+SET_TESTS_PROPERTIES(textblock_large_multiline_neg_select_head PROPERTIES
+   PASS_REGULAR_EXPRESSION "LargeRow_First_0001_"
+   FAIL_REGULAR_EXPRESSION "LargeRow_Mid_|LargeRow_Final_2049_"
+   LABELS "text-block;buffer;select"
+)
+
+# Test > 64 KiB insert file rewound across multiple replaced blocks
+ADD_TEXT_BLOCK_TEST(textblock_large_insert_multiblock
+   -i "${MOCK_MULTI_TAG_FILE}" -R "${MOCK_LARGE_INSERT_FILE}" -b "<BEGIN>" -e "<END>" -f -y
+)
+SET_TESTS_PROPERTIES(textblock_large_insert_multiblock PROPERTIES
+   PASS_REGULAR_EXPRESSION "Header.*LARGE_INS_BEGIN_.*_LARGE_INS_END.*Middle.*LARGE_INS_BEGIN_.*_LARGE_INS_END.*Footer"
+   FAIL_REGULAR_EXPRESSION "Block 1|Block 2|<BEGIN>|<END>"
+   LABELS "text-block;buffer;replace"
 )
 
 
@@ -2200,6 +2486,40 @@ ADD_TEST(
 SET_TESTS_PROPERTIES(textblock_stdin_primary_select_negative_fails PROPERTIES
    ENVIRONMENT "LC_ALL=C.UTF-8;TEXTDOMAINDIR=${TEST_LOCALE_DIR}"
    LABELS "text-block;select;stdin;negative"
+)
+
+# Test Replace mode rewinding InsertMemoryStream across 3 blocks when fed from stdin (-R -)
+ADD_TEST(
+   NAME textblock_stdin_replace_multiblock
+   COMMAND ${CMAKE_COMMAND}
+      -D "PROG=$<TARGET_FILE:text-block>"
+      -D "INPUT_FILE=${MOCK_THREE_BLOCKS_FILE}"
+      -D "INSERT_PAYLOAD_FILE=${MOCK_INSERT_FILE}"
+      -D "MODE_OPT=-R"
+      -D "EXTRA_ARGS=-b;<B>;-e;</B>;-f;-y"
+      -D "EXPECTED_MATCH=Top.*INSERTED_PAYLOAD.*Mid1.*INSERTED_PAYLOAD.*Mid2.*INSERTED_PAYLOAD.*Bottom"
+      -P "${RUN_STDIN_INSERT_SCRIPT}"
+)
+SET_TESTS_PROPERTIES(textblock_stdin_replace_multiblock PROPERTIES
+   ENVIRONMENT "LC_ALL=C.UTF-8;TEXTDOMAINDIR=${TEST_LOCALE_DIR}"
+   LABELS "text-block;replace;stdin"
+)
+
+# Test Replace mode streaming > 64 KiB stdin payload into InsertMemoryStream across 2 blocks
+ADD_TEST(
+   NAME textblock_stdin_replace_large_payload
+   COMMAND ${CMAKE_COMMAND}
+      -D "PROG=$<TARGET_FILE:text-block>"
+      -D "INPUT_FILE=${MOCK_MULTI_TAG_FILE}"
+      -D "INSERT_PAYLOAD_FILE=${MOCK_LARGE_INSERT_FILE}"
+      -D "MODE_OPT=-R"
+      -D "EXTRA_ARGS=-b;<BEGIN>;-e;<END>;-f;-y"
+      -D "EXPECTED_MATCH=Header.*LARGE_INS_BEGIN_.*Middle.*LARGE_INS_BEGIN_.*Footer"
+      -P "${RUN_STDIN_INSERT_SCRIPT}"
+)
+SET_TESTS_PROPERTIES(textblock_stdin_replace_large_payload PROPERTIES
+   ENVIRONMENT "LC_ALL=C.UTF-8;TEXTDOMAINDIR=${TEST_LOCALE_DIR}"
+   LABELS "text-block;replace;stdin;buffer"
 )
 
 
@@ -2957,34 +3277,69 @@ ADD_TEXT_BLOCK_TEST(textblock_actions_select_range_0_to_2
 #### 23. In-Place Update Multi-Target Testing                            ####
 #############################################################################
 
+SET(WORK_INPLACE_DEL_FILE    "${CMAKE_CURRENT_BINARY_DIR}/work_inplace_del.txt")
+SET(WORK_INPLACE_REP_FILE    "${CMAKE_CURRENT_BINARY_DIR}/work_inplace_rep.txt")
+SET(WORK_INPLACE_INSF_FILE   "${CMAKE_CURRENT_BINARY_DIR}/work_inplace_insf.txt")
+SET(WORK_INPLACE_INSB_FILE   "${CMAKE_CURRENT_BINARY_DIR}/work_inplace_insb.txt")
+SET(WORK_INPLACE_SELREP_FILE "${CMAKE_CURRENT_BINARY_DIR}/work_inplace_selrep.txt")
+SET(WORK_INPLACE_MB_FILE     "${CMAKE_CURRENT_BINARY_DIR}/work_inplace_mb.txt")
+
 # Test in-place Delete mode on tag-delimited file
-ADD_TEXT_BLOCK_TEST(textblock_inplace_delete_tags
-   -i "${TEST_INPLACE_DEL_FILE}" -p -D -b "<B>" -e "</B>" -f -y
+ADD_TEXT_BLOCK_IO_TEST(textblock_inplace_delete_tags "${WORK_INPLACE_DEL_FILE}"
+   -D "SEED_SOURCE_FILE=${TEST_INPLACE_DEL_FILE}"
+   -D "CMD_ARGS=-i@@${WORK_INPLACE_DEL_FILE}@@-p@@-D@@-b@@<B>@@-e@@</B>@@-f@@-y"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECT_ABSENT_FILE=${WORK_INPLACE_DEL_FILE}~"
+   -D "EXPECTED_FILE_MATCH=Top<NL>Bottom"
+   -D "FORBIDDEN_FILE_MATCH=Payload|<B>|</B>"
 )
 
 # Test in-place Replace mode on tag-delimited file
-ADD_TEXT_BLOCK_TEST(textblock_inplace_replace_tags
-   -i "${TEST_INPLACE_REP_FILE}" -p -R "${MOCK_INSERT_FILE}" -b "<B>" -e "</B>" -f -y
+ADD_TEXT_BLOCK_IO_TEST(textblock_inplace_replace_tags "${WORK_INPLACE_REP_FILE}"
+   -D "SEED_SOURCE_FILE=${TEST_INPLACE_REP_FILE}"
+   -D "CMD_ARGS=-i@@${WORK_INPLACE_REP_FILE}@@-p@@-R@@${MOCK_INSERT_FILE}@@-b@@<B>@@-e@@</B>@@-f@@-y"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECT_ABSENT_FILE=${WORK_INPLACE_REP_FILE}~"
+   -D "EXPECTED_FILE_MATCH=Top<NL>INSERTED_PAYLOAD<NL>Bottom"
+   -D "FORBIDDEN_FILE_MATCH=Payload|<B>|</B>"
 )
 
 # Test in-place Insert Front mode on tag-delimited file
-ADD_TEXT_BLOCK_TEST(textblock_inplace_insert_front
-   -i "${TEST_INPLACE_INSF_FILE}" -p -F "${MOCK_INSERT_FILE}" -b "<B>" -e "</B>" -f
+ADD_TEXT_BLOCK_IO_TEST(textblock_inplace_insert_front "${WORK_INPLACE_INSF_FILE}"
+   -D "SEED_SOURCE_FILE=${TEST_INPLACE_INSF_FILE}"
+   -D "CMD_ARGS=-i@@${WORK_INPLACE_INSF_FILE}@@-p@@-F@@${MOCK_INSERT_FILE}@@-b@@<B>@@-e@@</B>@@-f"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECT_ABSENT_FILE=${WORK_INPLACE_INSF_FILE}~"
+   -D "EXPECTED_FILE_MATCH=<B><NL>INSERTED_PAYLOAD<NL>Payload"
 )
 
 # Test in-place Insert Back mode on tag-delimited file
-ADD_TEXT_BLOCK_TEST(textblock_inplace_insert_back
-   -i "${TEST_INPLACE_INSB_FILE}" -p -B "${MOCK_INSERT_FILE}" -b "<B>" -e "</B>" -f
+ADD_TEXT_BLOCK_IO_TEST(textblock_inplace_insert_back "${WORK_INPLACE_INSB_FILE}"
+   -D "SEED_SOURCE_FILE=${TEST_INPLACE_INSB_FILE}"
+   -D "CMD_ARGS=-i@@${WORK_INPLACE_INSB_FILE}@@-p@@-B@@${MOCK_INSERT_FILE}@@-b@@<B>@@-e@@</B>@@-f"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECT_ABSENT_FILE=${WORK_INPLACE_INSB_FILE}~"
+   -D "EXPECTED_FILE_MATCH=Payload<NL>INSERTED_PAYLOAD<NL></B>"
 )
 
 # Test in-place Replace mode driven by line range selection
-ADD_TEXT_BLOCK_TEST(textblock_inplace_select_replace
-   -i "${TEST_INPLACE_FILE}" -p -s 2 3 -R "${MOCK_INSERT_FILE}"
+ADD_TEXT_BLOCK_IO_TEST(textblock_inplace_select_replace "${WORK_INPLACE_SELREP_FILE}"
+   -D "SEED_SOURCE_FILE=${TEST_INPLACE_FILE}"
+   -D "CMD_ARGS=-i@@${WORK_INPLACE_SELREP_FILE}@@-p@@-s@@2@@3@@-R@@${MOCK_INSERT_FILE}"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECT_ABSENT_FILE=${WORK_INPLACE_SELREP_FILE}~"
+   -D "EXPECTED_FILE_MATCH=Alpha<NL>INSERTED_PAYLOAD<NL>Delta"
+   -D "FORBIDDEN_FILE_MATCH=Beta|Gamma"
 )
 
 # Test in-place Delete mode on inline multi-block file
-ADD_TEXT_BLOCK_TEST(textblock_inplace_multiblock
-   -i "${TEST_INPLACE_MB_FILE}" -p -D -b "[B]" -e "[/B]" -y
+ADD_TEXT_BLOCK_IO_TEST(textblock_inplace_multiblock "${WORK_INPLACE_MB_FILE}"
+   -D "SEED_SOURCE_FILE=${TEST_INPLACE_MB_FILE}"
+   -D "CMD_ARGS=-i@@${WORK_INPLACE_MB_FILE}@@-p@@-D@@-b@@[B]@@-e@@[/B]@@-y"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECT_ABSENT_FILE=${WORK_INPLACE_MB_FILE}~"
+   -D "EXPECTED_FILE_MATCH=Start  Mid  End"
+   -D "FORBIDDEN_FILE_MATCH=First|Second"
 )
 
 
@@ -2992,27 +3347,43 @@ ADD_TEXT_BLOCK_TEST(textblock_inplace_multiblock
 #### 24. File Output Redirection & Append Variants                       ####
 #############################################################################
 
-SET(TEST_OUT_LONG_FILE "${CMAKE_CURRENT_BINARY_DIR}/out_long.txt")
-SET(TEST_OUT_3B_FILE   "${CMAKE_CURRENT_BINARY_DIR}/out_3b.txt")
+SET(TEST_OUT_LONG_CAT_FILE  "${CMAKE_CURRENT_BINARY_DIR}/out_long_cat.txt")
+SET(TEST_OUT_LONG_ENUM_FILE "${CMAKE_CURRENT_BINARY_DIR}/out_long_enum.txt")
+SET(TEST_OUT_3B_EXT_FILE    "${CMAKE_CURRENT_BINARY_DIR}/out_3b_ext.txt")
+SET(TEST_OUT_3B_DEL_FILE    "${CMAKE_CURRENT_BINARY_DIR}/out_3b_del.txt")
 
 # Test redirecting Cat output from 10-line file
-ADD_TEXT_BLOCK_TEST(textblock_out_redirect_long_cat
-   -i "${MOCK_LONG_FILE}" -o "${TEST_OUT_LONG_FILE}" -C
+ADD_TEXT_BLOCK_IO_TEST(textblock_out_redirect_long_cat "${TEST_OUT_LONG_CAT_FILE}"
+   -D "CLEAN_BEFORE=TRUE"
+   -D "CMD_ARGS=-i@@${MOCK_LONG_FILE}@@-o@@${TEST_OUT_LONG_CAT_FILE}@@-C"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=Row 01.*Row 10"
 )
 
 # Test appending Enumerate output from 10-line file (-a)
-ADD_TEXT_BLOCK_TEST(textblock_out_redirect_long_enumerate
-   -i "${MOCK_LONG_FILE}" -o "${TEST_OUT_LONG_FILE}" -a -E
+ADD_TEXT_BLOCK_IO_TEST(textblock_out_redirect_long_enumerate "${TEST_OUT_LONG_ENUM_FILE}"
+   -D "SEED_SOURCE_FILE=${MOCK_INSERT_FILE}"
+   -D "CMD_ARGS=-i@@${MOCK_LONG_FILE}@@-o@@${TEST_OUT_LONG_ENUM_FILE}@@-a@@-E"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=INSERTED_PAYLOAD.*000001.*Row 01.*000010.*Row 10"
 )
 
 # Test redirecting extraction output from 3-block file
-ADD_TEXT_BLOCK_TEST(textblock_out_redirect_three_blocks_extract
-   -i "${MOCK_THREE_BLOCKS_FILE}" -o "${TEST_OUT_3B_FILE}" -X -b "<B>" -e "</B>" -f -y
+ADD_TEXT_BLOCK_IO_TEST(textblock_out_redirect_three_blocks_extract "${TEST_OUT_3B_EXT_FILE}"
+   -D "CLEAN_BEFORE=TRUE"
+   -D "CMD_ARGS=-i@@${MOCK_THREE_BLOCKS_FILE}@@-o@@${TEST_OUT_3B_EXT_FILE}@@-X@@-b@@<B>@@-e@@</B>@@-f@@-y"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=<B>.*One.*</B>.*<B>.*Two.*</B>.*<B>.*Three.*</B>"
+   -D "FORBIDDEN_FILE_MATCH=Top|Mid1|Mid2|Bottom"
 )
 
 # Test appending deletion output from 3-block file (-a)
-ADD_TEXT_BLOCK_TEST(textblock_out_redirect_three_blocks_delete
-   -i "${MOCK_THREE_BLOCKS_FILE}" -o "${TEST_OUT_3B_FILE}" -a -D -b "<B>" -e "</B>" -f -y
+ADD_TEXT_BLOCK_IO_TEST(textblock_out_redirect_three_blocks_delete "${TEST_OUT_3B_DEL_FILE}"
+   -D "SEED_SOURCE_FILE=${MOCK_INSERT_FILE}"
+   -D "CMD_ARGS=-i@@${MOCK_THREE_BLOCKS_FILE}@@-o@@${TEST_OUT_3B_DEL_FILE}@@-a@@-D@@-b@@<B>@@-e@@</B>@@-f@@-y"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=INSERTED_PAYLOAD.*Top.*Mid1.*Mid2.*Bottom"
+   -D "FORBIDDEN_FILE_MATCH=<B>|</B>|One|Two|Three"
 )
 
 # Test stdout placeholder (-o -) in Enumerate mode
@@ -3285,3 +3656,183 @@ ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_unknown_long_opt  -i "${MOCK_LINES_FILE}
 
 # Test error when invalid option flag is passed
 ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_unknown_flag      --invalid-flag)
+
+# Test error on negative --min-actions value (<charconv> validation)
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_negative_min_actions -i "${MOCK_LINES_FILE}" -m -1)
+
+# Test error on negative --max-actions value (<charconv> validation)
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_negative_max_actions -i "${MOCK_LINES_FILE}" -M -1)
+
+# Test error on trailing non-digit characters in --min-actions
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_min_actions_trailing_alpha -i "${MOCK_LINES_FILE}" -m 2abc)
+
+# Test error on trailing non-digit characters in --max-actions
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_max_actions_trailing_alpha -i "${MOCK_LINES_FILE}" -M 2xyz)
+
+# Test error on INT_MAX overflow in --min-actions
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_min_actions_overflow -i "${MOCK_LINES_FILE}" -m 2147483648)
+
+# Test error on INT_MAX overflow in --max-actions
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_max_actions_overflow -i "${MOCK_LINES_FILE}" -M 999999999999)
+
+# Test error on leading whitespace in --select integer argument
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_select_leading_space -i "${MOCK_LINES_FILE}" -s " 1" 3)
+
+# Test error on trailing garbage in --select integer argument
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_select_trailing_alpha -i "${MOCK_LINES_FILE}" -s 1a 3)
+
+# Test error on double sign in --select integer argument
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_select_double_sign -i "${MOCK_LINES_FILE}" -s +-2 4)
+
+# Test error on bare plus sign in --select integer argument
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_select_bare_plus -i "${MOCK_LINES_FILE}" -s + 4)
+
+# Test error on 64-bit signed integer overflow in --select
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_select_llong_overflow -i "${MOCK_LINES_FILE}" -s 99999999999999999999 1)
+
+# Test error when --enumerate-format width exceeds maximum permitted width of 256
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_enum_width_257 -i "${MOCK_LINES_FILE}" -E --enumerate-format 257)
+
+# Test error when --enumerate-format width has more than 3 digits
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_enum_width_four_digits -i "${MOCK_LINES_FILE}" -E --enumerate-format 1000)
+
+# Test error when output file cannot be created in a non-existent directory
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_output_nonexistent_dir
+   -i "${MOCK_LINES_FILE}" -o "${CMAKE_CURRENT_BINARY_DIR}/nonexistent_dir_xyz/out.txt" -C
+)
+
+# Test error when --in-place is invoked on a non-existent input file
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_inplace_nonexistent_input
+   -i "${CMAKE_CURRENT_BINARY_DIR}/nonexistent_inplace_xyz.txt" -p -C
+)
+
+# Test error when Insert Front mode has empty insert file path
+ADD_TEXT_BLOCK_FAIL_TEST(textblock_fail_insert_empty_path
+   -i "${MOCK_TAGGED_FILE}" -F "" -b "<BEGIN>" -e "<END>"
+)
+
+
+#############################################################################
+#### 27. Binary Stream Fidelity, UTF-8 Paths & Boundary Values           ####
+#############################################################################
+
+# Test explicit '+' sign prefix in --select and --min-actions/--max-actions (<charconv>)
+ADD_TEXT_BLOCK_TEST(textblock_select_explicit_plus_sign
+   -i "${MOCK_LINES_FILE}" -s +2 +4 -X -m +1 -M +1
+)
+SET_TESTS_PROPERTIES(textblock_select_explicit_plus_sign PROPERTIES
+   PASS_REGULAR_EXPRESSION "Line 2.*Line 3.*Line 4"
+   FAIL_REGULAR_EXPRESSION "Line 1|Line 5"
+   LABELS "text-block;select"
+)
+
+# Test maximum valid --enumerate-format width boundary (256)
+ADD_TEXT_BLOCK_TEST(textblock_enumerate_max_width_256
+   -i "${MOCK_LINES_FILE}" -E --enumerate-format 256 --enumerate-label1 "<" --enumerate-label2 "> "
+)
+SET_TESTS_PROPERTIES(textblock_enumerate_max_width_256 PROPERTIES
+   PASS_REGULAR_EXPRESSION "< +1> Line 1.*< +5> Line 5"
+   LABELS "text-block;enumerate"
+)
+
+# Test preserving missing trailing newline at EOF byte-for-byte in Cat mode
+ADD_TEST(
+   NAME textblock_binary_no_eof_newline_cat
+   COMMAND ${CMAKE_COMMAND}
+      -D "PROG=$<TARGET_FILE:text-block>"
+      -D "CMD_ARGS=-i;${MOCK_NO_EOF_NL_FILE};-o;${CMAKE_CURRENT_BINARY_DIR}/out_no_eof_nl.txt;-C"
+      -D "OUT_FILE=${CMAKE_CURRENT_BINARY_DIR}/out_no_eof_nl.txt"
+      -D "EXPECTED_REF_FILE=${MOCK_NO_EOF_NL_FILE}"
+      -D "REQUIRE_HEX_SUBSTR=776974686f7574206e65776c696e65$"
+      -D "FORBID_HEX_SUBSTR=776974686f7574206e65776c696e650[ad]"
+      -P "${RUN_BINARY_EXACT_SCRIPT}"
+)
+SET_TESTS_PROPERTIES(textblock_binary_no_eof_newline_cat PROPERTIES
+   ENVIRONMENT "LC_ALL=C.UTF-8;TEXTDOMAINDIR=${TEST_LOCALE_DIR}"
+   LABELS "text-block;io;binary"
+)
+
+# Test extracting final line when EOF has no trailing newline
+ADD_TEXT_BLOCK_TEST(textblock_select_no_eof_newline_last_line
+   -i "${MOCK_NO_EOF_NL_FILE}" -s -1 -1 -X
+)
+SET_TESTS_PROPERTIES(textblock_select_no_eof_newline_last_line PROPERTIES
+   PASS_REGULAR_EXPRESSION "Final line without newline"
+   FAIL_REGULAR_EXPRESSION "First line"
+   LABELS "text-block;select;eof"
+)
+
+# Test preserving CRLF (\r\n) line endings byte-for-byte without \r\r\n translation
+ADD_TEST(
+   NAME textblock_binary_crlf_preserve
+   COMMAND ${CMAKE_COMMAND}
+      -D "PROG=$<TARGET_FILE:text-block>"
+      -D "CMD_ARGS=-i;${MOCK_CRLF_FILE};-o;${CMAKE_CURRENT_BINARY_DIR}/out_crlf.txt;-C"
+      -D "OUT_FILE=${CMAKE_CURRENT_BINARY_DIR}/out_crlf.txt"
+      -D "EXPECTED_REF_FILE=${MOCK_CRLF_FILE}"
+      -D "REQUIRE_HEX_SUBSTR=0d0a"
+      -D "FORBID_HEX_SUBSTR=0d0d0a"
+      -P "${RUN_BINARY_EXACT_SCRIPT}"
+)
+SET_TESTS_PROPERTIES(textblock_binary_crlf_preserve PROPERTIES
+   ENVIRONMENT "LC_ALL=C.UTF-8;TEXTDOMAINDIR=${TEST_LOCALE_DIR}"
+   LABELS "text-block;io;binary"
+)
+
+# Test preserving raw binary bytes (NUL 0x00, 0x1A Ctrl+Z, > 64 KiB) via file I/O
+SET(WORK_BIN_INPUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/work_binary_input.bin")
+ADD_TEST(
+   NAME textblock_binary_raw_file_roundtrip
+   COMMAND ${CMAKE_COMMAND}
+      -D "PROG=$<TARGET_FILE:text-block>"
+      -D "SOURCE_FILE=$<TARGET_FILE:text-block>"
+      -D "COPY_SOURCE_TO=${WORK_BIN_INPUT_FILE}"
+      -D "CMD_ARGS=-i;${WORK_BIN_INPUT_FILE};-o;${CMAKE_CURRENT_BINARY_DIR}/out_binary_file.bin;-C"
+      -D "OUT_FILE=${CMAKE_CURRENT_BINARY_DIR}/out_binary_file.bin"
+      -D "EXPECTED_REF_FILE=${WORK_BIN_INPUT_FILE}"
+      -P "${RUN_BINARY_EXACT_SCRIPT}"
+)
+SET_TESTS_PROPERTIES(textblock_binary_raw_file_roundtrip PROPERTIES
+   ENVIRONMENT "LC_ALL=C.UTF-8;TEXTDOMAINDIR=${TEST_LOCALE_DIR}"
+   LABELS "text-block;io;binary"
+)
+
+# Test preserving raw binary bytes (NUL 0x00, 0x1A Ctrl+Z, > 64 KiB) via stdin
+SET(WORK_BIN_STDIN_FILE "${CMAKE_CURRENT_BINARY_DIR}/work_binary_stdin.bin")
+ADD_TEST(
+   NAME textblock_binary_raw_stdin_roundtrip
+   COMMAND ${CMAKE_COMMAND}
+      -D "PROG=$<TARGET_FILE:text-block>"
+      -D "SOURCE_FILE=$<TARGET_FILE:text-block>"
+      -D "COPY_SOURCE_TO=${WORK_BIN_STDIN_FILE}"
+      -D "STDIN_FILE=${WORK_BIN_STDIN_FILE}"
+      -D "CMD_ARGS=-o;${CMAKE_CURRENT_BINARY_DIR}/out_binary_stdin.bin;-C"
+      -D "OUT_FILE=${CMAKE_CURRENT_BINARY_DIR}/out_binary_stdin.bin"
+      -D "EXPECTED_REF_FILE=${WORK_BIN_STDIN_FILE}"
+      -P "${RUN_BINARY_EXACT_SCRIPT}"
+)
+SET_TESTS_PROPERTIES(textblock_binary_raw_stdin_roundtrip PROPERTIES
+   ENVIRONMENT "LC_ALL=C.UTF-8;TEXTDOMAINDIR=${TEST_LOCALE_DIR}"
+   LABELS "text-block;io;stdin;binary"
+)
+
+# Test reading and writing non-ASCII UTF-8 file paths (-i and -o)
+SET(TEST_OUT_UTF8_PATH "${CMAKE_CURRENT_BINARY_DIR}/out_utf8_αβγ.txt")
+ADD_TEXT_BLOCK_IO_TEST(textblock_utf8_path_input_output "${TEST_OUT_UTF8_PATH}"
+   -D "CLEAN_BEFORE=TRUE"
+   -D "CMD_ARGS=-i@@${MOCK_UTF8_PATH_FILE}@@-o@@${TEST_OUT_UTF8_PATH}@@-X@@-b@@<B>@@-e@@</B>"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECTED_FILE_MATCH=UTF8 Body αβγ"
+   -D "FORBIDDEN_FILE_MATCH=UTF8 Header|UTF8 Footer"
+)
+
+# Test --in-place canonicalization, permission restore, and rename on UTF-8 path
+SET(WORK_INPLACE_UTF8_PATH "${CMAKE_CURRENT_BINARY_DIR}/work_inplace_utf8_αβγ.txt")
+ADD_TEXT_BLOCK_IO_TEST(textblock_utf8_path_inplace "${WORK_INPLACE_UTF8_PATH}"
+   -D "SEED_SOURCE_FILE=${MOCK_UTF8_PATH_FILE}"
+   -D "CMD_ARGS=-i@@${WORK_INPLACE_UTF8_PATH}@@-p@@-R@@${MOCK_INSERT_FILE}@@-b@@<B>@@-e@@</B>@@-f@@-y"
+   -D "EXPECT_TARGET_EXISTS=TRUE"
+   -D "EXPECT_ABSENT_FILE=${WORK_INPLACE_UTF8_PATH}~"
+   -D "EXPECTED_FILE_MATCH=UTF8 Header<NL>INSERTED_PAYLOAD<NL>UTF8 Footer"
+   -D "FORBIDDEN_FILE_MATCH=UTF8 Body"
+)

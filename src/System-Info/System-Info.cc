@@ -216,17 +216,16 @@ static void parseConfigurationFile(const std::filesystem::path& configPath)
 }
 
 
-// ###### C++20 gettext runtime format helper ################################
+// ###### C++20 gettext runtime format helper ###############################
 template<typename... Args>
-static std::string formatText(const char* messageIdentifier,
-                              const Args&... arguments)
+static std::string formatText(std::string_view formatString,
+                              const Args&...   arguments)
 {
    try {
-      return std::vformat(gettext(messageIdentifier),
-                          std::make_format_args(arguments...));
+      return std::vformat(formatString, std::make_format_args(arguments...));
    }
    catch(const std::format_error&) {
-      return gettext(messageIdentifier);
+      return std::string(formatString);
    }
 }
 
@@ -243,7 +242,8 @@ static void readConfiguration(const std::string&              customConfiguratio
          // TRANSLATORS: Error message when configuration file specified via
          // -C/--config cannot be found:
          // {0} = file path
-         std::cerr << formatText("ERROR: Unable to find configuration file {0}!", customConfigurationFile) << '\n';
+         std::cerr << formatText(gettext("ERROR: Unable to find configuration file {0}!"),
+                                 customConfigurationFile) << '\n';
          std::exit(1);
       }
       parseConfigurationFile(customPath);
@@ -504,7 +504,7 @@ static void addSshKeyFingerprints(const SystemInfo&  systemInfo,
          // TRANSLATORS: SSH host key entry:
          // {0} = key index (#1)
          // {1} = fingerprint and key type details
-         const std::string sshEntry = formatText("#{0} {1}", keyNumber, keyInfo);
+         const std::string sshEntry = formatText(gettext("#{0} {1}"), keyNumber, keyInfo);
          sshKeysValue += lrm + sshEntry;
          keyNumber++;
       }
@@ -526,7 +526,7 @@ static void loadTestSystemInfo(std::string_view filePath,
       // TRANSLATORS: Error message when test input file specified via
       // -Y/--test-system-info cannot be found:
       // {0} = file path
-      std::cerr << formatText("ERROR: Unable to find input file {0}!", filePath) << '\n';
+      std::cerr << formatText(gettext("ERROR: Unable to find input file {0}!"), filePath) << '\n';
       std::exit(1);
    }
 
@@ -640,7 +640,7 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    // {1} = hours
    // {2} = minutes
    // {3} = seconds
-   const std::string uptimeValue = formatText("{0}, {1}, {2}, and {3}",
+   const std::string uptimeValue = formatText(gettext("{0}, {1}, {2}, and {3}"),
                                               uptimeInDays, uptimeInHours, uptimeInMinutes, uptimeInSeconds);
    // TRANSLATORS: Table row label for system uptime.
    formatter.add(gettext("Uptime:"), isolateBidiParentheses(uptimeValue, isRtl));
@@ -669,7 +669,7 @@ static void printSystemInformation(const SystemInfo& systemInfo)
                  // TRANSLATORS: Operating system details:
                  // {0} = OS distribution, version, and codename
                  // {1} = kernel release
-                 formatText("{0} with kernel {1}",
+                 formatText(gettext("{0} with kernel {1}"),
                             lrm + osLabel + lrm,
                             lrm + systemInfo.getString("system_release") + lrm));
 
@@ -701,7 +701,7 @@ static void printSystemInformation(const SystemInfo& systemInfo)
    // {1} = CPU machine architecture (e.g. x86_64, aarch64)
    // {2} = formatted processes count string
    // {3} = formatted users count string
-   const std::string processorValue = formatText("{0} ({1}); {2}; {3}",
+   const std::string processorValue = formatText(gettext("{0} ({1}); {2}; {3}"),
                                                  coresString,
                                                  systemInfo.getString("system_machine"),
                                                  processesString,
@@ -772,7 +772,7 @@ static void printSystemInformation(const SystemInfo& systemInfo)
          // {0} = battery number (#1)
          // {1} = charging status (e.g. charging, discharging)
          // {2} = capacity percentage
-         const std::string batteryEntry = formatText("#{0} {1}, {2} %",
+         const std::string batteryEntry = formatText(gettext("#{0} {1}, {2} %"),
                                                      std::to_string(batteryNumber) + rlm,
                                                      statusString,
                                                      lrm + std::to_string(capacity) + rlm);
@@ -1005,11 +1005,6 @@ static void usage(const char* program, const int exitCode)
                                 std::string("\x1b]8;;\a\x1b[0m]") +
                                 (rtl ? std::string("\xe2\x80\x8f") : std::string("")));
 
-   // TRANSLATORS: Informational message at the end of usage:
-   // {0} = manpage name, {1} = documentation URL, {2} = repository URL
-   const std::string furtherInfo = formatText("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM.",
-                                              manpage, homepage, repository);
-
    // TRANSLATORS: Command-line syntax message prefix:
    // "Usage: <program> [options]".
    std::cerr << HEADER(gettext("Usage:")) << "\n"
@@ -1023,7 +1018,10 @@ static void usage(const char* program, const int exitCode)
              << CMD(program) << "\n"
                    ENTRY(OPT("-v") PIPE OPT("--version"))
              << "\n"
-             << isolateBidiParentheses(furtherInfo, rtl) << "\n";
+             // TRANSLATORS: Informational message at the end of usage:
+             // {0} = manpage name, {1} = documentation URL, {2} = repository URL
+             << formatText(gettext("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."),
+                           manpage, homepage, repository) << "\n";
    std::exit(exitCode);
 }
 // ------ END-OF-USAGE-BLOCK ------
@@ -1158,7 +1156,7 @@ int main(int argc, char** argv)
    std::cout << '\n'
              // TRANSLATORS: Banner header line displaying the current date and time:
              // {0} = formatted timestamp
-             << formatText("System information on {0}", nowString)
+             << formatText(gettext("System information on {0}"), nowString)
              << "\n\n";
 
    printBanners(scriptDirectories);
@@ -1183,7 +1181,7 @@ int main(int argc, char** argv)
    catch(const std::exception& exception) {
       // TRANSLATORS: Error message when an unexpected runtime exception occurs:
       // {0} = exception message
-      std::cerr << formatText("ERROR: {0}", exception.what()) << '\n';
+      std::cerr << formatText(gettext("ERROR: {0}"), exception.what()) << '\n';
       return 1;
    }
 

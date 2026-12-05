@@ -41,6 +41,7 @@
 #include <locale>
 #include <stdexcept>
 #include <string>
+#include <string_view>
 
 #if defined(_WIN32)
 #include <winsock2.h>
@@ -59,17 +60,16 @@
 #include "package-version.h"
 
 
-// ###### C++20 gettext runtime format helper ################################
+// ###### C++20 gettext runtime format helper ###############################
 template<typename... Args>
-static std::string formatText(const char* messageIdentifier,
-                              const Args&... arguments)
+static std::string formatText(std::string_view formatString,
+                              const Args&...   arguments)
 {
    try {
-      return std::vformat(gettext(messageIdentifier),
-                          std::make_format_args(arguments...));
+      return std::vformat(formatString, std::make_format_args(arguments...));
    }
    catch(const std::format_error&) {
-      return gettext(messageIdentifier);
+      return std::string(formatString);
    }
 }
 
@@ -198,7 +198,7 @@ static void usage(const char* program, const int exitCode)
              << "\n"
              // TRANSLATORS: Informational message at the end of usage:
              // {0} = manpage name, {1} = documentation URL, {2} = repository URL
-             << formatText("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM.",
+             << formatText(gettext("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."),
                            manpage, homepage, repository) << "\n";
    std::exit(exitCode);
 }
@@ -367,13 +367,14 @@ int main(int argc, char** argv)
             if(!parseUnsignedVersion(optarg, parsedVersion)) {
                // TRANSLATORS: Error message when -c/--compatibility argument is not a valid unsigned integer:
                // {0} = invalid version argument
-               std::cerr << formatText("ERROR: Invalid compatibility version \"{0}\"!", optarg) << '\n';
+               std::cerr << formatText(gettext("ERROR: Invalid compatibility version \"{0}\"!"),
+                                       optarg) << '\n';
                return 1;
             }
             if(parsedVersion > static_cast<unsigned long>(LSI_COMPATIBILITY_VERSION)) {
                // TRANSLATORS: Error message when requested compatibility version exceeds supported version:
                // {0} = requested version, {1} = maximum available version
-               std::cerr << formatText("ERROR: Requested compatibility version {0} > available version {1}!",
+               std::cerr << formatText(gettext("ERROR: Requested compatibility version {0} > available version {1}!"),
                                        parsedVersion, LSI_COMPATIBILITY_VERSION) << '\n';
                return 1;
             }
@@ -427,7 +428,7 @@ int main(int argc, char** argv)
    catch(const std::exception& exception) {
       // TRANSLATORS: Error message when an unexpected runtime exception occurs:
       // {0} = exception message
-      std::cerr << formatText("ERROR: {0}", exception.what()) << '\n';
+      std::cerr << formatText(gettext("ERROR: {0}"), exception.what()) << '\n';
       return 1;
    }
 

@@ -94,17 +94,16 @@ struct ConsoleDimensions {
 };
 
 
-// ###### C++20 gettext runtime format helper ################################
+// ###### C++20 gettext runtime format helper ###############################
 template<typename... Args>
-static std::string formatText(const char* messageIdentifier,
-                              const Args&... arguments)
+static std::string formatText(std::string_view formatString,
+                              const Args&...   arguments)
 {
    try {
-      return std::vformat(gettext(messageIdentifier),
-                          std::make_format_args(arguments...));
+      return std::vformat(formatString, std::make_format_args(arguments...));
    }
    catch(const std::format_error&) {
-      return gettext(messageIdentifier);
+      return std::string(formatString);
    }
 }
 
@@ -249,7 +248,7 @@ static unsigned int hexDigitToNumber(const char digit)
    // TRANSLATORS: Error message when an invalid hexadecimal character is
    // encountered in escape sequence:
    // {0} = invalid character
-   std::cerr << formatText("ERROR: Invalid hexadecimal digit {0}!", digit) << '\n';
+   std::cerr << formatText(gettext("ERROR: Invalid hexadecimal digit {0}!"), digit) << '\n';
    std::exit(1);
 }
 
@@ -263,7 +262,7 @@ static unsigned int octDigitToNumber(const char digit)
    // TRANSLATORS: Error message when an invalid octal character is
    // encountered in escape sequence:
    // {0} = invalid character
-   std::cerr << formatText("ERROR: Invalid octal digit {0}!", digit) << '\n';
+   std::cerr << formatText(gettext("ERROR: Invalid octal digit {0}!"), digit) << '\n';
    std::exit(1);
 }
 
@@ -646,7 +645,7 @@ static void usage(const char* program, const int exitCode)
              << "\n"
              // TRANSLATORS: Informational message at the end of usage:
              // {0} = manpage name, {1} = documentation URL, {2} = repository URL
-             << formatText("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM.",
+             << formatText(gettext("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."),
                            manpage, homepage, repository) << "\n";
    std::exit(exitCode);
 }
@@ -835,7 +834,7 @@ int main(int argc, char** argv)
                // TRANSLATORS: Error message when console width exceeds
                // maximum permitted width of 4096 columns:
                // {0} = specified console width
-               std::cerr << formatText("ERROR: Invalid console width {0}!", optarg) << '\n';
+               std::cerr << formatText(gettext("ERROR: Invalid console width {0}!"), optarg) << '\n';
                return 1;
             }
             if(parsedColumns <= 0) {
@@ -845,7 +844,7 @@ int main(int argc, char** argv)
                // TRANSLATORS: Error message when console width exceeds
                // maximum permitted width of 4096 columns:
                // {0} = specified console width
-               std::cerr << formatText("ERROR: Invalid console width {0}!", parsedColumns) << '\n';
+               std::cerr << formatText(gettext("ERROR: Invalid console width {0}!"), parsedColumns) << '\n';
                return 1;
             }
             consoleWidth = static_cast<int>(std::max<long>(parsedColumns, -4096));
@@ -891,7 +890,7 @@ int main(int argc, char** argv)
          // TRANSLATORS: Warning message when extraneous unrecognized command
          // line parameters are encountered:
          // {0} = unhandled parameter argument
-         std::cerr << formatText("WARNING: Unhandled parameter {0}!", argv[optind++]) << '\n';
+         std::cerr << formatText(gettext("WARNING: Unhandled parameter {0}!"), argv[optind++]) << '\n';
       }
    }
 

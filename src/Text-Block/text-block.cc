@@ -96,17 +96,16 @@ enum class TextBlockMode {
 static constexpr size_t streamBufferSize = 65536;
 
 
-// ###### C++20/23 gettext runtime format helper ############################
+// ###### C++20 gettext runtime format helper ###############################
 template<typename... Args>
-static std::string formatText(const char*    messageIdentifier,
-                              const Args&... arguments)
+static std::string formatText(std::string_view formatString,
+                              const Args&...   arguments)
 {
    try {
-      return std::vformat(gettext(messageIdentifier),
-                          std::make_format_args(arguments...));
+      return std::vformat(formatString, std::make_format_args(arguments...));
    }
    catch(const std::format_error&) {
-      return gettext(messageIdentifier);
+      return std::string(formatString);
    }
 }
 
@@ -441,7 +440,7 @@ int TextBlockProcessor::finalize(int exitCode)
             // TRANSLATORS: Error message when closing output file fails:
             // {0} = output file path
             // {1} = system error message (std::strerror)
-            std::cerr << formatText("ERROR: Unable to close output file {0}: {1}!",
+            std::cerr << formatText(gettext("ERROR: Unable to close output file {0}: {1}!"),
                                     activeOutputDisplayName(),
                                     systemErrorMessage(savedErrno)) << '\n';
             exitCode = 1;
@@ -461,7 +460,7 @@ int TextBlockProcessor::finalize(int exitCode)
                // fails:
                // {0} = input file path
                // {1} = system error message (std::strerror)
-               std::cerr << formatText("WARNING: Unable to restore file permissions for {0}: {1}!",
+               std::cerr << formatText(gettext("WARNING: Unable to restore file permissions for {0}: {1}!"),
                                        Config.InputFileName,
                                        systemErrorMessage(savedErrno)) << '\n';
             }
@@ -478,7 +477,7 @@ int TextBlockProcessor::finalize(int exitCode)
                // fails:
                // {0} = input file path
                // {1} = system error message (std::strerror)
-               std::cerr << formatText("WARNING: Unable to restore file permissions for {0}: {1}!",
+               std::cerr << formatText(gettext("WARNING: Unable to restore file permissions for {0}: {1}!"),
                                        Config.InputFileName,
                                        systemErrorMessage(savedErrno)) << '\n';
             }
@@ -496,7 +495,7 @@ int TextBlockProcessor::finalize(int exitCode)
             // {0} = temporary file path
             // {1} = target input file path
             // {2} = system error message (std::strerror)
-            std::cerr << formatText("ERROR: Unable to change name of temporary output file from {0} to {1}: {2}!",
+            std::cerr << formatText(gettext("ERROR: Unable to change name of temporary output file from {0} to {1}: {2}!"),
                                     OutputTempFileName,
                                     Config.InputFileName,
                                     errorCode.message()) << '\n';
@@ -513,7 +512,7 @@ int TextBlockProcessor::finalize(int exitCode)
                // fails:
                // {0} = broken file path
                // {1} = system error message (std::strerror)
-               std::cerr << formatText("ERROR: Unable to delete broken output file {0}: {1}!",
+               std::cerr << formatText(gettext("ERROR: Unable to delete broken output file {0}: {1}!"),
                                        brokenFileName, errorCode.message()) << '\n';
             }
          }
@@ -528,7 +527,7 @@ int TextBlockProcessor::finalize(int exitCode)
          // TRANSLATORS: Error message when writing to output file fails:
          // {0} = output file path
          // {1} = system error message (std::strerror)
-         std::cerr << formatText("ERROR: Unable to write to output file {0}: {1}!",
+         std::cerr << formatText(gettext("ERROR: Unable to write to output file {0}: {1}!"),
                                  activeOutputDisplayName(),
                                  systemErrorMessage(savedErrno)) << '\n';
          exitCode = 1;
@@ -552,7 +551,7 @@ void TextBlockProcessor::writeToOutputFile(const char*  data,
          // TRANSLATORS: Error message when writing to output file fails:
          // {0} = output file path
          // {1} = system error message (std::strerror)
-         std::cerr << formatText("ERROR: Unable to write to output file {0}: {1}!",
+         std::cerr << formatText(gettext("ERROR: Unable to write to output file {0}: {1}!"),
                                  activeOutputDisplayName(),
                                  systemErrorMessage(savedErrno)) << '\n';
          throw ExecutionAborted{ 1 };
@@ -574,7 +573,7 @@ long long TextBlockProcessor::countLines(std::istream& stream)
       const int savedErrno = errno;
       // TRANSLATORS: Error message when reading from input file fails:
       // {0} = system error message (std::strerror)
-      std::cerr << formatText("ERROR: Read error: {0}!",
+      std::cerr << formatText(gettext("ERROR: Read error: {0}!"),
                               systemErrorMessage(savedErrno)) << '\n';
       throw ExecutionAborted{ 1 };
    }
@@ -607,7 +606,7 @@ void TextBlockProcessor::copyInsertFileIntoOutputFile()
       const int savedErrno = errno;
       // TRANSLATORS: Error message when reading from input file fails:
       // {0} = system error message (std::strerror)
-      std::cerr << formatText("ERROR: Read error: {0}!",
+      std::cerr << formatText(gettext("ERROR: Read error: {0}!"),
                               systemErrorMessage(savedErrno)) << '\n';
       throw ExecutionAborted{ 1 };
    }
@@ -744,7 +743,7 @@ int TextBlockProcessor::run()
             // file fails during in-place update:
             // {0} = input file path
             // {1} = system error message (std::strerror)
-            std::cerr << formatText("ERROR: Unable to resolve absolute path for input file {0}: {1}!",
+            std::cerr << formatText(gettext("ERROR: Unable to resolve absolute path for input file {0}: {1}!"),
                                     Config.InputFileName, errorCode.message()) << '\n';
             throw ExecutionAborted{ 1 };
          }
@@ -758,7 +757,7 @@ int TextBlockProcessor::run()
             // TRANSLATORS: Error message when opening input file fails:
             // {0} = input file path
             // {1} = system error message (std::strerror)
-            std::cerr << formatText("ERROR: Unable to open input file {0}: {1}!",
+            std::cerr << formatText(gettext("ERROR: Unable to open input file {0}: {1}!"),
                                     Config.InputFileName,
                                     systemErrorMessage(savedErrno)) << '\n';
             throw ExecutionAborted{ 1 };
@@ -787,7 +786,7 @@ int TextBlockProcessor::run()
             // inverted (start line exceeds end line):
             // {0} = start line number
             // {1} = end line number
-            std::cerr << formatText("WARNING: Line selection range ({0} — {1}) is not useful. Input file too short?",
+            std::cerr << formatText(gettext("WARNING: Line selection range ({0} — {1}) is not useful. Input file too short?"),
                                     Config.SelectBegin, Config.SelectEnd) << '\n';
          }
       }
@@ -834,7 +833,7 @@ int TextBlockProcessor::run()
             // fails:
             // {0} = output file path
             // {1} = system error message (std::strerror)
-            std::cerr << formatText("ERROR: Unable to create output file {0}: {1}!",
+            std::cerr << formatText(gettext("ERROR: Unable to create output file {0}: {1}!"),
                                     destinationFile,
                                     systemErrorMessage(savedErrno)) << '\n';
             throw ExecutionAborted{ 1 };
@@ -865,7 +864,7 @@ int TextBlockProcessor::run()
                // TRANSLATORS: Error message when writing stdin to temporary
                // insert file fails:
                // {0} = system error message (std::strerror)
-               std::cerr << formatText("ERROR: Failed to write to temporary file: {0}!",
+               std::cerr << formatText(gettext("ERROR: Failed to write to temporary file: {0}!"),
                                        systemErrorMessage(savedErrno)) << '\n';
                throw ExecutionAborted{ 1 };
             }
@@ -878,7 +877,7 @@ int TextBlockProcessor::run()
             const int savedErrno = errno;
             // TRANSLATORS: Error message when reading from input file fails:
             // {0} = system error message (std::strerror)
-            std::cerr << formatText("ERROR: Read error: {0}!",
+            std::cerr << formatText(gettext("ERROR: Read error: {0}!"),
                                     systemErrorMessage(savedErrno)) << '\n';
             throw ExecutionAborted{ 1 };
          }
@@ -894,7 +893,7 @@ int TextBlockProcessor::run()
             // TRANSLATORS: Error message when opening insert file fails:
             // {0} = insert file path
             // {1} = system error message (std::strerror)
-            std::cerr << formatText("ERROR: Unable to open insert file {0}: {1}!",
+            std::cerr << formatText(gettext("ERROR: Unable to open insert file {0}: {1}!"),
                                     Config.InsertFileName,
                                     systemErrorMessage(savedErrno)) << '\n';
             throw ExecutionAborted{ 1 };
@@ -1043,7 +1042,7 @@ int TextBlockProcessor::run()
          const int savedErrno = errno;
          // TRANSLATORS: Error message when reading from input file fails:
          // {0} = system error message (std::strerror)
-         std::cerr << formatText("ERROR: Read error: {0}!",
+         std::cerr << formatText(gettext("ERROR: Read error: {0}!"),
                                  systemErrorMessage(savedErrno)) << '\n';
          throw ExecutionAborted{ 1 };
       }
@@ -1174,7 +1173,7 @@ static void usage(const char* program, const int exitCode)
              << "\n"
              // TRANSLATORS: Informational message at the end of usage:
              // {0} = manpage name, {1} = documentation URL, {2} = repository URL
-             << formatText("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM.",
+             << formatText(gettext("For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."),
                            manpage, homepage, repository) << "\n";
    std::exit(exitCode);
 }
