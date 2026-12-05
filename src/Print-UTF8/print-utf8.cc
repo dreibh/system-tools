@@ -186,8 +186,18 @@ static bool getConsoleDimensions(ConsoleDimensions& dimensions)
    }
 #endif
 
+#if !defined(_WIN32)
    const char* columnsString = std::getenv("COLUMNS");
    const char* rowsString    = std::getenv("LINES");
+#else
+   char*  columnsString     = nullptr;
+   size_t columnsStringSize = 0;
+   _dupenv_s(&columnsString, &columnsStringSize, "COLUMNS");
+   char*  rowsString        = nullptr;
+   size_t rowsStringSize    = 0;
+   _dupenv_s(&rowsString, &rowsStringSize, "LINES");
+#endif
+
    bool        haveEnv       = false;
    long        columns       = 0;
    long        rows          = 0;
@@ -199,6 +209,15 @@ static bool getConsoleDimensions(ConsoleDimensions& dimensions)
       dimensions.rows = static_cast<unsigned short>(rows);
       haveEnv         = true;
    }
+
+#if defined(_WIN32)
+   if(columnsString != nullptr) {
+      std::free(columnsString);
+   }
+   if(rowsString != nullptr) {
+      std::free(rowsString);
+   }
+#endif
 
    return haveEnv;
 }
