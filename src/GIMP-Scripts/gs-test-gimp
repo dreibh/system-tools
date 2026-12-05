@@ -90,6 +90,7 @@ ${cmd}${program}${reset}
 
 EOF
    # shellcheck disable=SC2059
+   # xgettext:c-format
    # TRANSLATORS: Informational message at the end of usage:
    # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
    printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \

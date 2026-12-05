@@ -547,7 +547,7 @@ ADD_X509_MATCH_TEST(extractpem_all_entries
    "${EXTRACT_PEM_BIN}" -o "${EXTRACT_WORKDIR}/entry-" "${MULTI_BUNDLE}"
 )
 SET_TESTS_PROPERTIES(extractpem_all_entries PROPERTIES
-   PASS_REGULAR_EXPRESSION "Done: 3 certificates, 1 CSRs, 0 CRLs, 1 keys"
+   PASS_REGULAR_EXPRESSION "Done: 3 certificates, 1 CSR, 0 CRLs, 1 key"
    LABELS "extract-pem;extraction"
 )
 
@@ -610,7 +610,7 @@ ADD_X509_MATCH_TEST(extractpem_fail_mutually_exclusive_1_f
    "${EXTRACT_PEM_BIN}" -1 -f "${MULTI_BUNDLE}"
 )
 SET_TESTS_PROPERTIES(extractpem_fail_mutually_exclusive_1_f PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: --only-first-entry and --skip-first-entry/--skip-last-entry are mutually exclusive!"
+   PASS_REGULAR_EXPRESSION "ERROR: -1\\|--only-first-entry and -f\\|--skip-first-entry, -l\\|--skip-last-entry are mutually exclusive!"
 )
 
 # Test mutual exclusivity between -1 and -l
@@ -618,7 +618,7 @@ ADD_X509_MATCH_TEST(extractpem_fail_mutually_exclusive_1_l
    "${EXTRACT_PEM_BIN}" -1 -l "${MULTI_BUNDLE}"
 )
 SET_TESTS_PROPERTIES(extractpem_fail_mutually_exclusive_1_l PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: --only-first-entry and --skip-first-entry/--skip-last-entry are mutually exclusive!"
+   PASS_REGULAR_EXPRESSION "ERROR: -1\\|--only-first-entry and -f\\|--skip-first-entry, -l\\|--skip-last-entry are mutually exclusive!"
 )
 
 

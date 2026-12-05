@@ -96,6 +96,7 @@ ${cmd}${program}${reset}
 
 EOF
    # shellcheck disable=SC2059
+   # xgettext:c-format
    # TRANSLATORS: Informational message at the end of usage:
    # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
    printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \
@@ -207,7 +208,7 @@ if [ "${ASPECT}" != "keep" ] ; then
       if ! outputAspectRatio="$(LC_ALL=C awk -v n="${aspectNum}" -v d="${aspectDen}" 'BEGIN { if((n + 0.0) <= 0.0 || (d + 0.0) <= 0.0) exit 1; printf "%1.16f\n", n / d }')" ; then
          # TRANSLATORS: Error message when -A|--aspect has an invalid value:
          # ${ASPECT} = specified aspect ratio string
-         eval_gettext >&2 "ERROR: Bad aspect specification: \${ASPECT}!"
+         eval_gettext >&2 "ERROR: Invalid aspect specification \${ASPECT}!"
          echo >&2
          exit 1
       fi
@@ -215,7 +216,7 @@ if [ "${ASPECT}" != "keep" ] ; then
       if ! outputAspectRatio="$(LC_ALL=C awk -v r="${BASH_REMATCH[1]}" 'BEGIN { if((r + 0.0) <= 0.0) exit 1; printf "%1.16f\n", r + 0.0 }')" ; then
          # TRANSLATORS: Error message when -A|--aspect has an invalid value:
          # ${ASPECT} = specified aspect ratio string
-         eval_gettext >&2 "ERROR: Bad aspect specification: \${ASPECT}!"
+         eval_gettext >&2 "ERROR: Invalid aspect specification \${ASPECT}!"
          echo >&2
          exit 1
       fi
@@ -224,7 +225,7 @@ if [ "${ASPECT}" != "keep" ] ; then
    else
       # TRANSLATORS: Error message when -A|--aspect has an invalid value:
       # ${ASPECT} = specified aspect ratio string
-      eval_gettext >&2 "ERROR: Bad aspect specification: \${ASPECT}!"
+      eval_gettext >&2 "ERROR: Invalid aspect specification \${ASPECT}!"
       echo >&2
       exit 1
    fi
@@ -273,9 +274,9 @@ fi
 
 # ====== Obtain image width and height ======================================
 if [ ! -f "${INPUT_FILENAME}" ] ; then
-   # TRANSLATORS: Error message when the specified input file does not exist:
+   # TRANSLATORS: Error message when the specified input file cannot be found:
    # ${INPUT_FILENAME} = input file path
-   eval_gettext >&2 "ERROR: Input file \${INPUT_FILENAME} does not exist!"
+   eval_gettext >&2 "ERROR: Unable to find input file \${INPUT_FILENAME}!"
    echo >&2
    exit 1
 fi
@@ -366,6 +367,6 @@ fi
 
 if [ "${VERBOSE}" -ne 0 ] ; then
    # TRANSLATORS: Prefix before GraphicsMagick identify output in verbose mode.
-   gettext "Done: "
+   printf '%s ' "$(gettext "Done:")"
    "${GM}" identify "${OUTPUT_FILENAME}"
 fi
