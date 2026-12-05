@@ -29,8 +29,53 @@
 
 SET(TEST_LOCALE_DIR "${CMAKE_BINARY_DIR}/po")
 
-# Find required system tools
-FIND_PROGRAM(BASH_EXECUTABLE bash REQUIRED)
+# Find required system tools.
+# On Windows, prefer MSYS2's /usr/bin/bash.exe over Git for Windows' bash.exe
+# (avoiding cross-msys-2.0.dll runtime mismatches) and avoid the WSL launcher
+# stub in C:/Windows/System32/bash.exe.
+IF(WIN32)
+   SET(_MSYS2_BASH_HINTS)
+   IF(DEFINED ENV{MSYSTEM_PREFIX} AND NOT "$ENV{MSYSTEM_PREFIX}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS
+         "$ENV{MSYSTEM_PREFIX}/bin"
+         "$ENV{MSYSTEM_PREFIX}/../usr/bin"
+      )
+   ENDIF()
+   IF(DEFINED ENV{MSYS2_ROOT} AND NOT "$ENV{MSYS2_ROOT}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS "$ENV{MSYS2_ROOT}/usr/bin")
+   ENDIF()
+   IF(DEFINED ENV{RUNNER_TEMP} AND NOT "$ENV{RUNNER_TEMP}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS "$ENV{RUNNER_TEMP}/msys64/usr/bin")
+   ENDIF()
+   LIST(APPEND _MSYS2_BASH_HINTS
+      "C:/msys64/usr/bin"
+      "D:/a/_temp/msys64/usr/bin"
+   )
+   FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe
+      HINTS ${_MSYS2_BASH_HINTS}
+      NO_DEFAULT_PATH
+   )
+   UNSET(_MSYS2_BASH_HINTS)
+   IF(NOT BASH_EXECUTABLE)
+      SET(_GIT_BASH_HINTS)
+      IF(DEFINED ENV{ProgramFiles} AND NOT "$ENV{ProgramFiles}" STREQUAL "")
+         LIST(APPEND _GIT_BASH_HINTS "$ENV{ProgramFiles}/Git/usr/bin")
+      ENDIF()
+      IF(DEFINED ENV{ProgramW6432} AND NOT "$ENV{ProgramW6432}" STREQUAL "")
+         LIST(APPEND _GIT_BASH_HINTS "$ENV{ProgramW6432}/Git/usr/bin")
+      ENDIF()
+      FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe
+         HINTS ${_GIT_BASH_HINTS}
+         REQUIRED
+      )
+      UNSET(_GIT_BASH_HINTS)
+   ENDIF()
+   GET_FILENAME_COMPONENT(_BASH_BIN_DIR "${BASH_EXECUTABLE}" DIRECTORY)
+   FILE(TO_NATIVE_PATH "${_BASH_BIN_DIR}" BASH_BIN_DIR_NATIVE)
+   UNSET(_BASH_BIN_DIR)
+ELSE()
+   FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe REQUIRED)
+ENDIF()
 FIND_PROGRAM(OPENSSL_EXECUTABLE openssl REQUIRED)
 
 # Expose configured .versioned scripts under their installed names for companion tool lookups
@@ -97,6 +142,11 @@ SET(DEP_PATHS
    "${CMAKE_BINARY_DIR}/bin"
    "$ENV{PATH}"
 )
+IF(WIN32)
+   # Resolve POSIX tools (dirname, rm, uname, getopt, gettext) from the same
+   # MSYS2/Git runtime directory as BASH_EXECUTABLE:
+   LIST(INSERT DEP_PATHS 0 "${BASH_BIN_DIR_NATIVE}")
+ENDIF()
 IF(TARGET view-certificate)
    LIST(INSERT DEP_PATHS 0 "$<TARGET_FILE_DIR:view-certificate>")
 ENDIF()
@@ -115,7 +165,13 @@ ENDIF()
 IF(TARGET text-block)
    LIST(INSERT DEP_PATHS 0 "$<TARGET_FILE_DIR:text-block>")
 ENDIF()
-STRING(REPLACE ";" ":" TEST_ENV_PATH "${DEP_PATHS}")
+IF(WIN32)
+   # Escape ';' so CMake keeps PATH as a single ENVIRONMENT entry while Windows
+   # and MSYS2 receive a ';'-delimited PATH (':' splits 'C:\...' drive letters):
+   STRING(REPLACE ";" "\\;" TEST_ENV_PATH "${DEP_PATHS}")
+ELSE()
+   STRING(REPLACE ";" ":" TEST_ENV_PATH "${DEP_PATHS}")
+ENDIF()
 
 
 # ===========================================================================
