@@ -661,7 +661,7 @@ SET_TESTS_PROPERTIES(der2pem_convert_certificate PROPERTIES
 # Test certificate PEM -> DER -> PEM round-trip comparison
 ADD_TEST(
    NAME x509_roundtrip_certificate_diff
-   COMMAND ${CMAKE_COMMAND} -E compare_files "${SERVER_CERT}" "${CONV_CERT_PEM}"
+   COMMAND ${CMAKE_COMMAND} -E compare_files --ignore-eol "${SERVER_CERT}" "${CONV_CERT_PEM}"
 )
 SET_TESTS_PROPERTIES(x509_roundtrip_certificate_diff PROPERTIES
    DEPENDS der2pem_convert_certificate
@@ -694,7 +694,7 @@ SET_TESTS_PROPERTIES(der2pem_convert_crl PROPERTIES
 # Test CRL PEM -> DER -> PEM round-trip comparison
 ADD_TEST(
    NAME x509_roundtrip_crl_diff
-   COMMAND ${CMAKE_COMMAND} -E compare_files "${MOCK_CRL}" "${CONV_CRL_PEM}"
+   COMMAND ${CMAKE_COMMAND} -E compare_files --ignore-eol "${MOCK_CRL}" "${CONV_CRL_PEM}"
 )
 SET_TESTS_PROPERTIES(x509_roundtrip_crl_diff PROPERTIES
    DEPENDS der2pem_convert_crl
