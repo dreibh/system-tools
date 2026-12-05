@@ -172,7 +172,10 @@ if (( BASH_VERSINFO[0] < 4 )) || (( (BASH_VERSINFO[0] == 4) && (BASH_VERSINFO[1]
    exit 1
 fi
 DIRNAME="$(dirname "$0")"
-export PATH="${DIRNAME}:${PATH}"
+if command -v cygpath >/dev/null 2>&1 ; then
+   DIRNAME="$(cygpath -u "${DIRNAME}")"
+fi
+PATH="${DIRNAME}:${PATH}"
 UNAME="$(uname)"
 case "${UNAME}" in
    FreeBSD)
