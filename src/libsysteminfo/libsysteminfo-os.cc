@@ -292,6 +292,15 @@ void SystemInfo::obtainSshKeyFingerprints()
    unsigned int     keyNumber = 1;
    std::string      keyList;
 
+#if defined(_WIN32)
+    HANDLE conOut = CreateFileW(L"CONOUT$", GENERIC_READ | GENERIC_WRITE,
+                                FILE_SHARE_READ | FILE_SHARE_WRITE,
+                                nullptr, OPEN_EXISTING, 0, nullptr);
+    DWORD      savedMode = 0;
+    const bool haveMode  = (conOut != INVALID_HANDLE_VALUE) &&
+                           (GetConsoleMode(conOut, &savedMode) != 0);
+#endif
+
    for(const auto& keyPath : keyFiles) {
       const std::string command = "ssh-keygen -lf \"" + keyPath + "\"";
 #if !defined(_WIN32)
@@ -347,6 +356,15 @@ void SystemInfo::obtainSshKeyFingerprints()
       _pclose(pipe);
 #endif
    }
+
+#if defined(_WIN32)
+   if(haveMode) {
+      SetConsoleMode(conOut, savedMode);
+   }
+   if(conOut != INVALID_HANDLE_VALUE) {
+      CloseHandle(conOut);
+   }
+#endif
 
    if(!keyList.empty()) {
       addString("ssh_key_list", keyList);
