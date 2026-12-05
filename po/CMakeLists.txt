@@ -34,6 +34,7 @@
 
 SET(FIX_POT_CHARSET_SCRIPT   "${PROJECT_SOURCE_DIR}/cmake/fix-pot-charset.cmake")
 SET(CHECK_PO_LANGUAGE_SCRIPT "${PROJECT_SOURCE_DIR}/cmake/check-po-language.cmake")
+SET(STRIP_SCHEME_SCRIPT      "${PROJECT_SOURCE_DIR}/cmake/strip-scheme-heredoc.cmake")
 
 FILE(GLOB sources CONFIGURE_DEPENDS "*.sources")
 
@@ -116,7 +117,7 @@ FOREACH(source IN LISTS sources)
    ADD_CUSTOM_COMMAND(OUTPUT "${potFile}"
                       ${xgettextCommands}
                       WORKING_DIRECTORY "${PROJECT_SOURCE_DIR}"
-                      DEPENDS ${potInputFilesForDependency} "${source}" "${FIX_POT_CHARSET_SCRIPT}"
+                      DEPENDS ${potInputFilesForDependency} "${source}" "${FIX_POT_CHARSET_SCRIPT}" "${STRIP_SCHEME_SCRIPT}"
                       VERBATIM)
    SET(generate_PotFile "generate_pot_${textdomain}")
    ADD_CUSTOM_TARGET(${generate_PotFile} ALL DEPENDS "${potFile}")
