@@ -62,6 +62,7 @@ void initialiseLocaleAndI18n(const char* domain)
    if(std::setlocale(LC_ALL, "") == nullptr) {
       std::setlocale(LC_ALL, "C.UTF-8");
    }
+
    try {
       std::locale userLocale("");
       std::cout.imbue(userLocale);
