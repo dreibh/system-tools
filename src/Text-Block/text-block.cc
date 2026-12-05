@@ -34,6 +34,7 @@
 #include <cassert>
 #include <cctype>
 #include <cerrno>
+#include <charconv>
 #include <climits>
 #include <clocale>
 #include <cstdio>
@@ -41,15 +42,19 @@
 #include <cstring>
 #include <filesystem>
 #include <format>
+#include <fstream>
 #include <getopt.h>
 #include <iostream>
 #include <locale>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <string_view>
 #include <system_error>
+#include <type_traits>
 #include <utility>
 #include <vector>
+#include <version>
 
 #if !defined(_WIN32)
 #include <fcntl.h>
@@ -57,12 +62,10 @@
 #include <unistd.h>
 #else
 #include <windows.h>
+#include <fcntl.h>
 #include <io.h>
 #include <shellapi.h>
 #include <sys/stat.h>
-
-#define chown(path, uid, gid) (0)
-#define chmod _chmod
 #endif
 
 #if defined(ENABLE_NLS)
@@ -90,47 +93,12 @@ enum class TextBlockMode {
    Remove
 };
 
-static TextBlockMode Mode                = TextBlockMode::Cat;
-static int           MinActions          = -1;
-static int           MaxActions          = -1;
-static std::string   BeginTag;
-static std::string   EndTag;
-static long long     SelectBegin         = 0;
-static long long     SelectEnd           = 0;
-static long long     TotalInputLines     = -1;
-static bool          IncludeTags         = false;
-static bool          FullTagLines        = false;
-static std::string   EnumerateFormat     = "%06llu";
-static std::string   Enumerate1          = "\x1b[36m";
-static std::string   Enumerate2          = "\x1b[0m ";
-static std::string   HighlightBegin      = "⭐";
-static std::string   HighlightEnd        = "🛑";
-static std::string   HighlightUnmarked1  = "\x1b[34m";
-static std::string   HighlightUnmarked2  = "\x1b[0m";
-static std::string   HighlightMarked1    = "\x1b[31m";
-static std::string   HighlightMarked2    = "\x1b[0m";
-static std::string   InputFileName;
-static FILE*         InputFile           = nullptr;
-static bool          OpenInputFile       = false;
-static std::string   OutputFileName;
-static std::string   OutputTempFileName;
-static FILE*         OutputFile          = nullptr;
-static bool          OpenOutputFile      = false;
-static bool          OpenOutputAppend    = false;
-static bool          OutputDeleteOnError = true;
-static bool          InPlaceUpdate       = false;
-static std::string   InsertFileName;
-static FILE*         InsertFile          = nullptr;
-static bool          OpenInsertFile      = false;
-static bool          InMarkedBlock       = false;
-
-static int           Actions             = 0;
-static long long     LineNo              = 0;
+static constexpr size_t streamBufferSize = 65536;
 
 
-// ###### C++20 gettext runtime format helper ################################
+// ###### C++20/23 gettext runtime format helper ############################
 template<typename... Args>
-static std::string formatText(const char* messageIdentifier,
+static std::string formatText(const char*    messageIdentifier,
                               const Args&... arguments)
 {
    try {
@@ -143,7 +111,125 @@ static std::string formatText(const char* messageIdentifier,
 }
 
 
-// ###### Parse signed integer arguments safely ##############################
+// ###### Format OS errno safely without std::strerror ######################
+static std::string systemErrorMessage(const int errorNumber)
+{
+   if(errorNumber != 0) {
+      return std::generic_category().message(errorNumber);
+   }
+   return std::make_error_code(std::errc::io_error).message();
+}
+
+
+// ###### Convert between UTF-8 strings and std::filesystem::path ###########
+static std::filesystem::path pathFromUtf8(std::string_view pathString)
+{
+#if defined(_WIN32)
+   return std::filesystem::path(
+      std::u8string_view(reinterpret_cast<const char8_t*>(pathString.data()),
+                         pathString.size()));
+#else
+   return std::filesystem::path(pathString);
+#endif
+}
+
+static std::string pathToUtf8(const std::filesystem::path& filePath)
+{
+#if defined(_WIN32)
+   const std::u8string u8Str = filePath.u8string();
+   return std::string(reinterpret_cast<const char*>(u8Str.data()), u8Str.size());
+#else
+   return filePath.string();
+#endif
+}
+
+
+// ###### Obtain native OS file handle (C++26 + C++23 compatibility) ########
+[[maybe_unused]] static auto getNativeFileHandle(std::filebuf& fileBuf) noexcept
+{
+   assert(fileBuf.is_open());
+#if defined(__cpp_lib_fstream_native_handle) && (__cpp_lib_fstream_native_handle >= 202306L)
+   // C++26 standard std::basic_filebuf::native_handle():
+   return fileBuf.native_handle();
+#elif defined(__GLIBCXX__)
+   // C++23 compatibility for GNU libstdc++ (GCC and Clang with libstdc++):
+   struct FileBufAccessor : std::filebuf {
+      static int getFd(std::filebuf& fb) noexcept {
+         return (fb.*(&FileBufAccessor::_M_file)).fd();
+      }
+   };
+   const int fd = FileBufAccessor::getFd(fileBuf);
+#if defined(_WIN32)
+   return (fd >= 0) ? reinterpret_cast<HANDLE>(_get_osfhandle(fd)) : INVALID_HANDLE_VALUE;
+#else
+   return fd;
+#endif
+#elif defined(_LIBCPP_VERSION)
+   // C++23 compatibility for LLVM libc++ (Clang with -stdlib=libc++):
+   // __file_ is private prior to C++26 native_handle(); return invalid sentinel.
+   (void)fileBuf;
+#if defined(_WIN32)
+   return INVALID_HANDLE_VALUE;
+#else
+   return -1;
+#endif
+#elif defined(_MSVC_STL_VERSION) || defined(_MSC_VER)
+   // C++23 compatibility for MSVC STL (cl and clang-cl):
+   // _Myfile is private prior to C++26 native_handle(); return invalid sentinel.
+   (void)fileBuf;
+   return INVALID_HANDLE_VALUE;
+#else
+   (void)fileBuf;
+   return -1;
+#endif
+}
+
+
+// ###### Issue POSIX file access hint if supported #########################
+static void adviseFileAccess(std::filebuf& fileBuf,
+                             const int     advice) noexcept
+{
+#if !defined(_WIN32) && defined(POSIX_FADV_SEQUENTIAL)
+   if(fileBuf.is_open()) {
+      const auto handle = getNativeFileHandle(fileBuf);
+      if constexpr (std::is_integral_v<decltype(handle)>) {
+         if(handle >= 0) {
+            (void)posix_fadvise(handle, 0, 0, advice);
+         }
+      }
+   }
+#else
+   (void)fileBuf;
+   (void)advice;
+#endif
+}
+
+
+// ###### Open file stream with a 64 KiB caller-owned stream buffer #########
+template<typename StreamType>
+static bool openBufferedFileStream(StreamType&                  stream,
+                                   std::vector<char>&           buffer,
+                                   const std::filesystem::path& filePath,
+                                   const std::ios::openmode     mode)
+{
+   buffer.resize(streamBufferSize);
+   const bool preOpenBuffered =
+      (stream.rdbuf()->pubsetbuf(buffer.data(),
+                                 static_cast<std::streamsize>(buffer.size())) != nullptr);
+   errno = 0;
+   stream.open(filePath, mode);
+   if(!stream.is_open()) {
+      return false;
+   }
+   if(!preOpenBuffered) {
+      stream.rdbuf()->pubsetbuf(buffer.data(),
+                                static_cast<std::streamsize>(buffer.size()));
+   }
+   return true;
+}
+
+
+// ###### Parse signed integer arguments safely via <charconv> ##############
 static bool parseSignedLongLong(const char* argument, long long& value)
 {
    if((argument == nullptr) || (argument[0] == '\0') ||
@@ -151,10 +237,17 @@ static bool parseSignedLongLong(const char* argument, long long& value)
       return false;
    }
 
-   char* endptr = nullptr;
-   errno = 0;
-   const long long parsed = std::strtoll(argument, &endptr, 10);
-   if((errno == ERANGE) || (endptr == argument) || (*endptr != '\0')) {
+   std::string_view sv(argument);
+   if(sv.starts_with('+')) {
+      sv.remove_prefix(1);
+      if(sv.empty() || sv.starts_with('-')) {
+         return false;
+      }
+   }
+
+   long long parsed = 0;
+   const auto [ptr, ec] = std::from_chars(sv.data(), sv.data() + sv.size(), parsed, 10);
+   if((ec != std::errc{}) || (ptr != sv.data() + sv.size())) {
       return false;
    }
 
@@ -173,22 +266,25 @@ static bool parseNonNegativeInt(const char* argument, int& value)
 }
 
 
-// ###### Validate printf integer flag/width specification ###################
+// ###### Validate printf integer flag/width specification ##################
 static bool isValidEnumerateFormatSpec(const char* spec)
 {
    if(spec == nullptr) {
       return false;
    }
 
+   const std::string_view sv(spec);
    size_t i = 0;
-   while((spec[i] == '-') || (spec[i] == '0') || (spec[i] == '\'')) {
+   while((i < sv.size()) &&
+         ((sv[i] == '-') || (sv[i] == '0') || (sv[i] == '\''))) {
       ++i;
    }
 
    unsigned long width  = 0;
    size_t        digits = 0;
-   while(std::isdigit(static_cast<unsigned char>(spec[i])) != 0) {
-      width = width * 10ul + static_cast<unsigned long>(spec[i] - '0');
+   while((i < sv.size()) &&
+         (std::isdigit(static_cast<unsigned char>(sv[i])) != 0)) {
+      width = width * 10ul + static_cast<unsigned long>(sv[i] - '0');
       ++digits;
       if((digits > 3) || (width > 256ul)) {
          return false;
@@ -196,76 +292,202 @@ static bool isValidEnumerateFormatSpec(const char* spec)
       ++i;
    }
 
-   return (spec[i] == '\0');
+   return (i == sv.size());
 }
 
 
-// ###### Active output path for diagnostics #################################
-static const std::string& activeOutputDisplayName()
+// ###### Read line preserving trailing newline and NUL bytes ###############
+static bool readLine(std::istream& inputStream,
+                     std::string&  line)
+{
+   errno = 0;
+   if(!std::getline(inputStream, line, '\n')) {
+      line.clear();
+      return false;
+   }
+   if(!inputStream.eof()) {
+      line.push_back('\n');
+   }
+   return true;
+}
+
+
+// ###### Text-Block configuration and RAII stream processor ################
+struct TextBlockConfig {
+   TextBlockMode Mode                = TextBlockMode::Cat;
+   int           MinActions          = -1;
+   int           MaxActions          = -1;
+   std::string   BeginTag;
+   std::string   EndTag;
+   long long     SelectBegin         = 0;
+   long long     SelectEnd           = 0;
+   bool          IncludeTags         = false;
+   bool          FullTagLines        = false;
+   bool          ShowWarnings        = true;
+   std::string   EnumerateFormat     = "%06llu";
+   std::string   Enumerate1          = "\x1b[36m";
+   std::string   Enumerate2          = "\x1b[0m ";
+   std::string   HighlightBegin      = "⭐";
+   std::string   HighlightEnd        = "🛑";
+   std::string   HighlightUnmarked1  = "\x1b[34m";
+   std::string   HighlightUnmarked2  = "\x1b[0m";
+   std::string   HighlightMarked1    = "\x1b[31m";
+   std::string   HighlightMarked2    = "\x1b[0m";
+   std::string   InputFileName;
+   std::string   OutputFileName;
+   bool          OpenOutputAppend    = false;
+   bool          OutputDeleteOnError = true;
+   bool          InPlaceUpdate       = false;
+   std::string   InsertFileName;
+};
+
+class TextBlockProcessor {
+public:
+   explicit TextBlockProcessor(TextBlockConfig config)
+      : Config(std::move(config))
+   {
+   }
+
+   int run();
+
+private:
+   struct ExecutionAborted {
+      int ExitCode;
+   };
+
+   const std::string& activeOutputDisplayName() const;
+   int                finalize(int exitCode);
+   void               writeToOutputFile(const char* data, size_t length);
+   void               writeToOutputFile(std::string_view text) {
+      writeToOutputFile(text.data(), text.size());
+   }
+   long long          countLines(std::istream& stream);
+   void               copyInsertFileIntoOutputFile();
+   void               processUnmarked(std::string_view text, bool beginOfMarking);
+   void               processMarked(std::string_view text, bool endOfMarking);
+
+   TextBlockConfig   Config;
+   std::string       OutputTempFileName;
+
+   // Caller-owned 64 KiB buffers MUST precede stream members so they outlive them:
+   std::vector<char> InputBuffer;
+   std::vector<char> OutputBuffer;
+   std::vector<char> InsertBuffer;
+
+   std::ifstream     InputFileStream;
+   std::ofstream     OutputFileStream;
+   std::ifstream     InsertFileStream;
+   std::stringstream InsertMemoryStream { std::ios::in | std::ios::out | std::ios::binary };
+
+   std::istream*     InputStream    = &std::cin;
+   std::ostream*     OutputStream   = &std::cout;
+   std::istream*     InsertStream   = nullptr;
+
+   bool              OpenInputFile  = false;
+   bool              OpenOutputFile = false;
+   bool              OpenInsertFile = false;
+   bool              InMarkedBlock  = false;
+
+   int               Actions        = 0;
+   long long         LineNo         = 0;
+};
+
+
+// ###### Active output path for diagnostics ################################
+const std::string& TextBlockProcessor::activeOutputDisplayName() const
 {
    static const std::string stdoutLabel("-");
    if(!OutputTempFileName.empty()) {
       return OutputTempFileName;
    }
-   if(!OutputFileName.empty()) {
-      return OutputFileName;
+   if(!Config.OutputFileName.empty()) {
+      return Config.OutputFileName;
    }
    return stdoutLabel;
 }
 
 
-// ###### Clean up ##########################################################
-[[noreturn]] static void cleanUp(int exitCode)
+// ###### Deterministically close streams and finalize output ###############
+int TextBlockProcessor::finalize(int exitCode)
 {
    // ====== Close insert file ==============================================
    if(OpenInsertFile) {
-      if(InsertFile != nullptr) {
-         std::fclose(InsertFile);
+      if(InsertFileStream.is_open()) {
+         InsertFileStream.close();
       }
       OpenInsertFile = false;
    }
-   InsertFile = nullptr;
+   InsertStream = nullptr;
 
    // ====== Close input file ===============================================
    if(OpenInputFile) {
-      if(InputFile != nullptr) {
-         std::fclose(InputFile);
+      if(InputFileStream.is_open()) {
+         InputFileStream.close();
       }
       OpenInputFile = false;
    }
-   InputFile = nullptr;
+   InputStream = nullptr;
 
    // ====== Close output file ==============================================
    if(OpenOutputFile) {
-      if(OutputFile != nullptr) {
-         if(std::fclose(OutputFile) != 0) {
+      if(OutputFileStream.is_open()) {
+         OutputFileStream.clear();
+         errno = 0;
+         OutputFileStream.close();
+         if(OutputFileStream.fail()) {
+            const int savedErrno = errno;
             // TRANSLATORS: Error message when closing output file fails:
             // {0} = output file path
             // {1} = system error message (std::strerror)
             std::cerr << formatText("ERROR: Unable to close output file {0}: {1}!",
-                                    activeOutputDisplayName(), std::strerror(errno)) << '\n';
+                                    activeOutputDisplayName(),
+                                    systemErrorMessage(savedErrno)) << '\n';
             exitCode = 1;
          }
       }
       if((exitCode == 0) && !OutputTempFileName.empty()) {
          // ------ Restore original file permissions and ownership ----------
+#if !defined(_WIN32)
          struct stat fileInfo { };
-         if(stat(InputFileName.c_str(), &fileInfo) == 0) {
+         if(stat(Config.InputFileName.c_str(), &fileInfo) == 0) {
             const int result = chown(OutputTempFileName.c_str(), fileInfo.st_uid, fileInfo.st_gid);
             (void)result;
+            errno = 0;
             if(chmod(OutputTempFileName.c_str(), fileInfo.st_mode & 07777) != 0) {
+               const int savedErrno = errno;
                // TRANSLATORS: Warning message when restoring file permissions
                // fails:
                // {0} = input file path
                // {1} = system error message (std::strerror)
                std::cerr << formatText("WARNING: Unable to restore file permissions for {0}: {1}!",
-                                       InputFileName, std::strerror(errno)) << '\n';
+                                       Config.InputFileName,
+                                       systemErrorMessage(savedErrno)) << '\n';
             }
          }
+#else
+         struct _stat fileInfo { };
+         const std::filesystem::path inputPath = pathFromUtf8(Config.InputFileName);
+         const std::filesystem::path tempPath  = pathFromUtf8(OutputTempFileName);
+         if(_wstat(inputPath.c_str(), &fileInfo) == 0) {
+            errno = 0;
+            if(_wchmod(tempPath.c_str(), fileInfo.st_mode & 07777) != 0) {
+               const int savedErrno = errno;
+               // TRANSLATORS: Warning message when restoring file permissions
+               // fails:
+               // {0} = input file path
+               // {1} = system error message (std::strerror)
+               std::cerr << formatText("WARNING: Unable to restore file permissions for {0}: {1}!",
+                                       Config.InputFileName,
+                                       systemErrorMessage(savedErrno)) << '\n';
+            }
+         }
+#endif
 
          // ------ Overwrite original file ----------------------------------
          std::error_code errorCode;
-         std::filesystem::rename(OutputTempFileName, InputFileName, errorCode);
+         std::filesystem::rename(pathFromUtf8(OutputTempFileName),
+                                 pathFromUtf8(Config.InputFileName),
+                                 errorCode);
          if(errorCode) {
             // TRANSLATORS: Error message when renaming temporary file to
             // target input file name fails:
@@ -273,16 +495,18 @@ static const std::string& activeOutputDisplayName()
             // {1} = target input file path
             // {2} = system error message (std::strerror)
             std::cerr << formatText("ERROR: Unable to change name of temporary output file from {0} to {1}: {2}!",
-                                    OutputTempFileName, InputFileName, errorCode.message()) << '\n';
+                                    OutputTempFileName,
+                                    Config.InputFileName,
+                                    errorCode.message()) << '\n';
             exitCode = 1;
          }
       }
-      if((exitCode != 0) && OutputDeleteOnError) {
+      if((exitCode != 0) && Config.OutputDeleteOnError) {
          const std::string& brokenFileName = !OutputTempFileName.empty() ?
-                                                OutputTempFileName : OutputFileName;
+                                                OutputTempFileName : Config.OutputFileName;
          if(!brokenFileName.empty()) {
             std::error_code errorCode;
-            if(!std::filesystem::remove(brokenFileName, errorCode) && errorCode) {
+            if(!std::filesystem::remove(pathFromUtf8(brokenFileName), errorCode) && errorCode) {
                // TRANSLATORS: Error message when deleting broken output file
                // fails:
                // {0} = broken file path
@@ -294,114 +518,112 @@ static const std::string& activeOutputDisplayName()
       }
       OpenOutputFile = false;
    }
-   else if((OutputFile == stdout) && (exitCode == 0)) {
-      if(std::fflush(stdout) != 0) {
+   else if((OutputStream == &std::cout) && (exitCode == 0)) {
+      errno = 0;
+      std::cout.flush();
+      if(!std::cout) {
+         const int savedErrno = errno;
          // TRANSLATORS: Error message when writing to output file fails:
          // {0} = output file path
          // {1} = system error message (std::strerror)
          std::cerr << formatText("ERROR: Unable to write to output file {0}: {1}!",
-                                 activeOutputDisplayName(), std::strerror(errno)) << '\n';
+                                 activeOutputDisplayName(),
+                                 systemErrorMessage(savedErrno)) << '\n';
          exitCode = 1;
       }
    }
-   OutputFile = nullptr;
+   OutputStream = nullptr;
 
-   std::exit(exitCode);
+   return exitCode;
 }
 
 
-// ###### Write data to output file #########################################
-static void writeToOutputFile(const char*  data,
-                              const size_t length)
+// ###### Write data to output stream #######################################
+void TextBlockProcessor::writeToOutputFile(const char*  data,
+                                           const size_t length)
 {
    if(length > 0) {
-      if(std::fwrite(data, 1, length, OutputFile) < length) {
+      errno = 0;
+      OutputStream->write(data, static_cast<std::streamsize>(length));
+      if(!(*OutputStream)) {
+         const int savedErrno = errno;
          // TRANSLATORS: Error message when writing to output file fails:
          // {0} = output file path
          // {1} = system error message (std::strerror)
          std::cerr << formatText("ERROR: Unable to write to output file {0}: {1}!",
-                                 activeOutputDisplayName(), std::strerror(errno)) << '\n';
-         cleanUp(1);
+                                 activeOutputDisplayName(),
+                                 systemErrorMessage(savedErrno)) << '\n';
+         throw ExecutionAborted{ 1 };
       }
    }
-}
-
-static inline void writeToOutputFile(std::string_view text)
-{
-   writeToOutputFile(text.data(), text.size());
-}
-
-
-// ###### Read line preserving trailing newline and NUL bytes ###############
-static bool readLine(FILE*        inputFile,
-                     std::string& line)
-{
-   line.clear();
-   int ch = EOF;
-#if !defined(_WIN32)
-   while((ch = getc_unlocked(inputFile)) != EOF) {
-#else
-   while((ch = std::fgetc(inputFile)) != EOF) {
-#endif
-      line.push_back(static_cast<char>(static_cast<unsigned char>(ch)));
-      if(ch == '\n') {
-         return true;
-      }
-   }
-   return !line.empty();
 }
 
 
 // ###### Count lines of input file #########################################
-static long long countLines(FILE* inputFile)
+long long TextBlockProcessor::countLines(std::istream& stream)
 {
    long long   lines = 0;
    std::string buffer;
 
-   while(readLine(inputFile, buffer)) {
+   while(readLine(stream, buffer)) {
       lines++;
    }
-   if(std::ferror(inputFile) != 0) {
+   if(stream.bad()) {
+      const int savedErrno = errno;
       // TRANSLATORS: Error message when reading from input file fails:
       // {0} = system error message (std::strerror)
-      std::cerr << formatText("ERROR: Read error: {0}!", std::strerror(errno)) << '\n';
-      cleanUp(1);
+      std::cerr << formatText("ERROR: Read error: {0}!",
+                              systemErrorMessage(savedErrno)) << '\n';
+      throw ExecutionAborted{ 1 };
    }
-   if(inputFile != stdin) {
-      std::rewind(inputFile);
+   if(&stream != &std::cin) {
+      stream.clear();
+      stream.seekg(0, std::ios::beg);
+      stream.clear();
    }
 
    return lines;
 }
 
 
-// ###### Write contents of insert file #####################################
-static void copyInsertFileIntoOutputFile()
+// ###### Write contents of insert stream ###################################
+void TextBlockProcessor::copyInsertFileIntoOutputFile()
 {
-   char   buffer[65536];
-   size_t bytesRead = 0;
-   while((bytesRead = std::fread(buffer, 1, sizeof(buffer), InsertFile)) > 0) {
+   assert(InsertStream != nullptr);
+
+   char buffer[streamBufferSize];
+   errno = 0;
+   while(InsertStream->read(buffer, sizeof(buffer)) || (InsertStream->gcount() > 0)) {
+      const size_t bytesRead = static_cast<size_t>(InsertStream->gcount());
       writeToOutputFile(buffer, bytesRead);
+      if(InsertStream->eof()) {
+         break;
+      }
+      errno = 0;
    }
-   if(std::ferror(InsertFile) != 0) {
+   if(InsertStream->bad()) {
+      const int savedErrno = errno;
       // TRANSLATORS: Error message when reading from input file fails:
       // {0} = system error message (std::strerror)
-      std::cerr << formatText("ERROR: Read error: {0}!", std::strerror(errno)) << '\n';
-      cleanUp(1);
+      std::cerr << formatText("ERROR: Read error: {0}!",
+                              systemErrorMessage(savedErrno)) << '\n';
+      throw ExecutionAborted{ 1 };
    }
-   if(InsertFile != stdin) {
-      std::rewind(InsertFile);
+   if(InsertStream != &std::cin) {
+      InsertStream->clear();
+      InsertStream->seekg(0, std::ios::beg);
+      InsertStream->clear();
    }
 }
 
 
 // ###### Process unmarked text #############################################
-static void processUnmarked(std::string_view text,
-                            const bool       beginOfMarking)
+void TextBlockProcessor::processUnmarked(std::string_view text,
+                                         const bool       beginOfMarking)
 {
    assert(InMarkedBlock == false);
 
-   switch(Mode) {
+   switch(Config.Mode) {
       case TextBlockMode::Cat:
       case TextBlockMode::Remove:
       case TextBlockMode::Replace:
@@ -419,27 +641,27 @@ static void processUnmarked(std::string_view text,
       case TextBlockMode::Enumerate: {
          char numberBuffer[320];
          const int formattedLen = std::snprintf(numberBuffer, sizeof(numberBuffer),
-                                                EnumerateFormat.c_str(),
+                                                Config.EnumerateFormat.c_str(),
                                                 static_cast<unsigned long long>(LineNo));
-         writeToOutputFile(Enumerate1);
+         writeToOutputFile(Config.Enumerate1);
          if(formattedLen > 0) {
             const size_t writeLen =
                (static_cast<size_t>(formattedLen) < sizeof(numberBuffer)) ?
                   static_cast<size_t>(formattedLen) : (sizeof(numberBuffer) - 1);
             writeToOutputFile(numberBuffer, writeLen);
          }
-         writeToOutputFile(Enumerate2);
+         writeToOutputFile(Config.Enumerate2);
          writeToOutputFile(text);
          break;
       }
       case TextBlockMode::Highlight:
          if(!text.empty()) {
-            writeToOutputFile(HighlightUnmarked1);
+            writeToOutputFile(Config.HighlightUnmarked1);
             writeToOutputFile(text);
-            writeToOutputFile(HighlightUnmarked2);
+            writeToOutputFile(Config.HighlightUnmarked2);
          }
          if(beginOfMarking) {
-            writeToOutputFile(HighlightBegin);
+            writeToOutputFile(Config.HighlightBegin);
          }
          break;
       default:
@@ -454,12 +676,12 @@ static void processUnmarked(std::string_view text,
 
 
 // ###### Process marked text ###############################################
-static void processMarked(std::string_view text,
-                          const bool       endOfMarking)
+void TextBlockProcessor::processMarked(std::string_view text,
+                                       const bool       endOfMarking)
 {
    assert(InMarkedBlock == true);
 
-   switch(Mode) {
+   switch(Config.Mode) {
       case TextBlockMode::Extract:
          writeToOutputFile(text);
          break;
@@ -479,12 +701,12 @@ static void processMarked(std::string_view text,
          break;
       case TextBlockMode::Highlight:
          if(!text.empty()) {
-            writeToOutputFile(HighlightMarked1);
+            writeToOutputFile(Config.HighlightMarked1);
             writeToOutputFile(text);
-            writeToOutputFile(HighlightMarked2);
+            writeToOutputFile(Config.HighlightMarked2);
          }
          if(endOfMarking) {
-            writeToOutputFile(HighlightEnd);
+            writeToOutputFile(Config.HighlightEnd);
          }
          break;
       default:
@@ -494,6 +716,356 @@ static void processMarked(std::string_view text,
    if(endOfMarking) {
       InMarkedBlock = false;
    }
+}
+
+
+// ###### Execute Text-Block stream workflow ################################
+int TextBlockProcessor::run()
+{
+#if defined(_WIN32)
+   _setmode(_fileno(stdin), _O_BINARY);
+   _setmode(_fileno(stdout), _O_BINARY);
+#endif
+
+   int exitCode = 0;
+   try {
+      // ====== Open input file =============================================
+      InputStream = &std::cin;
+      if(Config.InputFileName == "-") {
+         Config.InputFileName.clear();
+      }
+      if(!Config.InputFileName.empty() && Config.InPlaceUpdate) {
+         std::error_code errorCode;
+         const auto canonicalPath = std::filesystem::canonical(pathFromUtf8(Config.InputFileName), errorCode);
+         if(errorCode) {
+            // TRANSLATORS: Error message when resolving canonical path of input
+            // file fails during in-place update:
+            // {0} = input file path
+            // {1} = system error message (std::strerror)
+            std::cerr << formatText("ERROR: Unable to resolve absolute path for input file {0}: {1}!",
+                                    Config.InputFileName, errorCode.message()) << '\n';
+            throw ExecutionAborted{ 1 };
+         }
+         Config.InputFileName = pathToUtf8(canonicalPath);
+      }
+      if(!Config.InputFileName.empty()) {
+         if(!openBufferedFileStream(InputFileStream, InputBuffer,
+                                    pathFromUtf8(Config.InputFileName),
+                                    std::ios::in | std::ios::binary)) {
+            const int savedErrno = errno;
+            // TRANSLATORS: Error message when opening input file fails:
+            // {0} = input file path
+            // {1} = system error message (std::strerror)
+            std::cerr << formatText("ERROR: Unable to open input file {0}: {1}!",
+                                    Config.InputFileName,
+                                    systemErrorMessage(savedErrno)) << '\n';
+            throw ExecutionAborted{ 1 };
+         }
+         OpenInputFile = true;
+         InputStream   = &InputFileStream;
+
+#ifdef POSIX_FADV_SEQUENTIAL
+         const int advice = ((Config.SelectBegin >= 0) && (Config.SelectEnd >= 0)) ?
+            POSIX_FADV_SEQUENTIAL | POSIX_FADV_WILLNEED | POSIX_FADV_NOREUSE :
+            POSIX_FADV_SEQUENTIAL | POSIX_FADV_WILLNEED;
+         adviseFileAccess(*InputFileStream.rdbuf(), advice);
+#endif
+         if((Config.SelectBegin < 0) || (Config.SelectEnd < 0)) {
+            const long long totalInputLines = countLines(*InputStream);
+            if(Config.SelectBegin < 0) {
+               Config.SelectBegin = totalInputLines + Config.SelectBegin + 1;
+            }
+            if(Config.SelectEnd < 0) {
+               Config.SelectEnd = totalInputLines + Config.SelectEnd + 1;
+            }
+         }
+         if(Config.ShowWarnings &&
+            ((Config.SelectEnd < Config.SelectBegin) && (Config.SelectEnd != 0))) {
+            // TRANSLATORS: Warning message when line selection range is empty or
+            // inverted (start line exceeds end line):
+            // {0} = start line number
+            // {1} = end line number
+            std::cerr << formatText("WARNING: Line selection range ({0} — {1}) is not useful. Input file too short?",
+                                    Config.SelectBegin, Config.SelectEnd) << '\n';
+         }
+      }
+      else {
+         if((Config.SelectBegin < 0) || (Config.SelectEnd < 0)) {
+            // TRANSLATORS: Error message when negative line offset is used
+            // without a file input source.
+            std::cerr << gettext("ERROR: Select from end of file (negative line number) is only possible with input file!") << '\n';
+            throw ExecutionAborted{ 1 };
+         }
+         if(Config.InPlaceUpdate) {
+            // TRANSLATORS: Error message when in-place update is requested
+            // without specifying an input file.
+            std::cerr << gettext("ERROR: In-place update (--in-place|-p) requires an input file (--input/-i)!") << '\n';
+            throw ExecutionAborted{ 1 };
+         }
+      }
+
+      // ====== Open output file ============================================
+      OutputStream = &std::cout;
+      if(Config.OutputFileName == "-") {
+         Config.OutputFileName.clear();
+      }
+      if(Config.InPlaceUpdate) {
+         if(!Config.OutputFileName.empty()) {
+            // TRANSLATORS: Error message when in-place update and output file
+            // are specified simultaneously.
+            std::cerr << gettext("ERROR: In-place update (--in-place|-p) and output file (--output/-o) are mutually exclusive!") << '\n';
+            throw ExecutionAborted{ 1 };
+         }
+         OutputTempFileName = Config.InputFileName + "~";
+      }
+      if(!Config.OutputFileName.empty() || !OutputTempFileName.empty()) {
+         const std::string& destinationFile = !OutputTempFileName.empty() ?
+                                                 OutputTempFileName : Config.OutputFileName;
+         const std::ios::openmode outputMode =
+            std::ios::out | std::ios::binary |
+            ((!Config.OpenOutputAppend || Config.InPlaceUpdate) ? std::ios::trunc : std::ios::app);
+         if(!openBufferedFileStream(OutputFileStream, OutputBuffer,
+                                    pathFromUtf8(destinationFile),
+                                    outputMode)) {
+            const int savedErrno = errno;
+            // TRANSLATORS: Error message when opening or creating output file
+            // fails:
+            // {0} = output file path
+            // {1} = system error message (std::strerror)
+            std::cerr << formatText("ERROR: Unable to create output file {0}: {1}!",
+                                    destinationFile,
+                                    systemErrorMessage(savedErrno)) << '\n';
+            throw ExecutionAborted{ 1 };
+         }
+         OpenOutputFile = true;
+         OutputStream   = &OutputFileStream;
+#ifdef POSIX_FADV_SEQUENTIAL
+         adviseFileAccess(*OutputFileStream.rdbuf(),
+                          POSIX_FADV_SEQUENTIAL | POSIX_FADV_NOREUSE);
+#endif
+      }
+
+      // ====== Open insert file ============================================
+      if(Config.InsertFileName == "-") {
+         Config.InsertFileName.clear();
+         if(!OpenInputFile) {
+            // TRANSLATORS: Error message when reading insert content from stdin
+            // while main input is also stdin.
+            std::cerr << gettext("ERROR: Insert from standard input requires an input file!") << '\n';
+            throw ExecutionAborted{ 1 };
+         }
+         char buffer[streamBufferSize];
+         errno = 0;
+         while(std::cin.read(buffer, sizeof(buffer)) || (std::cin.gcount() > 0)) {
+            InsertMemoryStream.write(buffer, std::cin.gcount());
+            if(!InsertMemoryStream) {
+               const int savedErrno = errno;
+               // TRANSLATORS: Error message when writing stdin to temporary
+               // insert file fails:
+               // {0} = system error message (std::strerror)
+               std::cerr << formatText("ERROR: Failed to write to temporary file: {0}!",
+                                       systemErrorMessage(savedErrno)) << '\n';
+               throw ExecutionAborted{ 1 };
+            }
+            if(std::cin.eof()) {
+               break;
+            }
+            errno = 0;
+         }
+         if(std::cin.bad()) {
+            const int savedErrno = errno;
+            // TRANSLATORS: Error message when reading from input file fails:
+            // {0} = system error message (std::strerror)
+            std::cerr << formatText("ERROR: Read error: {0}!",
+                                    systemErrorMessage(savedErrno)) << '\n';
+            throw ExecutionAborted{ 1 };
+         }
+         InsertMemoryStream.clear();
+         InsertMemoryStream.seekg(0, std::ios::beg);
+         InsertStream = &InsertMemoryStream;
+      }
+      if(!Config.InsertFileName.empty()) {
+         if(!openBufferedFileStream(InsertFileStream, InsertBuffer,
+                                    pathFromUtf8(Config.InsertFileName),
+                                    std::ios::in | std::ios::binary)) {
+            const int savedErrno = errno;
+            // TRANSLATORS: Error message when opening insert file fails:
+            // {0} = insert file path
+            // {1} = system error message (std::strerror)
+            std::cerr << formatText("ERROR: Unable to open insert file {0}: {1}!",
+                                    Config.InsertFileName,
+                                    systemErrorMessage(savedErrno)) << '\n';
+            throw ExecutionAborted{ 1 };
+         }
+         OpenInsertFile = true;
+         InsertStream   = &InsertFileStream;
+#ifdef POSIX_FADV_SEQUENTIAL
+         adviseFileAccess(*InsertFileStream.rdbuf(),
+                          POSIX_FADV_SEQUENTIAL | POSIX_FADV_WILLNEED);
+#endif
+      }
+      if(InsertStream == nullptr) {
+         if((Config.Mode == TextBlockMode::InsertFront) ||
+            (Config.Mode == TextBlockMode::InsertBack) ||
+            (Config.Mode == TextBlockMode::Replace)) {
+            // TRANSLATORS: Error message when an insert or replace mode is
+            // selected but no insert file was provided.
+            std::cerr << gettext("ERROR: No insert file provided!") << '\n';
+            throw ExecutionAborted{ 1 };
+         }
+      }
+
+      // ====== Read lines from input stream ================================
+      LineNo  = 0;
+      Actions = 0;
+      std::string activeMarker = Config.BeginTag;
+
+      std::string currentLine;
+      while(readLine(*InputStream, currentLine)) {
+         LineNo++;
+
+         // ====== Tag handling =============================================
+         if(!activeMarker.empty()) {
+            size_t pointerIndex = 0;
+            bool   foundMarker  = false;
+            size_t foundIndex   = std::string::npos;
+
+            while(!activeMarker.empty() &&
+                  (foundIndex = currentLine.find(activeMarker, pointerIndex)) != std::string::npos) {
+               foundMarker = true;
+
+               // ====== Begin marker found =================================
+               if(activeMarker == Config.BeginTag) {
+                  if(Config.FullTagLines) {
+                     size_t nextIndex = foundIndex + Config.BeginTag.size();
+                     if(Config.IncludeTags) {
+                        processUnmarked({}, true);
+                        processMarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), false);
+                     }
+                     else {
+                        processUnmarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), false);
+                     }
+                     pointerIndex = nextIndex;
+                  }
+                  else {
+                     size_t nextIndex = foundIndex;
+                     if(!Config.IncludeTags) {
+                        nextIndex += Config.BeginTag.size();
+                     }
+                     processUnmarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), true);
+                     if(Config.BeginTag == Config.EndTag) {
+                        if(Config.IncludeTags) {
+                           processMarked(std::string_view(currentLine).substr(nextIndex, Config.BeginTag.size()), true);
+                           nextIndex += Config.BeginTag.size();
+                        }
+                        else {
+                           processMarked({}, true);
+                        }
+                     }
+                     pointerIndex = nextIndex;
+                  }
+                  activeMarker = Config.EndTag;
+               }
+               // ====== End marker found ===================================
+               else {
+                  if(Config.FullTagLines) {
+                     size_t nextIndex = foundIndex + Config.EndTag.size();
+                     if(Config.IncludeTags) {
+                        processMarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), false);
+                     }
+                     else {
+                        processMarked({}, true);
+                        processUnmarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), false);
+                     }
+                     pointerIndex = nextIndex;
+                  }
+                  else {
+                     size_t nextIndex = foundIndex;
+                     if(Config.IncludeTags) {
+                        nextIndex += Config.EndTag.size();
+                     }
+                     processMarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), true);
+                     pointerIndex = nextIndex;
+                  }
+                  activeMarker = Config.BeginTag;
+               }
+
+               // ====== Special case: FullTagLines with multiple markers ===
+               if(Config.FullTagLines && foundMarker) {
+                  break;
+               }
+            }
+
+            // ====== No (further) marker found =============================
+            if(Config.FullTagLines && foundMarker) {
+               if(Config.IncludeTags) {
+                  processMarked(std::string_view(currentLine).substr(pointerIndex), activeMarker == Config.BeginTag);
+               }
+               else {
+                  if(Config.BeginTag != Config.EndTag) {
+                     processUnmarked(std::string_view(currentLine).substr(pointerIndex), activeMarker == Config.EndTag);
+                  }
+                  else {
+                     processUnmarked(std::string_view(currentLine).substr(pointerIndex), true);
+                     processMarked({}, true);
+                  }
+               }
+            }
+            else {
+               if(activeMarker == Config.BeginTag) {
+                  processUnmarked(std::string_view(currentLine).substr(pointerIndex), false);
+               }
+               else {
+                  processMarked(std::string_view(currentLine).substr(pointerIndex), false);
+               }
+            }
+         }
+         // ====== Select handling ==========================================
+         else if( (Config.SelectBegin > 0) && (LineNo >= Config.SelectBegin) &&
+                  ((Config.SelectEnd == 0) || (LineNo <= Config.SelectEnd)) ) {
+            if(LineNo == Config.SelectBegin) {
+               processUnmarked({}, true);
+            }
+            processMarked(currentLine, false);
+            if(LineNo == Config.SelectEnd) {
+               processMarked({}, true);
+            }
+         }
+         // ====== Regular, unmarked line ===================================
+         else {
+            processUnmarked(currentLine, false);
+         }
+      }
+
+      if(InputStream->bad()) {
+         const int savedErrno = errno;
+         // TRANSLATORS: Error message when reading from input file fails:
+         // {0} = system error message (std::strerror)
+         std::cerr << formatText("ERROR: Read error: {0}!",
+                                 systemErrorMessage(savedErrno)) << '\n';
+         throw ExecutionAborted{ 1 };
+      }
+
+      // ====== Finalize block and validate action bounds ===================
+      if(InMarkedBlock) {
+         processMarked({}, true);
+      }
+
+      const bool success =
+         ((Config.MinActions < 0) || (Actions >= Config.MinActions)) &&
+         ((Config.MaxActions < 0) || (Actions <= Config.MaxActions));
+      if(!success) {
+         // TRANSLATORS: Error message when the number of performed actions is
+         // outside of configured min/max limits.
+         std::cerr << gettext("ERROR: Number of actions outside of set limits (--min-actions/-m/--max-actions/-M)!") << '\n';
+         exitCode = 1;
+      }
+   }
+   catch(const ExecutionAborted& aborted) {
+      exitCode = aborted.ExitCode;
+   }
+
+   return finalize(exitCode);
 }
 
 
@@ -651,8 +1223,23 @@ int main(int argc, char** argv)
    if(std::setlocale(LC_ALL, "") == nullptr) {
       std::setlocale(LC_ALL, "C.UTF-8");
    }
+#if defined(_WIN32)
+   const char* activeCType = std::setlocale(LC_CTYPE, nullptr);
+   if((activeCType == nullptr) ||
+      ((std::strstr(activeCType, "UTF-8") == nullptr) &&
+       (std::strstr(activeCType, "utf8")  == nullptr) &&
+       (std::strstr(activeCType, "65001") == nullptr))) {
+      if(std::setlocale(LC_ALL, ".UTF-8") == nullptr) {
+         if(std::setlocale(LC_CTYPE, ".UTF-8") == nullptr) {
+            std::setlocale(LC_ALL, "C.UTF-8");
+         }
+      }
+   }
+#endif
    try {
-      const std::locale userLocale(std::locale(""), std::locale::classic(), std::locale::numeric);
+      const char* activeLocaleName = std::setlocale(LC_ALL, nullptr);
+      const std::locale baseLocale((activeLocaleName != nullptr) ? activeLocaleName : "");
+      const std::locale userLocale(baseLocale, std::locale::classic(), std::locale::numeric);
       std::cout.imbue(userLocale);
       std::cerr.imbue(userLocale);
    } catch(const std::runtime_error&) {
@@ -688,7 +1275,7 @@ int main(int argc, char** argv)
 #endif
 
    // ====== Handle arguments ===============================================
-   bool showWarnings = true;
+   TextBlockConfig config;
    static const struct option longOptions[] = {
       { "cat",                 no_argument,       nullptr, 'C' },
       { "discard",             no_argument,       nullptr, '0' },
@@ -741,52 +1328,52 @@ int main(int argc, char** argv)
    while((option = getopt_long(argc, argv, "C0HEXDF:B:R:i:o:apkm:M:b:e:t:s:xyfgqhv", longOptions, &longIndex)) != -1) {
       switch(option) {
          case 'C':
-            Mode = TextBlockMode::Cat;
+            config.Mode = TextBlockMode::Cat;
             break;
          case '0':
-            Mode = TextBlockMode::Discard;
+            config.Mode = TextBlockMode::Discard;
             break;
          case 'H':
-            Mode = TextBlockMode::Highlight;
+            config.Mode = TextBlockMode::Highlight;
             break;
          case 'E':
-            Mode = TextBlockMode::Enumerate;
+            config.Mode = TextBlockMode::Enumerate;
             break;
          case 'X':
-            Mode = TextBlockMode::Extract;
+            config.Mode = TextBlockMode::Extract;
             break;
          case 'D':
-            Mode = TextBlockMode::Remove;
+            config.Mode = TextBlockMode::Remove;
             break;
          case 'F':
-            Mode           = TextBlockMode::InsertFront;
-            InsertFileName = optarg;
+            config.Mode           = TextBlockMode::InsertFront;
+            config.InsertFileName = optarg;
             break;
          case 'B':
-            Mode           = TextBlockMode::InsertBack;
-            InsertFileName = optarg;
+            config.Mode           = TextBlockMode::InsertBack;
+            config.InsertFileName = optarg;
             break;
          case 'R':
-            Mode           = TextBlockMode::Replace;
-            InsertFileName = optarg;
+            config.Mode           = TextBlockMode::Replace;
+            config.InsertFileName = optarg;
             break;
          case 'i':
-            InputFileName  = optarg;
+            config.InputFileName  = optarg;
             break;
          case 'o':
-            OutputFileName = optarg;
+            config.OutputFileName = optarg;
             break;
          case 'a':
-            OpenOutputAppend = true;
+            config.OpenOutputAppend = true;
             break;
          case 'p':
-            InPlaceUpdate = true;
+            config.InPlaceUpdate = true;
             break;
          case 'k':
-            OutputDeleteOnError = false;
+            config.OutputDeleteOnError = false;
             break;
          case 'm':
-            if(!parseNonNegativeInt(optarg, MinActions)) {
+            if(!parseNonNegativeInt(optarg, config.MinActions)) {
                // TRANSLATORS: Error message when --min-actions exceeds
                // --max-actions.
                std::cerr << gettext("ERROR: Invalid min/max settings (--min-actions/-m/--max-actions/-M)!") << '\n';
@@ -794,7 +1381,7 @@ int main(int argc, char** argv)
             }
             break;
          case 'M':
-            if(!parseNonNegativeInt(optarg, MaxActions)) {
+            if(!parseNonNegativeInt(optarg, config.MaxActions)) {
                // TRANSLATORS: Error message when --min-actions exceeds
                // --max-actions.
                std::cerr << gettext("ERROR: Invalid min/max settings (--min-actions/-m/--max-actions/-M)!") << '\n';
@@ -803,8 +1390,8 @@ int main(int argc, char** argv)
             break;
          case 's':
             if(optind < argc) {
-               if(!parseSignedLongLong(optarg, SelectBegin) ||
-                  !parseSignedLongLong(argv[optind], SelectEnd)) {
+               if(!parseSignedLongLong(optarg, config.SelectBegin) ||
+                  !parseSignedLongLong(argv[optind], config.SelectEnd)) {
                   usage(argv[0], 1);
                }
                optind++;
@@ -817,29 +1404,29 @@ int main(int argc, char** argv)
             }
             break;
          case 'b':
-            BeginTag = optarg;
+            config.BeginTag = optarg;
             break;
          case 'e':
-            EndTag = optarg;
+            config.EndTag = optarg;
             break;
          case 't':
-            BeginTag = optarg;
-            EndTag.clear();
+            config.BeginTag = optarg;
+            config.EndTag.clear();
             break;
          case 'x':
-            IncludeTags = false;
+            config.IncludeTags = false;
             break;
          case 'y':
-            IncludeTags = true;
+            config.IncludeTags = true;
             break;
          case 'f':
-            FullTagLines = true;
+            config.FullTagLines = true;
             break;
          case 'g':
-            FullTagLines = false;
+            config.FullTagLines = false;
             break;
          case 'q':
-            showWarnings = false;
+            config.ShowWarnings = false;
             break;
          case 0x1000:
             if(!isValidEnumerateFormatSpec(optarg)) {
@@ -848,40 +1435,40 @@ int main(int argc, char** argv)
                std::cerr << gettext("ERROR: Invalid value for enumeration format (--enumerate-format)!") << '\n';
                return 1;
             }
-            EnumerateFormat = std::format("%{}llu", optarg);
+            config.EnumerateFormat = std::format("%{}llu", optarg);
             break;
          case 0x1001:
-            Enumerate1 = optarg;
+            config.Enumerate1 = optarg;
             break;
          case 0x1002:
-            Enumerate2 = optarg;
+            config.Enumerate2 = optarg;
             break;
          case 0x2000:
-            HighlightBegin = optarg;
+            config.HighlightBegin = optarg;
             break;
          case 0x2001:
-            HighlightEnd = optarg;
+            config.HighlightEnd = optarg;
             break;
          case 0x2002:
-            HighlightUnmarked1 = optarg;
+            config.HighlightUnmarked1 = optarg;
             break;
          case 0x2003:
-            HighlightUnmarked2 = optarg;
+            config.HighlightUnmarked2 = optarg;
             break;
          case 0x2004:
-            HighlightMarked1 = optarg;
+            config.HighlightMarked1 = optarg;
             break;
          case 0x2005:
-            HighlightMarked2 = optarg;
+            config.HighlightMarked2 = optarg;
             break;
          case 0x2006:
             if(optind + 4 < argc) {
-               HighlightBegin     = optarg;
-               HighlightEnd       = argv[optind];
-               HighlightUnmarked1 = argv[optind + 1];
-               HighlightUnmarked2 = argv[optind + 2];
-               HighlightMarked1   = argv[optind + 3];
-               HighlightMarked2   = argv[optind + 4];
+               config.HighlightBegin     = optarg;
+               config.HighlightEnd       = argv[optind];
+               config.HighlightUnmarked1 = argv[optind + 1];
+               config.HighlightUnmarked2 = argv[optind + 2];
+               config.HighlightMarked1   = argv[optind + 3];
+               config.HighlightMarked2   = argv[optind + 4];
                optind += 5;
             }
             else {
@@ -908,41 +1495,43 @@ int main(int argc, char** argv)
    }
 
    // ====== Check parameters ===============================================
-   if((MaxActions >= 0) && (MinActions > MaxActions)) {
+   if((config.MaxActions >= 0) && (config.MinActions > config.MaxActions)) {
       // TRANSLATORS: Error message when --min-actions exceeds
       // --max-actions.
       std::cerr << gettext("ERROR: Invalid min/max settings (--min-actions/-m/--max-actions/-M)!") << '\n';
       return 1;
    }
-   if(EndTag.empty()) {
-      EndTag = BeginTag;
+   if(config.EndTag.empty()) {
+      config.EndTag = config.BeginTag;
    }
-   else if(BeginTag.empty()) {
-      BeginTag = EndTag;
+   else if(config.BeginTag.empty()) {
+      config.BeginTag = config.EndTag;
    }
-   if((!BeginTag.empty() || !EndTag.empty()) && ((SelectBegin != 0) || (SelectEnd != 0))) {
+   if((!config.BeginTag.empty() || !config.EndTag.empty()) &&
+      ((config.SelectBegin != 0) || (config.SelectEnd != 0))) {
       // TRANSLATORS: Error message when line selection and tag matching
       // options are specified together.
       std::cerr << gettext("ERROR: Line selection (--select|-s) and tags (--begin-tag/-b/--end-tag/-e/--tag/-t) are mutually exclusive!") << '\n';
       return 1;
    }
 
-   switch(Mode) {
+   switch(config.Mode) {
       case TextBlockMode::Cat:
       case TextBlockMode::Discard:
       case TextBlockMode::Enumerate:
-         if(showWarnings && (!BeginTag.empty() || !EndTag.empty())) {
+         if(config.ShowWarnings && (!config.BeginTag.empty() || !config.EndTag.empty())) {
             // TRANSLATORS: Warning message when begin/end tags are provided
             // in modes that do not support tags (Cat, Discard, Enumerate).
             std::cerr << gettext("WARNING: Begin/end tags (--begin-tag/-b/--end-tag/-e/--tag/-t) have no effect for Cat, Discard, or Enumerate!") << '\n';
          }
-         BeginTag.clear();
-         EndTag.clear();
+         config.BeginTag.clear();
+         config.EndTag.clear();
          break;
       case TextBlockMode::Extract:
       case TextBlockMode::Remove:
       case TextBlockMode::Replace:
-         if(showWarnings && !BeginTag.empty() && (BeginTag == EndTag) && !IncludeTags) {
+         if(config.ShowWarnings && !config.BeginTag.empty() &&
+            (config.BeginTag == config.EndTag) && !config.IncludeTags) {
             // TRANSLATORS: Warning message when identical begin/end tags
             // are used with excluded tags in Extract, Remove, or Replace
             // mode.
@@ -953,316 +1542,6 @@ int main(int argc, char** argv)
          break;
    }
 
-   // ====== Open input file ================================================
-   InputFile = stdin;
-   if(InputFileName == "-") {
-      InputFileName.clear();
-   }
-   if(!InputFileName.empty() && InPlaceUpdate) {
-      std::error_code errorCode;
-      const auto canonicalPath = std::filesystem::canonical(InputFileName, errorCode);
-      if(errorCode) {
-         // TRANSLATORS: Error message when resolving canonical path of input
-         // file fails during in-place update:
-         // {0} = input file path
-         // {1} = system error message (std::strerror)
-         std::cerr << formatText("ERROR: Unable to resolve absolute path for input file {0}: {1}!",
-                                 InputFileName, errorCode.message()) << '\n';
-         cleanUp(1);
-      }
-      InputFileName = canonicalPath.string();
-   }
-   if(!InputFileName.empty()) {
-      InputFile = std::fopen(InputFileName.c_str(), "r");
-      if(InputFile == nullptr) {
-         // TRANSLATORS: Error message when opening input file fails:
-         // {0} = input file path
-         // {1} = system error message (std::strerror)
-         std::cerr << formatText("ERROR: Unable to open input file {0}: {1}!",
-                                 InputFileName, std::strerror(errno)) << '\n';
-         cleanUp(1);
-      }
-      OpenInputFile = true;
-#ifdef POSIX_FADV_SEQUENTIAL
-      const int advice = ((SelectBegin >= 0) && (SelectEnd >= 0)) ?
-         POSIX_FADV_SEQUENTIAL | POSIX_FADV_WILLNEED | POSIX_FADV_NOREUSE :
-         POSIX_FADV_SEQUENTIAL | POSIX_FADV_WILLNEED;
-      posix_fadvise(fileno(InputFile), 0, 0, advice);
-#endif
-      TotalInputLines = countLines(InputFile);
-      if(SelectBegin < 0) {
-         SelectBegin = TotalInputLines + SelectBegin + 1;
-      }
-      if(SelectEnd < 0) {
-         SelectEnd = TotalInputLines + SelectEnd + 1;
-      }
-      if(showWarnings && ((SelectEnd < SelectBegin) && (SelectEnd != 0))) {
-         // TRANSLATORS: Warning message when line selection range is empty or
-         // inverted (start line exceeds end line):
-         // {0} = start line number
-         // {1} = end line number
-         std::cerr << formatText("WARNING: Line selection range ({0} — {1}) is not useful. Input file too short?",
-                                 SelectBegin, SelectEnd) << '\n';
-      }
-   }
-   else {
-      if((SelectBegin < 0) || (SelectEnd < 0)) {
-         // TRANSLATORS: Error message when negative line offset is used
-         // without a file input source.
-         std::cerr << gettext("ERROR: Select from end of file (negative line number) is only possible with input file!") << '\n';
-         cleanUp(1);
-      }
-      if(InPlaceUpdate) {
-         // TRANSLATORS: Error message when in-place update is requested
-         // without specifying an input file.
-         std::cerr << gettext("ERROR: In-place update (--in-place|-p) requires an input file (--input/-i)!") << '\n';
-         cleanUp(1);
-      }
-   }
-
-   // ====== Open output file ===============================================
-   OutputFile = stdout;
-   if(OutputFileName == "-") {
-      OutputFileName.clear();
-   }
-   if(InPlaceUpdate) {
-      if(!OutputFileName.empty()) {
-         // TRANSLATORS: Error message when in-place update and output file
-         // are specified simultaneously.
-         std::cerr << gettext("ERROR: In-place update (--in-place|-p) and output file (--output/-o) are mutually exclusive!") << '\n';
-         cleanUp(1);
-      }
-      OutputTempFileName = InputFileName + "~";
-   }
-   if(!OutputFileName.empty() || !OutputTempFileName.empty()) {
-      const std::string& destinationFile = !OutputTempFileName.empty() ?
-                                              OutputTempFileName : OutputFileName;
-      OutputFile = std::fopen(destinationFile.c_str(),
-                              (!OpenOutputAppend || InPlaceUpdate) ? "w" : "a");
-      if(OutputFile == nullptr) {
-         // TRANSLATORS: Error message when opening or creating output file
-         // fails:
-         // {0} = output file path
-         // {1} = system error message (std::strerror)
-         std::cerr << formatText("ERROR: Unable to create output file {0}: {1}!",
-                                 destinationFile, std::strerror(errno)) << '\n';
-         cleanUp(1);
-      }
-      OpenOutputFile = true;
-#ifdef POSIX_FADV_SEQUENTIAL
-      posix_fadvise(fileno(OutputFile), 0, 0, POSIX_FADV_SEQUENTIAL | POSIX_FADV_NOREUSE);
-#endif
-   }
-
-   // ====== Open insert file ===============================================
-   if(InsertFileName == "-") {
-      InsertFileName.clear();
-      if(InputFile == stdin) {
-         // TRANSLATORS: Error message when reading insert content from stdin
-         // while main input is also stdin.
-         std::cerr << gettext("ERROR: Insert from standard input requires an input file!") << '\n';
-         cleanUp(1);
-      }
-      InsertFile = std::tmpfile();
-      if(InsertFile == nullptr) {
-         // TRANSLATORS: Error message when creating temporary buffer file for
-         // insertion fails:
-         // {0} = system error message (std::strerror)
-         std::cerr << formatText("ERROR: Unable to create temporary file for insertion: {0}!",
-                                 std::strerror(errno)) << '\n';
-         cleanUp(1);
-      }
-      char   buffer[65536];
-      size_t bytesRead = 0;
-      while((bytesRead = std::fread(buffer, 1, sizeof(buffer), stdin)) > 0) {
-         if(std::fwrite(buffer, 1, bytesRead, InsertFile) < bytesRead) {
-            // TRANSLATORS: Error message when writing stdin to temporary
-            // insert file fails:
-            // {0} = system error message (std::strerror)
-            std::cerr << formatText("ERROR: Failed to write to temporary file: {0}!",
-                                    std::strerror(errno)) << '\n';
-            cleanUp(1);
-         }
-      }
-      if(std::ferror(stdin) != 0) {
-         // TRANSLATORS: Error message when reading from input file fails:
-         // {0} = system error message (std::strerror)
-         std::cerr << formatText("ERROR: Read error: {0}!", std::strerror(errno)) << '\n';
-         cleanUp(1);
-      }
-      std::rewind(InsertFile);
-      OpenInsertFile = true;
-   }
-   if(!InsertFileName.empty()) {
-      InsertFile = std::fopen(InsertFileName.c_str(), "r");
-      if(InsertFile == nullptr) {
-         // TRANSLATORS: Error message when opening insert file fails:
-         // {0} = insert file path
-         // {1} = system error message (std::strerror)
-         std::cerr << formatText("ERROR: Unable to open insert file {0}: {1}!",
-                                 InsertFileName, std::strerror(errno)) << '\n';
-         cleanUp(1);
-      }
-      OpenInsertFile = true;
-   }
-   if(InsertFile != nullptr) {
-#ifdef POSIX_FADV_SEQUENTIAL
-      posix_fadvise(fileno(InsertFile), 0, 0, POSIX_FADV_SEQUENTIAL | POSIX_FADV_WILLNEED);
-#endif
-   }
-   else {
-      if((Mode == TextBlockMode::InsertFront) ||
-         (Mode == TextBlockMode::InsertBack) ||
-         (Mode == TextBlockMode::Replace)) {
-         // TRANSLATORS: Error message when an insert or replace mode is
-         // selected but no insert file was provided.
-         std::cerr << gettext("ERROR: No insert file provided!") << '\n';
-         cleanUp(1);
-      }
-   }
-
-   // ====== Read lines from input file =====================================
-   LineNo  = 0;
-   Actions = 0;
-   std::string activeMarker = BeginTag;
-
-   std::string currentLine;
-   while(readLine(InputFile, currentLine)) {
-      LineNo++;
-
-      // ====== Tag handling ================================================
-      if(!activeMarker.empty()) {
-         size_t pointerIndex = 0;
-         bool   foundMarker  = false;
-         size_t foundIndex   = std::string::npos;
-
-         while(!activeMarker.empty() &&
-               (foundIndex = currentLine.find(activeMarker, pointerIndex)) != std::string::npos) {
-            foundMarker = true;
-
-            // ====== Begin marker found ====================================
-            if(activeMarker == BeginTag) {
-               if(FullTagLines) {
-                  size_t nextIndex = foundIndex + BeginTag.size();
-                  if(IncludeTags) {
-                     processUnmarked({}, true);
-                     processMarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), false);
-                  }
-                  else {
-                     processUnmarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), false);
-                  }
-                  pointerIndex = nextIndex;
-               }
-               else {
-                  size_t nextIndex = foundIndex;
-                  if(!IncludeTags) {
-                     nextIndex += BeginTag.size();
-                  }
-                  processUnmarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), true);
-                  if(BeginTag == EndTag) {
-                     if(IncludeTags) {
-                        processMarked(std::string_view(currentLine).substr(nextIndex, BeginTag.size()), true);
-                        nextIndex += BeginTag.size();
-                     }
-                     else {
-                        processMarked({}, true);
-                     }
-                  }
-                  pointerIndex = nextIndex;
-               }
-               activeMarker = EndTag;
-            }
-            // ====== End marker found ======================================
-            else {
-               if(FullTagLines) {
-                  size_t nextIndex = foundIndex + EndTag.size();
-                  if(IncludeTags) {
-                     processMarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), false);
-                  }
-                  else {
-                     processMarked({}, true);
-                     processUnmarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), false);
-                  }
-                  pointerIndex = nextIndex;
-               }
-               else {
-                  size_t nextIndex = foundIndex;
-                  if(IncludeTags) {
-                     nextIndex += EndTag.size();
-                  }
-                  processMarked(std::string_view(currentLine).substr(pointerIndex, nextIndex - pointerIndex), true);
-                  pointerIndex = nextIndex;
-               }
-               activeMarker = BeginTag;
-            }
-
-            // ====== Special case: FullTagLines with multiple markers ======
-            if(FullTagLines && foundMarker) {
-               break;
-            }
-         }
-
-         // ====== No (further) marker found ================================
-         if(FullTagLines && foundMarker) {
-            if(IncludeTags) {
-               processMarked(std::string_view(currentLine).substr(pointerIndex), activeMarker == BeginTag);
-            }
-            else {
-               if(BeginTag != EndTag) {
-                  processUnmarked(std::string_view(currentLine).substr(pointerIndex), activeMarker == EndTag);
-               }
-               else {
-                  processUnmarked(std::string_view(currentLine).substr(pointerIndex), true);
-                  processMarked({}, true);
-               }
-            }
-         }
-         else {
-            if(activeMarker == BeginTag) {
-               processUnmarked(std::string_view(currentLine).substr(pointerIndex), false);
-            }
-            else {
-               processMarked(std::string_view(currentLine).substr(pointerIndex), false);
-            }
-         }
-      }
-      // ====== Select handling =============================================
-      else if( (SelectBegin > 0) && (LineNo >= SelectBegin) &&
-               ((SelectEnd == 0) || (LineNo <= SelectEnd)) ) {
-         if(LineNo == SelectBegin) {
-            processUnmarked({}, true);
-         }
-         processMarked(currentLine, false);
-         if(LineNo == SelectEnd) {
-            processMarked({}, true);
-         }
-      }
-      // ====== Regular, unmarked line ======================================
-      else {
-         processUnmarked(currentLine, false);
-      }
-   }
-
-   if(std::ferror(InputFile) != 0) {
-      // TRANSLATORS: Error message when reading from input file fails:
-      // {0} = system error message (std::strerror)
-      std::cerr << formatText("ERROR: Read error: {0}!", std::strerror(errno)) << '\n';
-      cleanUp(1);
-   }
-
-   // ====== Clean up =======================================================
-   if(InMarkedBlock) {
-      processMarked({}, true);
-   }
-
-   const bool success =
-      ((MinActions < 0) || (Actions >= MinActions)) &&
-      ((MaxActions < 0) || (Actions <= MaxActions));
-   if(!success) {
-      // TRANSLATORS: Error message when the number of performed actions is
-      // outside of configured min/max limits.
-      std::cerr << gettext("ERROR: Number of actions outside of set limits (--min-actions/-m/--max-actions/-M)!") << '\n';
-   }
-
-   cleanUp(success ? 0 : 1);
+   TextBlockProcessor processor(std::move(config));
+   return processor.run();
 }
