@@ -29,6 +29,54 @@
 
 SET(TEST_LOCALE_DIR "${CMAKE_BINARY_DIR}/po")
 
+# Find bash interpreter for cross-platform script execution.
+# On Windows, prefer MSYS2's /usr/bin/bash.exe over Git for Windows' bash.exe
+# (avoiding cross-msys-2.0.dll console mode resets) and avoid the WSL launcher
+# stub in C:/Windows/System32/bash.exe.
+IF(WIN32)
+   SET(_MSYS2_BASH_HINTS)
+   IF(DEFINED ENV{MSYSTEM_PREFIX} AND NOT "$ENV{MSYSTEM_PREFIX}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS
+         "$ENV{MSYSTEM_PREFIX}/bin"
+         "$ENV{MSYSTEM_PREFIX}/../usr/bin"
+      )
+   ENDIF()
+   IF(DEFINED ENV{MSYS2_ROOT} AND NOT "$ENV{MSYS2_ROOT}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS "$ENV{MSYS2_ROOT}/usr/bin")
+   ENDIF()
+   IF(DEFINED ENV{RUNNER_TEMP} AND NOT "$ENV{RUNNER_TEMP}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS "$ENV{RUNNER_TEMP}/msys64/usr/bin")
+   ENDIF()
+   LIST(APPEND _MSYS2_BASH_HINTS
+      "C:/msys64/usr/bin"
+      "D:/a/_temp/msys64/usr/bin"
+   )
+   FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe
+      HINTS ${_MSYS2_BASH_HINTS}
+      NO_DEFAULT_PATH
+   )
+   UNSET(_MSYS2_BASH_HINTS)
+   IF(NOT BASH_EXECUTABLE)
+      SET(_GIT_BASH_HINTS)
+      IF(DEFINED ENV{ProgramFiles} AND NOT "$ENV{ProgramFiles}" STREQUAL "")
+         LIST(APPEND _GIT_BASH_HINTS "$ENV{ProgramFiles}/Git/usr/bin")
+      ENDIF()
+      IF(DEFINED ENV{ProgramW6432} AND NOT "$ENV{ProgramW6432}" STREQUAL "")
+         LIST(APPEND _GIT_BASH_HINTS "$ENV{ProgramW6432}/Git/usr/bin")
+      ENDIF()
+      FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe
+         HINTS ${_GIT_BASH_HINTS}
+         REQUIRED
+      )
+      UNSET(_GIT_BASH_HINTS)
+   ENDIF()
+   GET_FILENAME_COMPONENT(_BASH_BIN_DIR "${BASH_EXECUTABLE}" DIRECTORY)
+   FILE(TO_NATIVE_PATH "${_BASH_BIN_DIR}" BASH_BIN_DIR_NATIVE)
+   UNSET(_BASH_BIN_DIR)
+ELSE()
+   FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe REQUIRED)
+ENDIF()
+
 # Fallback if tests subdirectory is ever evaluated standalone
 IF(NOT RESET_MACHINE_ID_EXECUTABLE)
    SET(RESET_MACHINE_ID_EXECUTABLE "${CMAKE_CURRENT_BINARY_DIR}/../Reset-Machine-ID.versioned")
@@ -39,11 +87,21 @@ ENDIF()
 #### Helper Functions                                                    ####
 #############################################################################
 
+# Ensure Windows tests resolve POSIX tools (uname, getopt, gettext) from the
+# same runtime directory as BASH_EXECUTABLE
+FUNCTION(APPLY_RESET_MACHINE_ID_TEST_PATH TEST_NAME)
+   IF(WIN32 AND CMAKE_VERSION VERSION_GREATER_EQUAL "3.22")
+      SET_TESTS_PROPERTIES(${TEST_NAME} PROPERTIES
+         ENVIRONMENT_MODIFICATION "PATH=path_list_prepend:${BASH_BIN_DIR_NATIVE}"
+      )
+   ENDIF()
+ENDFUNCTION()
+
 # ###### Helper for deterministic commands (expected return code: 0) ########
 FUNCTION(ADD_RESET_MACHINE_ID_TEST TEST_NAME)
    ADD_TEST(
       NAME ${TEST_NAME}
-      COMMAND ${RESET_MACHINE_ID_EXECUTABLE} ${ARGN}
+      COMMAND ${BASH_EXECUTABLE} "${RESET_MACHINE_ID_EXECUTABLE}" ${ARGN}
    )
    SET(TEST_LABELS "reset-machine-id;cli")
    SET_TESTS_PROPERTIES(${TEST_NAME} PROPERTIES
@@ -51,6 +109,7 @@ FUNCTION(ADD_RESET_MACHINE_ID_TEST TEST_NAME)
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR;ERROR:"
       LABELS "${TEST_LABELS}"
    )
+   APPLY_RESET_MACHINE_ID_TEST_PATH(${TEST_NAME})
 ENDFUNCTION()
 
 
@@ -58,7 +117,7 @@ ENDFUNCTION()
 FUNCTION(ADD_RESET_MACHINE_ID_FAIL_TEST TEST_NAME)
    ADD_TEST(
       NAME ${TEST_NAME}
-      COMMAND ${RESET_MACHINE_ID_EXECUTABLE} ${ARGN}
+      COMMAND ${BASH_EXECUTABLE} "${RESET_MACHINE_ID_EXECUTABLE}" ${ARGN}
    )
    SET(TEST_LABELS "reset-machine-id;negative;error")
    SET_TESTS_PROPERTIES(${TEST_NAME} PROPERTIES
@@ -67,6 +126,7 @@ FUNCTION(ADD_RESET_MACHINE_ID_FAIL_TEST TEST_NAME)
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR"
       LABELS "${TEST_LABELS}"
    )
+   APPLY_RESET_MACHINE_ID_TEST_PATH(${TEST_NAME})
 ENDFUNCTION()
 
 

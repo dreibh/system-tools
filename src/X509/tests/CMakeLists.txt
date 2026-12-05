@@ -132,7 +132,7 @@ ELSE()
    )
 ENDIF()
 
-# Construct runtime PATH so scripts can call companion tools (check-certificate, extract-pem, view-certificate, view-crl, print-utf8, unixts2time, time2unixts, text-block)
+# Construct runtime PATH so scripts and executables can find companion tools and shared libraries
 SET(DEP_PATHS
    "${TEST_SCRIPTS_BIN_DIR}"
    "${CMAKE_CURRENT_BINARY_DIR}/.."
@@ -147,24 +147,23 @@ IF(WIN32)
    # MSYS2/Git runtime directory as BASH_EXECUTABLE:
    LIST(INSERT DEP_PATHS 0 "${BASH_BIN_DIR_NATIVE}")
 ENDIF()
-IF(TARGET view-certificate)
-   LIST(INSERT DEP_PATHS 0 "$<TARGET_FILE_DIR:view-certificate>")
-ENDIF()
-IF(TARGET view-crl)
-   LIST(INSERT DEP_PATHS 0 "$<TARGET_FILE_DIR:view-crl>")
-ENDIF()
-IF(TARGET print-utf8)
-   LIST(INSERT DEP_PATHS 0 "$<TARGET_FILE_DIR:print-utf8>")
-ENDIF()
-IF(TARGET unixts2time)
-   LIST(INSERT DEP_PATHS 0 "$<TARGET_FILE_DIR:unixts2time>")
-ENDIF()
-IF(TARGET time2unixts)
-   LIST(INSERT DEP_PATHS 0 "$<TARGET_FILE_DIR:time2unixts>")
-ENDIF()
-IF(TARGET text-block)
-   LIST(INSERT DEP_PATHS 0 "$<TARGET_FILE_DIR:text-block>")
-ENDIF()
+FOREACH(_DEP_TARGET
+   view-certificate
+   view-crl
+   print-utf8
+   unixts2time
+   time2unixts
+   text-block
+   displaywidth
+   libdisplaywidth
+   propertyformatter
+   libpropertyformatter
+)
+   IF(TARGET ${_DEP_TARGET})
+      LIST(INSERT DEP_PATHS 0 "$<TARGET_FILE_DIR:${_DEP_TARGET}>")
+   ENDIF()
+ENDFOREACH()
+UNSET(_DEP_TARGET)
 IF(WIN32)
    # Escape ';' so CMake keeps PATH as a single ENVIRONMENT entry while Windows
    # and MSYS2 receive a ';'-delimited PATH (':' splits 'C:\...' drive letters):
@@ -172,7 +171,6 @@ IF(WIN32)
 ELSE()
    STRING(REPLACE ";" ":" TEST_ENV_PATH "${DEP_PATHS}")
 ENDIF()
-
 
 # ===========================================================================
 # Deterministic Test Fixtures (PKI Hierarchy Generation)
