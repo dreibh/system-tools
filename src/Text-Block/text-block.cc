@@ -144,8 +144,9 @@ static std::string pathToUtf8(const std::filesystem::path& filePath)
 }
 
 
+#if defined(POSIX_FADV_SEQUENTIAL)
 // ###### Obtain native OS file handle (C++26 + C++23 compatibility) ########
-[[maybe_unused]] static auto getNativeFileHandle(std::filebuf& fileBuf) noexcept
+static auto getNativeFileHandle(std::filebuf& fileBuf) noexcept
 {
    assert(fileBuf.is_open());
 #if defined(__cpp_lib_fstream_native_handle) && (__cpp_lib_fstream_native_handle >= 202306L)
@@ -189,7 +190,7 @@ static std::string pathToUtf8(const std::filesystem::path& filePath)
 static void adviseFileAccess(std::filebuf& fileBuf,
                              const int     advice) noexcept
 {
-#if !defined(_WIN32) && defined(POSIX_FADV_SEQUENTIAL)
+#if !defined(_WIN32)
    if(fileBuf.is_open()) {
       const auto handle = getNativeFileHandle(fileBuf);
       if constexpr (std::is_integral_v<decltype(handle)>) {
@@ -203,6 +204,7 @@ static void adviseFileAccess(std::filebuf& fileBuf,
    (void)advice;
 #endif
 }
+#endif
 
 
 // ###### Open file stream with a 64 KiB caller-owned stream buffer #########
@@ -1223,23 +1225,8 @@ int main(int argc, char** argv)
    if(std::setlocale(LC_ALL, "") == nullptr) {
       std::setlocale(LC_ALL, "C.UTF-8");
    }
-#if defined(_WIN32)
-   const char* activeCType = std::setlocale(LC_CTYPE, nullptr);
-   if((activeCType == nullptr) ||
-      ((std::strstr(activeCType, "UTF-8") == nullptr) &&
-       (std::strstr(activeCType, "utf8")  == nullptr) &&
-       (std::strstr(activeCType, "65001") == nullptr))) {
-      if(std::setlocale(LC_ALL, ".UTF-8") == nullptr) {
-         if(std::setlocale(LC_CTYPE, ".UTF-8") == nullptr) {
-            std::setlocale(LC_ALL, "C.UTF-8");
-         }
-      }
-   }
-#endif
    try {
-      const char* activeLocaleName = std::setlocale(LC_ALL, nullptr);
-      const std::locale baseLocale((activeLocaleName != nullptr) ? activeLocaleName : "");
-      const std::locale userLocale(baseLocale, std::locale::classic(), std::locale::numeric);
+      const std::locale userLocale(std::locale(""), std::locale::classic(), std::locale::numeric);
       std::cout.imbue(userLocale);
       std::cerr.imbue(userLocale);
    } catch(const std::runtime_error&) {
