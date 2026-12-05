@@ -27,9 +27,9 @@
 #
 # Contact: thomas.dreibholz@gmail.com
 
-# Find bash interpreter for deterministic script execution.
+# Find bash interpreter for cross-platform script execution.
 # On Windows, prefer MSYS2's /usr/bin/bash.exe over Git for Windows' bash.exe
-# (avoiding cross-msys-2.0.dll path translations) and avoid the WSL launcher
+# (avoiding cross-msys-2.0.dll console mode resets) and avoid the WSL launcher
 # stub in C:/Windows/System32/bash.exe.
 IF(WIN32)
    SET(_MSYS2_BASH_HINTS)

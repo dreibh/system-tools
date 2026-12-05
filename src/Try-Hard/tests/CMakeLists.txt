@@ -29,8 +29,53 @@
 
 SET(TEST_LOCALE_DIR "${CMAKE_BINARY_DIR}/po")
 
-# Find bash interpreter for cross-platform script execution (required on Windows)
-FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe REQUIRED)
+# Find bash interpreter for cross-platform script execution.
+# On Windows, prefer MSYS2's /usr/bin/bash.exe over Git for Windows' bash.exe
+# (avoiding cross-msys-2.0.dll console mode resets) and avoid the WSL launcher
+# stub in C:/Windows/System32/bash.exe.
+IF(WIN32)
+   SET(_MSYS2_BASH_HINTS)
+   IF(DEFINED ENV{MSYSTEM_PREFIX} AND NOT "$ENV{MSYSTEM_PREFIX}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS
+         "$ENV{MSYSTEM_PREFIX}/bin"
+         "$ENV{MSYSTEM_PREFIX}/../usr/bin"
+      )
+   ENDIF()
+   IF(DEFINED ENV{MSYS2_ROOT} AND NOT "$ENV{MSYS2_ROOT}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS "$ENV{MSYS2_ROOT}/usr/bin")
+   ENDIF()
+   IF(DEFINED ENV{RUNNER_TEMP} AND NOT "$ENV{RUNNER_TEMP}" STREQUAL "")
+      LIST(APPEND _MSYS2_BASH_HINTS "$ENV{RUNNER_TEMP}/msys64/usr/bin")
+   ENDIF()
+   LIST(APPEND _MSYS2_BASH_HINTS
+      "C:/msys64/usr/bin"
+      "D:/a/_temp/msys64/usr/bin"
+   )
+   FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe
+      HINTS ${_MSYS2_BASH_HINTS}
+      NO_DEFAULT_PATH
+   )
+   UNSET(_MSYS2_BASH_HINTS)
+   IF(NOT BASH_EXECUTABLE)
+      SET(_GIT_BASH_HINTS)
+      IF(DEFINED ENV{ProgramFiles} AND NOT "$ENV{ProgramFiles}" STREQUAL "")
+         LIST(APPEND _GIT_BASH_HINTS "$ENV{ProgramFiles}/Git/usr/bin")
+      ENDIF()
+      IF(DEFINED ENV{ProgramW6432} AND NOT "$ENV{ProgramW6432}" STREQUAL "")
+         LIST(APPEND _GIT_BASH_HINTS "$ENV{ProgramW6432}/Git/usr/bin")
+      ENDIF()
+      FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe
+         HINTS ${_GIT_BASH_HINTS}
+         REQUIRED
+      )
+      UNSET(_GIT_BASH_HINTS)
+   ENDIF()
+   GET_FILENAME_COMPONENT(_BASH_BIN_DIR "${BASH_EXECUTABLE}" DIRECTORY)
+   FILE(TO_NATIVE_PATH "${_BASH_BIN_DIR}" BASH_BIN_DIR_NATIVE)
+   UNSET(_BASH_BIN_DIR)
+ELSE()
+   FIND_PROGRAM(BASH_EXECUTABLE NAMES bash bash.exe REQUIRED)
+ENDIF()
 
 # Determine try-hard executable path
 IF(TARGET try-hard)
