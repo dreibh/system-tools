@@ -27,8 +27,7 @@
 #
 # Contact: dreibh@simula.no
 #
-# NOTE: This catalog was automatically generated/translated with AI assistance
-#       for Right-to-Left (RTL) terminal layout and visual alignment testing.
+# NOTE: This catalog was automatically generated/translated with AI assistance.
 #
 msgid ""
 msgstr ""
@@ -36,7 +35,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
 "POT-Creation-Date: 2026-12-05 22:59+0100\n"
 "PO-Revision-Date: 2026-12-06 18:28+0100\n"
-"Last-Translator: Thomas Dreibholz <dreibh@simula.no>\n"
+"Last-Translator: AI Translation <ai@noreply.localhost>\n"
 "Language-Team: Hebrew\n"
 "Language: he\n"
 "MIME-Version: 1.0\n"
@@ -133,7 +132,7 @@ msgstr "שגיאה: קובץ ה־PEM ${PEM_FILE} לא נמצא!"
 #, sh-format
 msgid "${certificate} certificate"
 msgid_plural "${certificate} certificates"
-msgstr[0] "תעודה ${certificate}"
+msgstr[0] "תעודה אחת (${certificate})"
 msgstr[1] "שתי תעודות (${certificate})"
 msgstr[2] "${certificate} תעודות"
 msgstr[3] "${certificate} תעודות"
@@ -144,7 +143,7 @@ msgstr[3] "${certificate} תעודות"
 #, sh-format
 msgid "${csr} CSR"
 msgid_plural "${csr} CSRs"
-msgstr[0] "בקשת CSR ${csr}"
+msgstr[0] "בקשת CSR אחת (${csr})"
 msgstr[1] "שתי בקשות CSR (${csr})"
 msgstr[2] "${csr} בקשות CSR"
 msgstr[3] "${csr} בקשות CSR"
@@ -155,7 +154,7 @@ msgstr[3] "${csr} בקשות CSR"
 #, sh-format
 msgid "${crl} CRL"
 msgid_plural "${crl} CRLs"
-msgstr[0] "רשימת CRL ${crl}"
+msgstr[0] "רשימת CRL אחת (${crl})"
 msgstr[1] "שתי רשימות CRL (${crl})"
 msgstr[2] "${crl} רשימות CRL"
 msgstr[3] "${crl} רשימות CRL"
@@ -166,7 +165,7 @@ msgstr[3] "${crl} רשימות CRL"
 #, sh-format
 msgid "${key} key"
 msgid_plural "${key} keys"
-msgstr[0] "מפתח ${key}"
+msgstr[0] "מפתח אחד (${key})"
 msgstr[1] "שני מפתחות (${key})"
 msgstr[2] "${key} מפתחות"
 msgstr[3] "${key} מפתחות"

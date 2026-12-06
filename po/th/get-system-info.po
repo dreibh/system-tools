@@ -10,7 +10,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
 "POT-Creation-Date: 2026-12-05 22:59+0100\n"
 "PO-Revision-Date: 2026-12-06 19:39+0100\n"
-"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
+"Last-Translator: AI Translation <ai@noreply.localhost>\n"
 "Language-Team: Thai\n"
 "Language: th\n"
 "MIME-Version: 1.0\n"
@@ -36,7 +36,7 @@ msgstr "วิธีใช้:"
 #: src/System-Info/get-system-info.cc:201
 #, no-c-format, c++-format
 msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
-msgstr "สำหรับข้อมูลเพิ่มเติม โปรดดูหน้าคู่มือ (man page) สำหรับ {0} อ่านเอกสารประกอบที่ {1} ตรวจสอบซอร์สโคดที่ {2} หรือปรึกษา LLM ที่คุณชื่นชอบ"
+msgstr "สำหรับข้อมูลเพิ่มเติม โปรดดูหน้าคู่มือ (man page) สำหรับ {0} อ่านเอกสารประกอบที่ {1} ตรวจสอบซอร์สโค้ดที่ {2} หรือปรึกษา LLM ที่คุณชื่นชอบ"
 
 #. TRANSLATORS: Error message when -c|--compatibility argument is not a valid unsigned integer:
 #. {0} = invalid version argument

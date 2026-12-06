@@ -81,13 +81,13 @@ msgstr "Weitere Informationen finden Sie in der Handbuchseite (Manpage) zu {0}, 
 #. or too few arguments (indentation, left, right).
 #: src/Print-UTF8/print-utf8.cc:786 src/Print-UTF8/print-utf8.cc:797
 msgid "ERROR: Invalid arguments for multiline-indent!"
-msgstr "FEHLER: Ungültige Argumente für Multiline-Indent!"
+msgstr "FEHLER: Ungültige Argumente für multiline-indent!"
 
 #. TRANSLATORS: Error message when -C|--multiline-center is given
 #. fewer than the required arguments (left, right).
 #: src/Print-UTF8/print-utf8.cc:811
 msgid "ERROR: Invalid arguments for multiline-center!"
-msgstr "FEHLER: Ungültige Argumente für Multiline-Center!"
+msgstr "FEHLER: Ungültige Argumente für multiline-center!"
 
 #. TRANSLATORS: Error message when -s|--separator is given
 #. fewer than the required arguments (border_left, separator,

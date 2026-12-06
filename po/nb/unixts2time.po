@@ -40,6 +40,8 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Language: nb\n"
+"X-Source-Language: en_GB\n"
 
 #. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
 #: src/Unix-Timestamp/unixts2time.cc:364

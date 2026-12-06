@@ -1,7 +1,7 @@
 # French translation for td-system-tools (configure-grub).
 # Copyright (C) 2013-2026 by Thomas Dreibholz
 # This file is distributed under the same license as the td-system-tools package.
-# Thomas Dreibholz <thomas.dreibholz@gmail.com>, 2026.
+# AI Translation <ai@noreply.localhost>, 2026.
 #
 # NOTE: This catalog was automatically generated/translated with AI assistance.
 #
@@ -11,7 +11,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
 "POT-Creation-Date: 2026-12-05 22:59+0100\n"
 "PO-Revision-Date: 2026-12-06 13:00+0100\n"
-"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
+"Last-Translator: AI Translation <ai@noreply.localhost>\n"
 "Language-Team: French\n"
 "Language: fr\n"
 "MIME-Version: 1.0\n"

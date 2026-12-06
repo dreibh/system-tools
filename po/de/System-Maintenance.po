@@ -205,13 +205,13 @@ msgstr "Keine Aktualisierung der Systemzeit möglich."
 #. unused blocks on SSD storage.
 #: src/System-Maintenance/System-Maintenance:724
 msgid "Running fstrim ..."
-msgstr "Führe Trimming durch ..."
+msgstr "Führe fstrim durch ..."
 
 #. TRANSLATORS: Progress notification when issuing trim operations on ZFS
 #. storage pools.
 #: src/System-Maintenance/System-Maintenance:732
 msgid "Running zpool trim ..."
-msgstr "Führe ZFS-Trimming durch ..."
+msgstr "Führe zpool trim durch ..."
 
 #. TRANSLATORS: Final notification indicating completion of all
 #. maintenance routines.
