@@ -1,0 +1,115 @@
+# ==========================================================================
+#         ____            _                     _____           _
+#        / ___| _   _ ___| |_ ___ _ __ ___     |_   _|__   ___ | |___
+#        \___ \| | | / __| __/ _ \ '_ ` _ \ _____| |/ _ \ / _ \| / __|
+#         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ |
+#        |____/ \__, |___/\__\___|_| |_| |_|     |_|\___/ \___/|_|___/
+#               |___/
+#                             --- System-Tools ---
+#                  https://www.nntb.no/~dreibh/system-tools/
+# ==========================================================================
+#
+# Print-UTF8
+# Copyright (C) 2024-2026 by Thomas Dreibholz
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+# Contact: thomas.dreibholz@gmail.com
+#
+# NOTE: This catalog was automatically generated/translated with AI assistance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 17:55+0100\n"
+"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
+"Language-Team: Bosnian\n"
+"Language: bs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Language: bs\n"
+"X-Source-Language: en_GB\n"
+
+#. TRANSLATORS: Error message when an invalid hexadecimal character is
+#. encountered in escape sequence:
+#. {0} = invalid character
+#: src/Print-UTF8/print-utf8.cc:251
+#, no-c-format, c++-format
+msgid "ERROR: Invalid hexadecimal digit {0}!"
+msgstr "GREŠKA: Neispravna heksadecimalna cifra {0}!"
+
+#. TRANSLATORS: Error message when an invalid octal character is
+#. encountered in escape sequence:
+#. {0} = invalid character
+#: src/Print-UTF8/print-utf8.cc:265
+#, no-c-format, c++-format
+msgid "ERROR: Invalid octal digit {0}!"
+msgstr "GREŠKA: Neispravna oktalna cifra {0}!"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Print-UTF8/print-utf8.cc:586
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Print-UTF8/print-utf8.cc:605
+msgid "Usage:"
+msgstr "Upotreba:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/Print-UTF8/print-utf8.cc:648
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "Za dodatne informacije pogledajte man stranicu za {0}, pročitajte dokumentaciju na {1}, pregledajte izvorni kod na {2} ili se obratite svom omiljenom LLM-u."
+
+#. TRANSLATORS: Error message when -I|--multiline-indent is given invalid
+#. or too few arguments (indentation, left, right).
+#: src/Print-UTF8/print-utf8.cc:786 src/Print-UTF8/print-utf8.cc:797
+msgid "ERROR: Invalid arguments for multiline-indent!"
+msgstr "GREŠKA: Neispravni argumenti za multiline-indent!"
+
+#. TRANSLATORS: Error message when -C|--multiline-center is given
+#. fewer than the required arguments (left, right).
+#: src/Print-UTF8/print-utf8.cc:811
+msgid "ERROR: Invalid arguments for multiline-center!"
+msgstr "GREŠKA: Neispravni argumenti za multiline-center!"
+
+#. TRANSLATORS: Error message when -s|--separator is given
+#. fewer than the required arguments (border_left, separator,
+#. border_right).
+#: src/Print-UTF8/print-utf8.cc:827
+msgid "ERROR: Invalid separator setting!"
+msgstr "GREŠKA: Neispravna postavka razdjelnika!"
+
+#. TRANSLATORS: Error message when -x|--columns console width is invalid
+#. or exceeds maximum permitted width of 4096 columns:
+#. {0} = specified console width
+#: src/Print-UTF8/print-utf8.cc:837 src/Print-UTF8/print-utf8.cc:847
+#, no-c-format, c++-format
+msgid "ERROR: Invalid console width {0}!"
+msgstr "GREŠKA: Neispravna širina konzole {0}!"
+
+#. TRANSLATORS: Warning message when extraneous unrecognised command
+#. line parameters are encountered:
+#. {0} = unhandled parameter argument
+#: src/Print-UTF8/print-utf8.cc:893
+#, no-c-format, c++-format
+msgid "WARNING: Unhandled parameter {0}!"
+msgstr "UPOZORENJE: Neobrađen parametar {0}!"

@@ -1,0 +1,240 @@
+# ==========================================================================
+#         ____            _                     _____           _
+#        / ___| _   _ ___| |_ ___ _ __ ___     |_   _|__   ___ | |___
+#        \___ \| | | / __| __/ _ \ '_ ` _ \ _____| |/ _ \ / _ \| / __|
+#         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ |
+#        |____/ \__, |___/\__\___|_| |_| |_|     |_|\___/ \___/|_|___/
+#               |___/
+#                             --- System-Tools ---
+#                  https://www.nntb.no/~dreibh/system-tools/
+# ==========================================================================
+#
+# Reset-Machine-ID
+# Copyright (C) 2024-2026 by Thomas Dreibholz
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+# Contact: thomas.dreibholz@gmail.com
+#
+# NOTE: This catalog was automatically generated/translated with AI assistance
+#       for Right-to-Left (RTL) terminal layout and visual alignment testing.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 18:28+0100\n"
+"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
+"Language-Team: Hebrew\n"
+"Language: he\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=4; plural=(n == 1) ? 0 : ((n == 2) ? 1 : ((n > 10 && n % 10 == 0) ? 2 : 3));\n"
+"X-Language: he\n"
+"X-Source-Language: en_GB\n"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Reset-Machine-ID/Reset-Machine-ID:295
+msgid "LTR"
+msgstr "RTL"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Reset-Machine-ID/Reset-Machine-ID:304
+msgid "Usage:"
+msgstr "שימוש:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/Reset-Machine-ID/Reset-Machine-ID:325
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "למידע נוסף, עיינו בדף המדריך (man page) עבור %s, קראו את התיעוד בכתובת %s, בחנו את קוד המקור בכתובת %s, או התייעצו עם מודל השפה (LLM) המועדף עליכם."
+
+#. TRANSLATORS: Error message when installed Bash version is older than 4.4.
+#: src/Reset-Machine-ID/Reset-Machine-ID:338
+msgid "ERROR: Bash 4.4 or higher is required!"
+msgstr "שגיאה: נדרש Bash בגרסה 4.4 ומעלה!"
+
+#. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+#. incompatible.
+#: src/Reset-Machine-ID/Reset-Machine-ID:366
+msgid "ERROR: Enhanced/GNU getopt is required!"
+msgstr "שגיאה: נדרש כלי Enhanced/GNU getopt!"
+
+#. TRANSLATORS: Error message when the specified hostname fails
+#. domain/hostname syntax validation:
+#. ${hostname} = invalid hostname string
+#: src/Reset-Machine-ID/Reset-Machine-ID:397
+#, sh-format
+msgid "ERROR: Invalid hostname ${hostname}!"
+msgstr "שגיאה: שם מארח לא תקין ${hostname}!"
+
+#. TRANSLATORS: Error message when script is executed without root/superuser
+#. privileges.
+#: src/Reset-Machine-ID/Reset-Machine-ID:451
+msgid "ERROR: Reset-Machine-ID requires superuser permissions!"
+msgstr "שגיאה: Reset-Machine-ID דורש הרשאות משתמש־על (superuser)!"
+
+#. TRANSLATORS: Error message on macOS when /usr/sbin/scutil cannot be found.
+#: src/Reset-Machine-ID/Reset-Machine-ID:586
+msgid "ERROR: Unable to find /usr/sbin/scutil!"
+msgstr "שגיאה: הקובץ /usr/sbin/scutil לא נמצא!"
+
+#. TRANSLATORS: Prompt asking user whether to apply hostname changes.
+#: src/Reset-Machine-ID/Reset-Machine-ID:630
+msgid "Update hostname?"
+msgstr "לעדכן את שם המארח?"
+
+#. TRANSLATORS: Status message shown when user chooses not to apply changes.
+#: src/Reset-Machine-ID/Reset-Machine-ID:662
+#: src/Reset-Machine-ID/Reset-Machine-ID:767
+#: src/Reset-Machine-ID/Reset-Machine-ID:801
+#: src/Reset-Machine-ID/Reset-Machine-ID:872
+#: src/Reset-Machine-ID/Reset-Machine-ID:959
+#: src/Reset-Machine-ID/Reset-Machine-ID:1078
+#: src/Reset-Machine-ID/Reset-Machine-ID:1139
+msgid "Skipped!"
+msgstr "דולג!"
+
+#. TRANSLATORS: Prompt asking whether to reset system machine ID:
+#. ${machineID} = current machine ID string
+#: src/Reset-Machine-ID/Reset-Machine-ID:710
+#, sh-format
+msgid "The current machine ID is ${machineID}. Reset it?"
+msgstr "מזהה המכונה הנוכחי הוא ${machineID}. לאפס אותו?"
+
+#. TRANSLATORS: Status message displaying newly generated machine ID:
+#. ${machineID} = new machine ID string
+#: src/Reset-Machine-ID/Reset-Machine-ID:763
+#, sh-format
+msgid "The new machine ID is ${machineID}."
+msgstr "מזהה המכונה החדש הוא ${machineID}."
+
+#. TRANSLATORS: Prompt asking user whether to install Zabbix agent.
+#: src/Reset-Machine-ID/Reset-Machine-ID:794
+msgid "Install Zabbix agent?"
+msgstr "להתקין סוכן Zabbix?"
+
+#. TRANSLATORS: Error message when Zabbix agent configuration file cannot be
+#. found after installation.
+#: src/Reset-Machine-ID/Reset-Machine-ID:810
+msgid "ERROR: Unable to find Zabbix agent configuration file! Check Zabbix agent installation!"
+msgstr "שגיאה: קובץ התצורה של סוכן Zabbix לא נמצא! בדקו את התקנת סוכן Zabbix!"
+
+#. TRANSLATORS: Progress message before pinging Zabbix server:
+#. ${ZABBIX_SERVER} = hostname or IP address of Zabbix server
+#: src/Reset-Machine-ID/Reset-Machine-ID:820
+#, sh-format
+msgid "Trying to reach Zabbix server ${ZABBIX_SERVER} ..."
+msgstr "מנסה ליצור קשר עם שרת ה־Zabbix ${ZABBIX_SERVER} ..."
+
+#. TRANSLATORS: Error message when Zabbix server does not respond to ping:
+#. ${ZABBIX_SERVER} = hostname or IP address of Zabbix server
+#: src/Reset-Machine-ID/Reset-Machine-ID:825
+#, sh-format
+msgid "ERROR: Unable to reach Zabbix server ${ZABBIX_SERVER}!"
+msgstr "שגיאה: לא ניתן להגיע לשרת ה־Zabbix ${ZABBIX_SERVER}!"
+
+#. TRANSLATORS: Prompt asking whether to write suggested Zabbix agent
+#. configuration:
+#. ${zabbixConfig} = path to Zabbix configuration file
+#: src/Reset-Machine-ID/Reset-Machine-ID:849
+#, sh-format
+msgid "Apply suggested Zabbix agent changes in ${zabbixConfig}?"
+msgstr "להחיל את השינויים המוצעים עבור סוכן Zabbix בקובץ ${zabbixConfig}?"
+
+#. TRANSLATORS: Error message when querying supported OpenSSH algorithms
+#. returns an empty set.
+#: src/Reset-Machine-ID/Reset-Machine-ID:902
+msgid "ERROR: Unable to query supported SSH algorithms!"
+msgstr "שגיאה: לא ניתן לתשאל את אלגוריתמי ה־SSH הנתמכים!"
+
+#. TRANSLATORS: Progress notification when verifying SSH client and daemon
+#. configuration.
+#: src/Reset-Machine-ID/Reset-Machine-ID:917
+msgid "Checking SSH configuration ..."
+msgstr "בודק את תצורת ה־SSH ..."
+
+#. TRANSLATORS: Header introducing diff of proposed changes to ssh_config.
+#: src/Reset-Machine-ID/Reset-Machine-ID:944
+msgid "Suggested ssh_config changes:"
+msgstr "שינויים מוצעים בקובץ ssh_config:"
+
+#. TRANSLATORS: Prompt asking user whether to apply suggested
+#. ssh_config modifications.
+#: src/Reset-Machine-ID/Reset-Machine-ID:950
+msgid "Apply suggested ssh_config changes?"
+msgstr "להחיל את השינויים המוצעים בקובץ ssh_config?"
+
+#. TRANSLATORS: Notification indicating proposal to remove cloud-init
+#. sshd configuration override.
+#: src/Reset-Machine-ID/Reset-Machine-ID:1037
+msgid "Suggested removal of sshd_config.d/50-cloud-init.conf:"
+msgstr "הסרה מוצעת של הקובץ sshd_config.d/50-cloud-init.conf:"
+
+#. TRANSLATORS: Header introducing diff of proposed changes to sshd_config.
+#: src/Reset-Machine-ID/Reset-Machine-ID:1046
+msgid "Suggested sshd_config changes:"
+msgstr "שינויים מוצעים בקובץ sshd_config:"
+
+#. TRANSLATORS: Prompt asking user whether to apply suggested
+#. sshd_config modifications.
+#: src/Reset-Machine-ID/Reset-Machine-ID:1063
+msgid "Apply suggested sshd_config changes?"
+msgstr "להחיל את השינויים המוצעים בקובץ sshd_config?"
+
+#. TRANSLATORS: Status message when attempting to restart the SSH
+#. server daemon.
+#: src/Reset-Machine-ID/Reset-Machine-ID:1073
+#: src/Reset-Machine-ID/Reset-Machine-ID:1134
+msgid "Trying to restart SSH daemon ..."
+msgstr "מנסה להפעיל מחדש את שירות ה־SSH ..."
+
+#. TRANSLATORS: Prompt asking whether to purge existing SSH host keys
+#. and generate new ones.
+#: src/Reset-Machine-ID/Reset-Machine-ID:1096
+msgid "Remove existing SSH host keys and generate new ones?"
+msgstr "להסיר את מפתחות המארח הקיימים של SSH וליצור חדשים?"
+
+#. TRANSLATORS: Status message when backing up existing SSH host keys:
+#. ${backupDirectory} = path to directory where keys are archived
+#: src/Reset-Machine-ID/Reset-Machine-ID:1105
+#, sh-format
+msgid "Making backup of current keys in ${backupDirectory} ..."
+msgstr "יוצר גיבוי של המפתחות הנוכחיים בתיקייה ${backupDirectory} ..."
+
+#. TRANSLATORS: Progress notification when generating an ED25519 SSH host key.
+#: src/Reset-Machine-ID/Reset-Machine-ID:1118
+msgid "Generating new ED25519 key ..."
+msgstr "יוצר מפתח ED25519 חדש ..."
+
+#. TRANSLATORS: Progress notification when generating an ECDSA SSH host key.
+#: src/Reset-Machine-ID/Reset-Machine-ID:1121
+msgid "Generating new ECDSA key ..."
+msgstr "יוצר מפתח ECDSA חדש ..."
+
+#. TRANSLATORS: Progress notification when generating an RSA SSH host key;
+#. this may take some time ...
+#: src/Reset-Machine-ID/Reset-Machine-ID:1125
+msgid "Generating new RSA key; this may take some time ..."
+msgstr "יוצר מפתח RSA חדש; פעולה זו עשויה להימשך זמן מה ..."
+
+#. TRANSLATORS: Completion message after successfully generating new SSH
+#. host keys.
+#: src/Reset-Machine-ID/Reset-Machine-ID:1130
+msgid "Done!"
+msgstr "בוצע!"

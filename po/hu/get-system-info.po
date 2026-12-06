@@ -1,0 +1,65 @@
+# Hungarian translation for td-system-tools (get-system-info).
+# Copyright (C) 2024-2026 by Thomas Dreibholz
+# This file is distributed under the same license as the td-system-tools package.
+#
+# NOTE: This catalog was automatically generated/translated with AI assistance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 21:10+0100\n"
+"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
+"Language-Team: Hungarian\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Language: hu\n"
+"X-Source-Language: en_GB\n"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/System-Info/get-system-info.cc:148
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/System-Info/get-system-info.cc:167
+msgid "Usage:"
+msgstr "Használat:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/System-Info/get-system-info.cc:201
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "További információért tekintse meg a(z) {0} kézikönyvoldalát (man page), olvassa el a dokumentációt ({1}), vizsgálja meg a forráskódot ({2}), vagy kérdezze meg kedvenc nagy nyelvi modelljét (LLM)."
+
+#. TRANSLATORS: Error message when -c|--compatibility argument is not a valid unsigned integer:
+#. {0} = invalid version argument
+#: src/System-Info/get-system-info.cc:370
+#, no-c-format, c++-format
+msgid "ERROR: Invalid compatibility version \"{0}\"!"
+msgstr "HIBA: Érvénytelen kompatibilitási verzió: „{0}”!"
+
+#. TRANSLATORS: Error message when requested compatibility version exceeds supported version:
+#. {0} = requested version, {1} = maximum available version
+#: src/System-Info/get-system-info.cc:377
+#, no-c-format, c++-format
+msgid "ERROR: Requested compatibility version {0} > available version {1}!"
+msgstr "HIBA: A kért kompatibilitási verzió ({0}) > elérhető verzió ({1})!"
+
+#. TRANSLATORS: Error message when writing to standard output fails.
+#: src/System-Info/get-system-info.cc:424
+msgid "ERROR: Unable to write output!"
+msgstr "HIBA: Nem sikerült a kimenet írása!"
+
+#. TRANSLATORS: Error message when an unexpected runtime exception occurs:
+#. {0} = exception message
+#: src/System-Info/get-system-info.cc:431
+#, no-c-format, c++-format
+msgid "ERROR: {0}"
+msgstr "HIBA: {0}"

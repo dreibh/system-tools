@@ -1,0 +1,132 @@
+# ==========================================================================
+#         ____            _                     _____           _
+#        / ___| _   _ ___| |_ ___ _ __ ___     |_   _|__   ___ | |___
+#        \___ \| | | / __| __/ _ \ '_ ` _ \ _____| |/ _ \ / _ \| / __|
+#         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ |
+#        |____/ \__, |___/\__\___|_| |_| |_|     |_|\___/ \___/|_|___/
+#               |___/
+#                             --- System-Tools ---
+#                  https://www.nntb.no/~dreibh/system-tools/
+# ==========================================================================
+#
+# X.509 CRL Viewer
+# Copyright (C) 2026 by Thomas Dreibholz
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+# Contact: dreibh@simula.no
+#
+# NOTE: This catalog was automatically generated/translated with AI assistance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 21:33+0100\n"
+"Last-Translator: Thomas Dreibholz <dreibh@simula.no>\n"
+"Language-Team: Irish\n"
+"Language: ga\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=5; plural=n==1 ? 0 : n==2 ? 1 : (n>2 && n<7) ? 2 :(n>6 && n<11) ? 3 : 4;\n"
+"X-Language: ga\n"
+"X-Source-Language: en_GB\n"
+
+#. TRANSLATORS: Header line for CRL properties:
+#. {0} = CRL file path
+#: src/X509/view-crl.cc:141
+#, no-c-format, c++-format
+msgid "CRL in {0}:"
+msgstr "Liosta cúlghairme teastas (CRL) i {0}:"
+
+#. TRANSLATORS: Table row label for CRL Issuer DN.
+#: src/X509/view-crl.cc:147
+msgid "Issuer:"
+msgstr "Eisitheoir:"
+
+#. TRANSLATORS: Table row label for CRL validity period (Last Update to Next Update).
+#: src/X509/view-crl.cc:150
+msgid "Validity:"
+msgstr "Bailíocht:"
+
+#. TRANSLATORS: Table row label for signature algorithm.
+#: src/X509/view-crl.cc:153
+msgid "Signature Algorithm:"
+msgstr "Algartam sínithe:"
+
+#. TRANSLATORS: Table row label for CRL Number extension.
+#: src/X509/view-crl.cc:156
+msgid "CRL Number:"
+msgstr "Uimhir CRL:"
+
+#. TRANSLATORS: Table row label for Authority Key Identifier extension.
+#: src/X509/view-crl.cc:159
+msgid "Authority Key Identifier:"
+msgstr "Aitheantóir eochrach an údaráis:"
+
+#. TRANSLATORS: Revoked certificate entry index:
+#. {0} = 1-based entry number (#1.)
+#: src/X509/view-crl.cc:200
+#, no-c-format, c++-format
+msgid "#{0}."
+msgstr "#{0}."
+
+#. TRANSLATORS: Revoked certificate entry details:
+#. {0} = certificate serial number (hexadecimal)
+#. {1} = localised revocation timestamp
+#: src/X509/view-crl.cc:205
+#, no-c-format, c++-format
+msgid "Certificate {0} revoked on {1}"
+msgstr "Teastas {0} cúlghairthe ar {1}"
+
+#. TRANSLATORS: Error message when CRL file cannot be found:
+#. {0} = file path
+#: src/X509/view-crl.cc:243
+#, no-c-format, c++-format
+msgid "ERROR: Unable to find CRL file {0}!"
+msgstr "EARRÁID: Ní féidir an comhad CRL {0} a aimsiú!"
+
+#. TRANSLATORS: Error message when CRL file cannot be read:
+#. {0} = file path
+#: src/X509/view-crl.cc:252
+#, no-c-format, c++-format
+msgid "ERROR: Unable to read CRL file {0}!"
+msgstr "EARRÁID: Ní féidir an comhad CRL {0} a léamh!"
+
+#. TRANSLATORS: Error message when input is not a valid PEM or DER X.509 CRL:
+#. {0} = file path
+#: src/X509/view-crl.cc:260
+#, no-c-format, c++-format
+msgid "ERROR: Unable to parse X.509 CRL in {0}!"
+msgstr "EARRÁID: Ní féidir an X.509 CRL i {0} a pharsáil!"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/X509/view-crl.cc:293 src/X509/view-crl.cc:367
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/X509/view-crl.cc:312
+msgid "Usage:"
+msgstr "Úsáid:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/X509/view-crl.cc:323
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "Le haghaidh tuilleadh eolais, féach an leathanach lámhleabhair (man page) do {0}, léigh an doiciméadú ag {1}, scrúdaigh an cód foinseach ag {2} nó téigh i gcomhairle le do mhúnla mór teanga (LLM) is ansa leat."

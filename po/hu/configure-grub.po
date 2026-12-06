@@ -1,0 +1,84 @@
+# Hungarian translation for td-system-tools (configure-grub).
+# Copyright (C) 2013-2026 by Thomas Dreibholz
+# This file is distributed under the same license as the td-system-tools package.
+# Thomas Dreibholz <thomas.dreibholz@gmail.com>, 2026.
+#
+# NOTE: This catalog was automatically generated/translated with AI assistance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 21:10+0100\n"
+"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
+"Language-Team: Hungarian\n"
+"Language: hu\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Language: hu\n"
+"X-Source-Language: en_GB\n"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Configure-GRUB/configure-grub:84
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Configure-GRUB/configure-grub:93
+msgid "Usage:"
+msgstr "Használat:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/Configure-GRUB/configure-grub:111
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "További információért tekintse meg a(z) %s kézikönyvoldalát (man page), olvassa el a dokumentációt (%s), vizsgálja meg a forráskódot (%s), vagy kérdezze meg kedvenc nagy nyelvi modelljét (LLM)."
+
+#. TRANSLATORS: Error message when installed Bash version is older than 4.4.
+#: src/Configure-GRUB/configure-grub:137
+msgid "ERROR: Bash 4.4 or higher is required!"
+msgstr "HIBA: Bash 4.4 vagy újabb verzió szükséges!"
+
+#. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+#. incompatible.
+#: src/Configure-GRUB/configure-grub:165
+msgid "ERROR: Enhanced/GNU getopt is required!"
+msgstr "HIBA: Enhanced/GNU getopt szükséges!"
+
+#. TRANSLATORS: Error message when input GRUB configuration file cannot be found:
+#. ${INPUT_CONFIGURATION} = input file path
+#: src/Configure-GRUB/configure-grub:232
+#, sh-format
+msgid "ERROR: Unable to find input configuration file ${INPUT_CONFIGURATION}!"
+msgstr "HIBA: A bemeneti konfigurációs fájl nem található: ${INPUT_CONFIGURATION}!"
+
+#. TRANSLATORS: Error message when GRUB template file cannot be found:
+#. ${TEMPLATE_CONFIGURATION} = template file path
+#: src/Configure-GRUB/configure-grub:239
+#, sh-format
+msgid "ERROR: Unable to find template configuration file ${TEMPLATE_CONFIGURATION}!"
+msgstr "HIBA: A sablon konfigurációs fájl nem található: ${TEMPLATE_CONFIGURATION}!"
+
+#. TRANSLATORS: Error message when output directory cannot be found:
+#. ${OUTPUT_DIRECTORY} = output directory path
+#: src/Configure-GRUB/configure-grub:257
+#, sh-format
+msgid "ERROR: Unable to find output directory ${OUTPUT_DIRECTORY}!"
+msgstr "HIBA: A kimeneti könyvtár nem található: ${OUTPUT_DIRECTORY}!"
+
+#. TRANSLATORS: Header for the summary of resolved GRUB configuration settings.
+#: src/Configure-GRUB/configure-grub:324
+msgid "Configuration:"
+msgstr "Konfiguráció:"
+
+#. TRANSLATORS: Header printed before showing the diff between old and new GRUB files:
+#. ${INPUT_CONFIGURATION} = input file path, ${OUTPUT_CONFIGURATION} = output file path
+#: src/Configure-GRUB/configure-grub:428
+#, sh-format
+msgid "Differences between ${INPUT_CONFIGURATION} and ${OUTPUT_CONFIGURATION}:"
+msgstr "Különbségek ${INPUT_CONFIGURATION} és ${OUTPUT_CONFIGURATION} között:"
