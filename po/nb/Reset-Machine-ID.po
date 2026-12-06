@@ -29,12 +29,12 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.1.0\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-11-15 11:34+0100\n"
-"PO-Revision-Date: 2026-07-05 16:39+0200\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:43+0100\n"
 "Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Language-Team: Norwegian Bokmål\n"
 "Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,162 +43,195 @@ msgstr ""
 "X-Language: nb\n"
 "X-Source-Language: en_GB\n"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:201
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Reset-Machine-ID/Reset-Machine-ID:295
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Reset-Machine-ID/Reset-Machine-ID:304
 msgid "Usage:"
 msgstr "Bruk:"
 
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/Reset-Machine-ID/Reset-Machine-ID:325
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "For mer informasjon, se manualsiden (man-siden) for %s, les dokumentasjonen på %s, undersøk kildekoden på %s, eller spør din foretrukne LLM."
+
 #. TRANSLATORS: Error message when installed Bash version is older than 4.4.
-#: src/Reset-Machine-ID/Reset-Machine-ID:226
+#: src/Reset-Machine-ID/Reset-Machine-ID:338
 msgid "ERROR: Bash 4.4 or higher is required!"
 msgstr "FEIL: Bash 4.4 eller høyere er nødvendig!"
 
 #. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
 #. incompatible.
-#: src/Reset-Machine-ID/Reset-Machine-ID:254
+#: src/Reset-Machine-ID/Reset-Machine-ID:366
 msgid "ERROR: Enhanced/GNU getopt is required!"
 msgstr "FEIL: Enhanced/GNU getopt er nødvendig!"
 
 #. TRANSLATORS: Error message when the specified hostname fails
 #. domain/hostname syntax validation:
 #. ${hostname} = invalid hostname string
-#. shellcheck disable=SC2005
-#: src/Reset-Machine-ID/Reset-Machine-ID:285
+#: src/Reset-Machine-ID/Reset-Machine-ID:397
 #, sh-format
 msgid "ERROR: Invalid hostname ${hostname}!"
 msgstr "FEIL: Ugyldig vertsnavn ${hostname}!"
 
 #. TRANSLATORS: Error message when script is executed without root/superuser
 #. privileges.
-#: src/Reset-Machine-ID/Reset-Machine-ID:338
+#: src/Reset-Machine-ID/Reset-Machine-ID:451
 msgid "ERROR: Reset-Machine-ID requires superuser permissions!"
 msgstr "FEIL: Reset-Machine-ID krever superbrukerrettigheter!"
 
+#. TRANSLATORS: Error message on macOS when /usr/sbin/scutil cannot be found.
+#: src/Reset-Machine-ID/Reset-Machine-ID:586
+msgid "ERROR: Unable to find /usr/sbin/scutil!"
+msgstr "FEIL: Finner ikke /usr/sbin/scutil!"
+
 #. TRANSLATORS: Prompt asking user whether to apply hostname changes.
-#: src/Reset-Machine-ID/Reset-Machine-ID:409
+#: src/Reset-Machine-ID/Reset-Machine-ID:630
 msgid "Update hostname?"
 msgstr "Oppdatere vertsnavn?"
 
+#. TRANSLATORS: Status message shown when user chooses not to apply changes.
+#: src/Reset-Machine-ID/Reset-Machine-ID:662
+#: src/Reset-Machine-ID/Reset-Machine-ID:767
+#: src/Reset-Machine-ID/Reset-Machine-ID:801
+#: src/Reset-Machine-ID/Reset-Machine-ID:872
+#: src/Reset-Machine-ID/Reset-Machine-ID:959
+#: src/Reset-Machine-ID/Reset-Machine-ID:1078
+#: src/Reset-Machine-ID/Reset-Machine-ID:1139
+msgid "Skipped!"
+msgstr "Hoppet over!"
+
 #. TRANSLATORS: Prompt asking whether to reset system machine ID:
 #. ${machineID} = current machine ID string
-#: src/Reset-Machine-ID/Reset-Machine-ID:437
+#: src/Reset-Machine-ID/Reset-Machine-ID:710
 #, sh-format
 msgid "The current machine ID is ${machineID}. Reset it?"
 msgstr "Den gjeldende maskin-ID-en er ${machineID}. Tilbakestille den?"
 
 #. TRANSLATORS: Status message displaying newly generated machine ID:
 #. ${machineID} = new machine ID string
-#: src/Reset-Machine-ID/Reset-Machine-ID:458
+#: src/Reset-Machine-ID/Reset-Machine-ID:763
 #, sh-format
 msgid "The new machine ID is ${machineID}."
 msgstr "Den nye maskin-ID-en er ${machineID}."
 
 #. TRANSLATORS: Prompt asking user whether to install Zabbix agent.
-#: src/Reset-Machine-ID/Reset-Machine-ID:490
+#: src/Reset-Machine-ID/Reset-Machine-ID:794
 msgid "Install Zabbix agent?"
 msgstr "Installere Zabbix-agenten?"
+
+#. TRANSLATORS: Error message when Zabbix agent configuration file cannot be
+#. found after installation.
+#: src/Reset-Machine-ID/Reset-Machine-ID:810
+msgid "ERROR: Unable to find Zabbix agent configuration file! Check Zabbix agent installation!"
+msgstr "FEIL: Finner ikke konfigurasjonsfilen for Zabbix-agenten! Sjekk installasjonen av Zabbix-agenten!"
+
+#. TRANSLATORS: Progress message before pinging Zabbix server:
+#. ${ZABBIX_SERVER} = hostname or IP address of Zabbix server
+#: src/Reset-Machine-ID/Reset-Machine-ID:820
+#, sh-format
+msgid "Trying to reach Zabbix server ${ZABBIX_SERVER} ..."
+msgstr "Prøver å nå Zabbix-tjeneren ${ZABBIX_SERVER} ..."
+
+#. TRANSLATORS: Error message when Zabbix server does not respond to ping:
+#. ${ZABBIX_SERVER} = hostname or IP address of Zabbix server
+#: src/Reset-Machine-ID/Reset-Machine-ID:825
+#, sh-format
+msgid "ERROR: Unable to reach Zabbix server ${ZABBIX_SERVER}!"
+msgstr "FEIL: Kan ikke nå Zabbix-tjeneren ${ZABBIX_SERVER}!"
 
 #. TRANSLATORS: Prompt asking whether to write suggested Zabbix agent
 #. configuration:
 #. ${zabbixConfig} = path to Zabbix configuration file
-#: src/Reset-Machine-ID/Reset-Machine-ID:525
+#: src/Reset-Machine-ID/Reset-Machine-ID:849
 #, sh-format
 msgid "Apply suggested Zabbix agent changes in ${zabbixConfig}?"
 msgstr "Bruke foreslåtte endringer for Zabbix-agenten i ${zabbixConfig}?"
 
-#. TRANSLATORS: Status message shown when user chooses not to apply changes.
-#: src/Reset-Machine-ID/Reset-Machine-ID:539
-#: src/Reset-Machine-ID/Reset-Machine-ID:618
-#: src/Reset-Machine-ID/Reset-Machine-ID:725
-#: src/Reset-Machine-ID/Reset-Machine-ID:793
-msgid "Skipped!"
-msgstr "Hoppet over!"
+#. TRANSLATORS: Error message when querying supported OpenSSH algorithms
+#. returns an empty set.
+#: src/Reset-Machine-ID/Reset-Machine-ID:902
+msgid "ERROR: Unable to query supported SSH algorithms!"
+msgstr "FEIL: Kan ikke hente støttede SSH-algoritmer!"
 
 #. TRANSLATORS: Progress notification when verifying SSH client and daemon
 #. configuration.
-#: src/Reset-Machine-ID/Reset-Machine-ID:577
+#: src/Reset-Machine-ID/Reset-Machine-ID:917
 msgid "Checking SSH configuration ..."
 msgstr "Sjekker SSH-konfigurasjon ..."
 
 #. TRANSLATORS: Header introducing diff of proposed changes to ssh_config.
-#: src/Reset-Machine-ID/Reset-Machine-ID:604
+#: src/Reset-Machine-ID/Reset-Machine-ID:944
 msgid "Suggested ssh_config changes:"
-msgstr "Foreslåtte ssh_config endringer:"
+msgstr "Foreslåtte ssh_config-endringer:"
 
 #. TRANSLATORS: Prompt asking user whether to apply suggested
 #. ssh_config modifications.
-#: src/Reset-Machine-ID/Reset-Machine-ID:610
+#: src/Reset-Machine-ID/Reset-Machine-ID:950
 msgid "Apply suggested ssh_config changes?"
 msgstr "Vil du bruke foreslåtte ssh_config-endringer?"
 
 #. TRANSLATORS: Notification indicating proposal to remove cloud-init
 #. sshd configuration override.
-#: src/Reset-Machine-ID/Reset-Machine-ID:687
+#: src/Reset-Machine-ID/Reset-Machine-ID:1037
 msgid "Suggested removal of sshd_config.d/50-cloud-init.conf:"
 msgstr "Foreslått fjerning av sshd_config.d/50-cloud-init.conf:"
 
 #. TRANSLATORS: Header introducing diff of proposed changes to sshd_config.
-#: src/Reset-Machine-ID/Reset-Machine-ID:696
+#: src/Reset-Machine-ID/Reset-Machine-ID:1046
 msgid "Suggested sshd_config changes:"
-msgstr "Foreslåtte sshd_config endringer:"
+msgstr "Foreslåtte sshd_config-endringer:"
 
 #. TRANSLATORS: Prompt asking user whether to apply suggested
 #. sshd_config modifications.
-#: src/Reset-Machine-ID/Reset-Machine-ID:705
+#: src/Reset-Machine-ID/Reset-Machine-ID:1063
 msgid "Apply suggested sshd_config changes?"
 msgstr "Vil du bruke foreslåtte sshd_config-endringer?"
 
 #. TRANSLATORS: Status message when attempting to restart the SSH
 #. server daemon.
-#: src/Reset-Machine-ID/Reset-Machine-ID:715
-#: src/Reset-Machine-ID/Reset-Machine-ID:785
+#: src/Reset-Machine-ID/Reset-Machine-ID:1073
+#: src/Reset-Machine-ID/Reset-Machine-ID:1134
 msgid "Trying to restart SSH daemon ..."
 msgstr "Prøver å starte SSH-demonen på nytt ..."
 
 #. TRANSLATORS: Prompt asking whether to purge existing SSH host keys
 #. and generate new ones.
-#: src/Reset-Machine-ID/Reset-Machine-ID:741
+#: src/Reset-Machine-ID/Reset-Machine-ID:1096
 msgid "Remove existing SSH host keys and generate new ones?"
 msgstr "Vil du fjerne eksisterende SSH-vertsnøkler og generere nye?"
 
 #. TRANSLATORS: Status message when backing up existing SSH host keys:
 #. ${backupDirectory} = path to directory where keys are archived
-#: src/Reset-Machine-ID/Reset-Machine-ID:749
+#: src/Reset-Machine-ID/Reset-Machine-ID:1105
 #, sh-format
 msgid "Making backup of current keys in ${backupDirectory} ..."
-msgstr "Ta sikkerhetskopi av gjeldende nøkler i ${backupDirectory} ..."
+msgstr "Tar sikkerhetskopi av gjeldende nøkler i ${backupDirectory} ..."
 
 #. TRANSLATORS: Progress notification when generating an ED25519 SSH host key.
-#: src/Reset-Machine-ID/Reset-Machine-ID:768
+#: src/Reset-Machine-ID/Reset-Machine-ID:1118
 msgid "Generating new ED25519 key ..."
-msgstr "Genererer ny ED25519 nøkkel ..."
+msgstr "Genererer ny ED25519-nøkkel ..."
 
 #. TRANSLATORS: Progress notification when generating an ECDSA SSH host key.
-#: src/Reset-Machine-ID/Reset-Machine-ID:771
+#: src/Reset-Machine-ID/Reset-Machine-ID:1121
 msgid "Generating new ECDSA key ..."
-msgstr "Genererer ny ECDSA nøkkel ..."
+msgstr "Genererer ny ECDSA-nøkkel ..."
 
 #. TRANSLATORS: Progress notification when generating an RSA SSH host key;
 #. this may take some time ...
-#: src/Reset-Machine-ID/Reset-Machine-ID:775
+#: src/Reset-Machine-ID/Reset-Machine-ID:1125
 msgid "Generating new RSA key; this may take some time ..."
 msgstr "Genererer ny RSA-nøkkel; dette kan ta litt tid ..."
 
 #. TRANSLATORS: Completion message after successfully generating new SSH
 #. host keys.
-#: src/Reset-Machine-ID/Reset-Machine-ID:780
+#: src/Reset-Machine-ID/Reset-Machine-ID:1130
 msgid "Done!"
 msgstr "Ferdig!"
-
-msgid "ERROR: Tried to configure Zabbix agent, but no configuration file found! Check Zabbix agent installation!"
-msgstr "FEIL: Forsøkte å konfigurere Zabbix-agenten, men fant ingen konfigurasjonsfil! Sjekk installasjonen av Zabbix-agenten!"
-
-#, sh-format
-msgid "Trying to reach Zabbix server ${ZABBIX_SERVER} ..."
-msgstr "Prøver å nå Zabbix-tjeneren ${ZABBIX_SERVER} ..."
-
-#, sh-format
-msgid "ERROR: Unable to reach Zabbix server ${ZABBIX_SERVER}!"
-msgstr "FEIL: Kan ikke nå Zabbix-tjeneren ${ZABBIX_SERVER}!"
-
-msgid "ERROR: Something seems to be wrong!"
-msgstr "FEIL: Noe ser ut til å være galt!"

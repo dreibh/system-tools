@@ -29,41 +29,48 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.2.5\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-11-15 11:34+0100\n"
-"PO-Revision-Date: 2026-07-05 17:57+0200\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:43+0100\n"
 "Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Language-Team: Norwegian Bokmål\n"
 "Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/Unix-Timestamp/time2unixts.cc:319
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Unix-Timestamp/time2unixts.cc:394
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Unix-Timestamp/time2unixts.cc:413
 msgid "Usage:"
 msgstr "Bruk:"
 
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/Unix-Timestamp/time2unixts.cc:433
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "For mer informasjon, se manualsiden (man-siden) for {0}, les dokumentasjonen på {1}, undersøk kildekoden på {2}, eller spør din foretrukne LLM."
+
 #. TRANSLATORS: Error message when parsing time string fails:
-#. 1st %s = input time string
-#. 2nd %s = time format template
-#: src/Unix-Timestamp/time2unixts.cc:501
-#, c-format
-msgid "ERROR: Unable to parse time string \"%s\" with format template \"%s\"!"
-msgstr "FEIL: Kan ikke analysere tidsstrengen «%s» med formatmalen «%s»!"
+#. {0} = input time string
+#. {1} = time format template
+#: src/Unix-Timestamp/time2unixts.cc:621
+#, no-c-format, c++-format
+msgid "ERROR: Unable to parse time string \"{0}\" with format template \"{1}\"!"
+msgstr "FEIL: Kan ikke tolke tidsstrengen «{0}» med formatmalen «{1}»!"
 
-#. TRANSLATORS: Suffix appended to human-readable timestamp output:
-#. %s = time unit (e.g. s, ms, µs, ns)
-#: src/Unix-Timestamp/time2unixts.cc:539
-#, c-format
-msgid " %s since the Unix Epoch"
-msgstr " %s siden Unix-epoken"
-
-#, fuzzy
-#~ msgid "timespec_get() failed"
-#~ msgstr "clock_gettime() mislyktes"
-
-#, c-format
-#~ msgid "ERROR: malloc() failed: %s!"
-#~ msgstr "FEIL: malloc() mislyktes: %s!"
+#. TRANSLATORS: Human-readable timestamp conversion output:
+#. {0} = formatted timestamp value
+#. {1} = time unit (e.g. s, ms, µs, ns)
+#: src/Unix-Timestamp/time2unixts.cc:665
+#, no-c-format, c++-format
+msgid "{0} {1} since the Unix Epoch"
+msgstr "{0} {1} siden Unix-epoken"

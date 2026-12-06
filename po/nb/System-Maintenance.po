@@ -29,12 +29,12 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.1.0\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-11-15 11:34+0100\n"
-"PO-Revision-Date: 2026-07-05 16:39+0200\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:43+0100\n"
 "Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Language-Team: Norwegian Bokmål\n"
 "Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,161 +43,178 @@ msgstr ""
 "X-Language: nb\n"
 "X-Source-Language: en_GB\n"
 
-#: src/System-Maintenance/System-Maintenance:63
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/System-Maintenance/System-Maintenance:71
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/System-Maintenance/System-Maintenance:80
 msgid "Usage:"
 msgstr "Bruk:"
 
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/System-Maintenance/System-Maintenance:95
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "For mer informasjon, se manualsiden (man-siden) for %s, les dokumentasjonen på %s, undersøk kildekoden på %s, eller spør din foretrukne LLM."
+
+#. TRANSLATORS: Error message on macOS when Homebrew (brew) cannot be found.
+#: src/System-Maintenance/System-Maintenance:108
+msgid "ERROR: Homebrew (brew) is not installed!"
+msgstr "FEIL: Homebrew (brew) er ikke installert!"
+
 #. TRANSLATORS: Error message when installed Bash version is older than 4.4.
-#: src/System-Maintenance/System-Maintenance:82
+#: src/System-Maintenance/System-Maintenance:126
 msgid "ERROR: Bash 4.4 or higher is required!"
 msgstr "FEIL: Bash 4.4 eller høyere er nødvendig!"
 
 #. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
 #. incompatible.
-#: src/System-Maintenance/System-Maintenance:110
+#: src/System-Maintenance/System-Maintenance:154
 msgid "ERROR: Enhanced/GNU getopt is required!"
 msgstr "FEIL: Enhanced/GNU getopt er nødvendig!"
 
 #. TRANSLATORS: Error message when script is executed without root/superuser
 #. privileges.
-#: src/System-Maintenance/System-Maintenance:154
+#: src/System-Maintenance/System-Maintenance:196
 msgid "ERROR: System-Maintenance requires superuser permissions!"
 msgstr "FEIL: System-Maintenance krever superbrukerrettigheter!"
 
 #. TRANSLATORS: Progress notification when stopping the AutoFS service
 #. before maintenance.
-#: src/System-Maintenance/System-Maintenance:175
+#: src/System-Maintenance/System-Maintenance:215
 msgid "Stopping AutoFS service ..."
 msgstr "Stopper AutoFS-tjenesten ..."
 
 #. TRANSLATORS: Progress notification when updating software package
 #. repository indices.
-#: src/System-Maintenance/System-Maintenance:193
+#: src/System-Maintenance/System-Maintenance:233
 msgid "Updating package repositories ..."
 msgstr "Oppdaterer pakkelager ..."
 
 #. TRANSLATORS: Progress notification when checking and repairing broken
 #. package configurations.
-#: src/System-Maintenance/System-Maintenance:241
+#: src/System-Maintenance/System-Maintenance:281
 msgid "Applying package fixes, if necessary ..."
 msgstr "Reparerer pakker, om nødvendig ..."
 
 #. TRANSLATORS: Progress notification when attempting to resolve and
 #. install missing package dependencies.
-#: src/System-Maintenance/System-Maintenance:251
+#: src/System-Maintenance/System-Maintenance:290
 msgid "Installing missing dependencies, if necessary ..."
 msgstr "Installerer manglende avhengigheter, om nødvendig ..."
 
 #. TRANSLATORS: Progress notification when installing available system
 #. package updates.
-#: src/System-Maintenance/System-Maintenance:266
+#: src/System-Maintenance/System-Maintenance:303
 msgid "Installing updates ..."
 msgstr "Installerer oppdateringer ..."
 
 #. TRANSLATORS: Progress notification when running autoremove and purging
 #. obsolete package caches.
-#: src/System-Maintenance/System-Maintenance:362
+#: src/System-Maintenance/System-Maintenance:357
 msgid "Cleaning up ..."
 msgstr "Rydder opp ..."
 
 #. TRANSLATORS: Progress notification when identifying and purging
 #. outdated kernel packages.
-#: src/System-Maintenance/System-Maintenance:419
+#: src/System-Maintenance/System-Maintenance:412
 msgid "Removing obsolete kernels ..."
 msgstr "Fjerner utdaterte kjerner ..."
 
-#. TRANSLATORS: Header label showing the kernel flavor/type
+#. TRANSLATORS: Header label showing the kernel flavour/type
 #. (e.g. generic, server).
-#. Note the trailing spaces used for fixed-width column alignment.
-#: src/System-Maintenance/System-Maintenance:428
-msgid "Kernel Type:        "
-msgstr "Kjernetype:                 "
+#: src/System-Maintenance/System-Maintenance:423
+msgid "Kernel Type:"
+msgstr "Kjernetype:"
 
 #. TRANSLATORS: Header label showing currently running booted kernel version.
-#: src/System-Maintenance/System-Maintenance:430
+#: src/System-Maintenance/System-Maintenance:425
 msgid "Kernel Boot Version:"
 msgstr "Oppstartsversjon av kjernen:"
 
 #. TRANSLATORS: Header label showing newest kernel version found
 #. installed on disk.
-#: src/System-Maintenance/System-Maintenance:433
+#: src/System-Maintenance/System-Maintenance:428
 msgid "Kernel Disk Version:"
-msgstr "Kjerneversjon på disken:    "
+msgstr "Kjerneversjon på disken:"
 
 #. TRANSLATORS: Section heading for list of obsolete kernel packages
 #. marked for deletion.
-#: src/System-Maintenance/System-Maintenance:511
+#: src/System-Maintenance/System-Maintenance:538
 msgid "To be removed:"
-msgstr "Å bli fjernet:"
+msgstr "Skal fjernes:"
 
 #. TRANSLATORS: Section heading for list of active/installed kernel
 #. packages preserved on disk.
-#: src/System-Maintenance/System-Maintenance:516
+#: src/System-Maintenance/System-Maintenance:543
 msgid "To be kept:"
 msgstr "Skal beholdes:"
 
+#. TRANSLATORS: Status message when no obsolete kernel packages need removal.
+#: src/System-Maintenance/System-Maintenance:560
+msgid "Nothing to do!"
+msgstr "Ingenting å gjøre!"
+
 #. TRANSLATORS: Progress notification when updating snap packages.
-#: src/System-Maintenance/System-Maintenance:544
+#: src/System-Maintenance/System-Maintenance:569
 msgid "Refreshing snaps ..."
 msgstr "Oppdaterer snap-pakker ..."
 
 #. TRANSLATORS: Progress notification when checking fwupd for device
 #. firmware updates.
-#: src/System-Maintenance/System-Maintenance:553
+#: src/System-Maintenance/System-Maintenance:578
 msgid "Checking for firmware updates ..."
 msgstr "Ser etter fastvareoppdateringer ..."
 
 #. TRANSLATORS: Progress notification when rebuilding search indices
 #. (locate, geoip, apt-file).
-#: src/System-Maintenance/System-Maintenance:562
+#: src/System-Maintenance/System-Maintenance:587
 msgid "Updating caches ..."
 msgstr "Oppdaterer cacher ..."
 
 #. TRANSLATORS: Progress notification when restarting AutoFS service
 #. after maintenance.
-#: src/System-Maintenance/System-Maintenance:593
+#: src/System-Maintenance/System-Maintenance:620
 msgid "Starting AutoFS service ..."
 msgstr "Starter AutoFS-tjenesten ..."
 
-#. TRANSLATORS: Progress notification when synchronizing clock with
+#. TRANSLATORS: Progress notification when synchronising clock with
 #. external NTP time servers.
-#: src/System-Maintenance/System-Maintenance:601
+#: src/System-Maintenance/System-Maintenance:628
 msgid "Synchronising system time ..."
 msgstr "Synkroniserer systemtid ..."
 
-#. TRANSLATORS: Status message upon successful NTP time synchronization:
+#. TRANSLATORS: Status message upon successful NTP time synchronisation:
 #. ${now} = formatted current date and time string
-#: src/System-Maintenance/System-Maintenance:672
+#: src/System-Maintenance/System-Maintenance:699
 #, sh-format
 msgid "Updated system time to ${now}."
 msgstr "Oppdaterte systemtiden til ${now}."
 
-#. TRANSLATORS: Status message when NTP time synchronization fails on
+#. TRANSLATORS: Status message when NTP time synchronisation fails on
 #. all configured servers.
-#: src/System-Maintenance/System-Maintenance:688
+#: src/System-Maintenance/System-Maintenance:715
 msgid "No system time update possible."
 msgstr "Ingen systemtidsoppdatering mulig."
 
 #. TRANSLATORS: Progress notification when running fstrim to discard
 #. unused blocks on SSD storage.
-#: src/System-Maintenance/System-Maintenance:697
+#: src/System-Maintenance/System-Maintenance:724
 msgid "Running fstrim ..."
 msgstr "Kjører fstrim ..."
 
 #. TRANSLATORS: Progress notification when issuing trim operations on ZFS
 #. storage pools.
-#: src/System-Maintenance/System-Maintenance:705
+#: src/System-Maintenance/System-Maintenance:732
 msgid "Running zpool trim ..."
 msgstr "Kjører zpool trim ..."
 
 #. TRANSLATORS: Final notification indicating completion of all
 #. maintenance routines.
-#: src/System-Maintenance/System-Maintenance:717
+#: src/System-Maintenance/System-Maintenance:744
 msgid "Done!"
 msgstr "Ferdig!"
-
-msgid "ERROR: Homebrew (brew) is not installed!"
-msgstr "FEIL: Homebrew (brew) er ikke installert!"
-
-msgid "Nothing to do!"
-msgstr "Ingenting å gjøre!"

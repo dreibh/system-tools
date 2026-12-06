@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: td-system-tools 3.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
-"POT-Creation-Date: 2026-11-28 12:06+0100\n"
-"PO-Revision-Date: 2026-11-28 13:12+0100\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:43+0100\n"
 "Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
 "Language-Team: Norwegian Bokmål\n"
 "Language: nb\n"
@@ -40,91 +40,110 @@ msgstr "Bruk:"
 
 #. TRANSLATORS: Informational message at the end of usage:
 #. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
-#: src/GIMP-Scripts/gs-bumpmap:110 src/GIMP-Scripts/gs-caption:100
-#: src/GIMP-Scripts/gs-clothify:100 src/GIMP-Scripts/gs-glossytext:116
-#: src/GIMP-Scripts/gs-list-fonts:93 src/GIMP-Scripts/gs-list-gradients:93
-#: src/GIMP-Scripts/gs-list-patterns:93 src/GIMP-Scripts/gs-mosaic:106
-#: src/GIMP-Scripts/gs-oilify:97 src/GIMP-Scripts/gs-oldphoto:99
-#: src/GIMP-Scripts/gs-resize-with-cropping:101
-#: src/GIMP-Scripts/gs-test-gimp:95
-msgid ""
-"For further information, see the man page for %s, read the documentation at "
-"%s, examine the source code at %s, or consult your favourite LLM."
-msgstr ""
-"For mer informasjon, se manualsiden for %s, les dokumentasjonen på %s, "
-"undersøk kildekoden på %s, eller spør din favoritt-LLM."
+#: src/GIMP-Scripts/gs-bumpmap:111 src/GIMP-Scripts/gs-caption:101
+#: src/GIMP-Scripts/gs-clothify:101 src/GIMP-Scripts/gs-glossytext:117
+#: src/GIMP-Scripts/gs-list-fonts:93 src/GIMP-Scripts/gs-list-gradients:94
+#: src/GIMP-Scripts/gs-list-patterns:94 src/GIMP-Scripts/gs-mosaic:107
+#: src/GIMP-Scripts/gs-oilify:98 src/GIMP-Scripts/gs-oldphoto:100
+#: src/GIMP-Scripts/gs-resize-with-cropping:102
+#: src/GIMP-Scripts/gs-test-gimp:96
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "For mer informasjon, se manualsiden (man-siden) for %s, les dokumentasjonen på %s, undersøk kildekoden på %s, eller spør din foretrukne LLM."
 
 #. TRANSLATORS: Error message when an option is given an invalid value:
 #. ${rawValue} = specified value
 #. ${optionName} = option name (e.g. -S|--font-size)
-#: src/GIMP-Scripts/gs-bumpmap:126 src/GIMP-Scripts/gs-caption:116
-#: src/GIMP-Scripts/gs-clothify:116 src/GIMP-Scripts/gs-glossytext:132
-#: src/GIMP-Scripts/gs-mosaic:122 src/GIMP-Scripts/gs-oilify:113
-#: src/GIMP-Scripts/gs-oldphoto:115
+#: src/GIMP-Scripts/gs-bumpmap:127 src/GIMP-Scripts/gs-caption:117
+#: src/GIMP-Scripts/gs-clothify:117 src/GIMP-Scripts/gs-glossytext:133
+#: src/GIMP-Scripts/gs-mosaic:123 src/GIMP-Scripts/gs-oilify:114
+#: src/GIMP-Scripts/gs-oldphoto:116
 #, sh-format
 msgid "ERROR: Invalid value ${rawValue} for ${optionName}!"
 msgstr "FEIL: Ugyldig verdi ${rawValue} for ${optionName}!"
 
 #. TRANSLATORS: Error message when installed Bash version is older than 4.2.
-#: src/GIMP-Scripts/gs-bumpmap:218 src/GIMP-Scripts/gs-caption:167
-#: src/GIMP-Scripts/gs-clothify:164 src/GIMP-Scripts/gs-glossytext:201
-#: src/GIMP-Scripts/gs-list-fonts:106 src/GIMP-Scripts/gs-list-gradients:106
-#: src/GIMP-Scripts/gs-list-patterns:106 src/GIMP-Scripts/gs-mosaic:188
-#: src/GIMP-Scripts/gs-oilify:152 src/GIMP-Scripts/gs-oldphoto:154
-#: src/GIMP-Scripts/gs-resize-with-cropping:114
-#: src/GIMP-Scripts/gs-test-gimp:108
+#: src/GIMP-Scripts/gs-bumpmap:219 src/GIMP-Scripts/gs-caption:168
+#: src/GIMP-Scripts/gs-clothify:165 src/GIMP-Scripts/gs-glossytext:202
+#: src/GIMP-Scripts/gs-list-fonts:106 src/GIMP-Scripts/gs-list-gradients:107
+#: src/GIMP-Scripts/gs-list-patterns:107 src/GIMP-Scripts/gs-mosaic:189
+#: src/GIMP-Scripts/gs-oilify:153 src/GIMP-Scripts/gs-oldphoto:155
+#: src/GIMP-Scripts/gs-resize-with-cropping:115
+#: src/GIMP-Scripts/gs-test-gimp:109
 msgid "ERROR: Bash 4.2 or higher is required!"
-msgstr "FEIL: Bash 4.2 eller nyere er påkrevd!"
+msgstr "FEIL: Bash 4.2 eller høyere er nødvendig!"
 
 #. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
 #. incompatible.
-#: src/GIMP-Scripts/gs-bumpmap:246 src/GIMP-Scripts/gs-caption:195
-#: src/GIMP-Scripts/gs-clothify:192 src/GIMP-Scripts/gs-glossytext:229
-#: src/GIMP-Scripts/gs-list-fonts:134 src/GIMP-Scripts/gs-list-gradients:134
-#: src/GIMP-Scripts/gs-list-patterns:134 src/GIMP-Scripts/gs-mosaic:216
-#: src/GIMP-Scripts/gs-oilify:180 src/GIMP-Scripts/gs-oldphoto:182
-#: src/GIMP-Scripts/gs-resize-with-cropping:142
-#: src/GIMP-Scripts/gs-test-gimp:136
+#: src/GIMP-Scripts/gs-bumpmap:247 src/GIMP-Scripts/gs-caption:196
+#: src/GIMP-Scripts/gs-clothify:193 src/GIMP-Scripts/gs-glossytext:230
+#: src/GIMP-Scripts/gs-list-fonts:134 src/GIMP-Scripts/gs-list-gradients:135
+#: src/GIMP-Scripts/gs-list-patterns:135 src/GIMP-Scripts/gs-mosaic:217
+#: src/GIMP-Scripts/gs-oilify:181 src/GIMP-Scripts/gs-oldphoto:183
+#: src/GIMP-Scripts/gs-resize-with-cropping:143
+#: src/GIMP-Scripts/gs-test-gimp:137
 msgid "ERROR: Enhanced/GNU getopt is required!"
-msgstr "FEIL: Utvidet/GNU-getopt er påkrevd!"
+msgstr "FEIL: Enhanced/GNU getopt er nødvendig!"
 
-#. TRANSLATORS: Error message when the specified input file does not exist:
+#. TRANSLATORS: Error message when the specified input file cannot be found:
 #. ${INPUT_FILENAME} = input file path
-#: src/GIMP-Scripts/gs-bumpmap:380 src/GIMP-Scripts/gs-clothify:275
-#: src/GIMP-Scripts/gs-mosaic:334 src/GIMP-Scripts/gs-oilify:240
-#: src/GIMP-Scripts/gs-oldphoto:252
-#: src/GIMP-Scripts/gs-resize-with-cropping:278
+#: src/GIMP-Scripts/gs-bumpmap:381 src/GIMP-Scripts/gs-clothify:276
+#: src/GIMP-Scripts/gs-mosaic:335 src/GIMP-Scripts/gs-oilify:241
+#: src/GIMP-Scripts/gs-oldphoto:253
+#: src/GIMP-Scripts/gs-resize-with-cropping:279
 #, sh-format
-msgid "ERROR: Input file ${INPUT_FILENAME} does not exist!"
-msgstr "FEIL: Inndatafilen ${INPUT_FILENAME} finnes ikke!"
+msgid "ERROR: Unable to find input file ${INPUT_FILENAME}!"
+msgstr "FEIL: Finner ikke inndatafilen ${INPUT_FILENAME}!"
 
 #. TRANSLATORS: Error message when GIMP is not installed, followed by
 #. OS-specific installation commands.
-#: src/GIMP-Scripts/gs-bumpmap:407 src/GIMP-Scripts/gs-caption:319
-#: src/GIMP-Scripts/gs-clothify:302 src/GIMP-Scripts/gs-glossytext:399
-#: src/GIMP-Scripts/gs-mosaic:361 src/GIMP-Scripts/gs-oilify:267
-#: src/GIMP-Scripts/gs-oldphoto:279 src/GIMP-Scripts/gs-test-gimp:234
+#: src/GIMP-Scripts/gs-bumpmap:408 src/GIMP-Scripts/gs-caption:320
+#: src/GIMP-Scripts/gs-clothify:303 src/GIMP-Scripts/gs-glossytext:400
+#: src/GIMP-Scripts/gs-mosaic:362 src/GIMP-Scripts/gs-oilify:268
+#: src/GIMP-Scripts/gs-oldphoto:280 src/GIMP-Scripts/gs-test-gimp:235
 msgid "ERROR: GIMP is not installed! Try:"
 msgstr "FEIL: GIMP er ikke installert! Prøv:"
 
 #. TRANSLATORS: Error message when the caption_width positional argument is
 #. not a positive integer.
-#: src/GIMP-Scripts/gs-caption:282
+#: src/GIMP-Scripts/gs-caption:283
 msgid "ERROR: Invalid caption width!"
 msgstr "FEIL: Ugyldig bredde for bildetekst!"
 
 #. TRANSLATORS: Error message when the caption_height positional argument is
 #. not a positive integer.
-#: src/GIMP-Scripts/gs-caption:291
+#: src/GIMP-Scripts/gs-caption:292
 msgid "ERROR: Invalid caption height!"
 msgstr "FEIL: Ugyldig høyde for bildetekst!"
 
+#. TRANSLATORS: Error message when the requested font is not available in GIMP:
+#. ${FONT_NAME} = requested font name
+#: src/GIMP-Scripts/gs-caption:349 src/GIMP-Scripts/gs-glossytext:433
+#, sh-format
+msgid "ERROR: Font \"${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!"
+msgstr "FEIL: Skrifttypen «${FONT_NAME}» er ikke tilgjengelig! Sjekk installerte skrifttyper med gs-list-fonts!"
+
 #. TRANSLATORS: Error message when GIMP did not produce the expected output file:
 #. ${OUTPUT_FILENAME} = output file path
-#: src/GIMP-Scripts/gs-clothify:433 src/GIMP-Scripts/gs-oldphoto:411
+#: src/GIMP-Scripts/gs-clothify:434 src/GIMP-Scripts/gs-oldphoto:412
 #, sh-format
 msgid "ERROR: ${OUTPUT_FILENAME} has not been produced. Something went wrong!"
 msgstr "FEIL: ${OUTPUT_FILENAME} ble ikke opprettet. Noe gikk galt!"
+
+#. TRANSLATORS: Error message when the requested gradient is not available in GIMP:
+#. ${gradientName} = requested gradient name
+#: src/GIMP-Scripts/gs-glossytext:437 src/GIMP-Scripts/gs-glossytext:441
+#, sh-format
+msgid "ERROR: Gradient \"${gradientName}\" is not available! Check installed gradients with gs-list-gradients!"
+msgstr "FEIL: Fargeovergangen «${gradientName}» er ikke tilgjengelig! Sjekk installerte fargeoverganger med gs-list-gradients!"
+
+#. TRANSLATORS: Error message when the requested pattern is not available in GIMP:
+#. ${patternName} = requested pattern name
+#: src/GIMP-Scripts/gs-glossytext:445 src/GIMP-Scripts/gs-glossytext:449
+#: src/GIMP-Scripts/gs-glossytext:453
+#, sh-format
+msgid "ERROR: Pattern \"${patternName}\" is not available! Check installed patterns with gs-list-patterns!"
+msgstr "FEIL: Mønsteret «${patternName}» er ikke tilgjengelig! Sjekk installerte mønstre med gs-list-patterns!"
 
 #. TRANSLATORS: Error message when Fontconfig (fc-list) is not installed,
 #. followed by OS-specific installation commands.
@@ -134,41 +153,41 @@ msgstr "FEIL: Fontconfig (fc-list) er ikke installert! Prøv:"
 
 #. TRANSLATORS: Error message when -A|--aspect has an invalid value:
 #. ${ASPECT} = specified aspect ratio string
-#: src/GIMP-Scripts/gs-resize-with-cropping:210
-#: src/GIMP-Scripts/gs-resize-with-cropping:218
-#: src/GIMP-Scripts/gs-resize-with-cropping:227
+#: src/GIMP-Scripts/gs-resize-with-cropping:211
+#: src/GIMP-Scripts/gs-resize-with-cropping:219
+#: src/GIMP-Scripts/gs-resize-with-cropping:228
 #, sh-format
-msgid "ERROR: Bad aspect specification: ${ASPECT}!"
-msgstr "FEIL: Ugyldig angivelse av sideforhold: ${ASPECT}!"
+msgid "ERROR: Invalid aspect specification ${ASPECT}!"
+msgstr "FEIL: Ugyldig angivelse av sideforhold ${ASPECT}!"
 
 #. TRANSLATORS: Error message when both -W|--width and -H|--height are passed.
-#: src/GIMP-Scripts/gs-resize-with-cropping:234
+#: src/GIMP-Scripts/gs-resize-with-cropping:235
 msgid "ERROR: -W|--width and -H|--height are mutually exclusive!"
 msgstr "FEIL: -W|--width og -H|--height utelukker hverandre!"
 
 #. TRANSLATORS: Error message when -W|--width is not a positive integer:
 #. ${NEW_WIDTH} = specified width value
-#: src/GIMP-Scripts/gs-resize-with-cropping:241
+#: src/GIMP-Scripts/gs-resize-with-cropping:242
 #, sh-format
 msgid "ERROR: Invalid width ${NEW_WIDTH}!"
 msgstr "FEIL: Ugyldig bredde ${NEW_WIDTH}!"
 
 #. TRANSLATORS: Error message when -H|--height is not a positive integer:
 #. ${NEW_HEIGHT} = specified height value
-#: src/GIMP-Scripts/gs-resize-with-cropping:248
+#: src/GIMP-Scripts/gs-resize-with-cropping:249
 #, sh-format
 msgid "ERROR: Invalid height ${NEW_HEIGHT}!"
 msgstr "FEIL: Ugyldig høyde ${NEW_HEIGHT}!"
 
 #. TRANSLATORS: Error message when GraphicsMagick is not installed, followed
 #. by OS-specific installation commands.
-#: src/GIMP-Scripts/gs-resize-with-cropping:259
+#: src/GIMP-Scripts/gs-resize-with-cropping:260
 msgid "ERROR: GraphicsMagick is not installed! Try:"
 msgstr "FEIL: GraphicsMagick er ikke installert! Prøv:"
 
 #. TRANSLATORS: Error message when GraphicsMagick cannot read image dimensions:
 #. ${INPUT_FILENAME} = input file path
-#: src/GIMP-Scripts/gs-resize-with-cropping:286
+#: src/GIMP-Scripts/gs-resize-with-cropping:287
 #, sh-format
 msgid "ERROR: Unable to determine dimensions of input file ${INPUT_FILENAME}!"
 msgstr "FEIL: Kunne ikke bestemme dimensjonene til inndatafilen ${INPUT_FILENAME}!"
@@ -176,7 +195,7 @@ msgstr "FEIL: Kunne ikke bestemme dimensjonene til inndatafilen ${INPUT_FILENAME
 #. TRANSLATORS: Verbose status line showing input image dimensions:
 #. ${inputWidth} = width in pixels, ${inputHeight} = height in pixels,
 #. ${inputAspectRatio} = computed aspect ratio
-#: src/GIMP-Scripts/gs-resize-with-cropping:300
+#: src/GIMP-Scripts/gs-resize-with-cropping:301
 #, sh-format
 msgid "Input: ${inputWidth}*${inputHeight} (${inputAspectRatio})"
 msgstr "Inndata: ${inputWidth}*${inputHeight} (${inputAspectRatio})"
@@ -184,49 +203,33 @@ msgstr "Inndata: ${inputWidth}*${inputHeight} (${inputAspectRatio})"
 #. TRANSLATORS: Verbose status line showing crop dimensions and offsets:
 #. ${croppedInputWidth} = cropped width, ${croppedInputHeight} = cropped height,
 #. ${cx} = X offset, ${cy} = Y offset, ${outputAspectRatio} = target aspect ratio
-#: src/GIMP-Scripts/gs-resize-with-cropping:319
+#: src/GIMP-Scripts/gs-resize-with-cropping:320
 #, sh-format
-msgid ""
-"Crop: ${croppedInputWidth}*${croppedInputHeight} [cx=${cx} cy=${cy}] "
-"(${outputAspectRatio}:1)"
-msgstr ""
-"Beskjæring: ${croppedInputWidth}*${croppedInputHeight} [cx=${cx} cy=${cy}] "
-"(${outputAspectRatio}:1)"
+msgid "Crop: ${croppedInputWidth}*${croppedInputHeight} [cx=${cx} cy=${cy}] (${outputAspectRatio}:1)"
+msgstr "Beskjæring: ${croppedInputWidth}*${croppedInputHeight} [cx=${cx} cy=${cy}] (${outputAspectRatio}:1)"
 
 #. TRANSLATORS: Verbose status line showing final output dimensions:
 #. ${NEW_WIDTH} = output width, ${NEW_HEIGHT} = output height,
 #. ${outputAspectRatio} = target aspect ratio
-#: src/GIMP-Scripts/gs-resize-with-cropping:339
+#: src/GIMP-Scripts/gs-resize-with-cropping:340
 #, sh-format
 msgid "Resize: ${NEW_WIDTH}*${NEW_HEIGHT} (${outputAspectRatio}:1)"
 msgstr "Skalering: ${NEW_WIDTH}*${NEW_HEIGHT} (${outputAspectRatio}:1)"
 
 #. TRANSLATORS: Prefix before GraphicsMagick identify output in verbose mode.
-#: src/GIMP-Scripts/gs-resize-with-cropping:369
-msgid "Done: "
-msgstr "Ferdig: "
+#: src/GIMP-Scripts/gs-resize-with-cropping:370
+msgid "Done:"
+msgstr "Ferdig:"
 
 #. TRANSLATORS: Error message when the GIMP3_DIRECTORY environment variable
 #. is not set.
-#: src/GIMP-Scripts/gs-test-gimp:180
+#: src/GIMP-Scripts/gs-test-gimp:181
 msgid "ERROR: Environment variable GIMP3_DIRECTORY is not defined!"
 msgstr "FEIL: Miljøvariabelen GIMP3_DIRECTORY er ikke definert!"
 
 #. TRANSLATORS: Status message when creating a new GIMP configuration directory:
 #. ${GIMP3_DIRECTORY} = target directory path
-#: src/GIMP-Scripts/gs-test-gimp:190
+#: src/GIMP-Scripts/gs-test-gimp:191
 #, sh-format
 msgid "Creating GIMP directory ${GIMP3_DIRECTORY} ..."
 msgstr "Oppretter GIMP-katalogen ${GIMP3_DIRECTORY} ..."
-
-#, sh-format
-msgid "ERROR: Font \"${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!"
-msgstr "FEIL: Skrifttypen «${FONT_NAME}» er ikke tilgjengelig! Sjekk installerte skrifttyper med gs-list-fonts!"
-
-#, sh-format
-msgid "ERROR: Gradient \"${gradientName}\" is not available! Check installed gradients with gs-list-gradients!"
-msgstr "FEIL: Fargeovergangen «${gradientName}» er ikke tilgjengelig! Sjekk installerte fargeoverganger med gs-list-gradients!"
-
-#, sh-format
-msgid "ERROR: Pattern \"${patternName}\" is not available! Check installed patterns with gs-list-patterns!"
-msgstr "FEIL: Mønsteret «${patternName}» er ikke tilgjengelig! Sjekk installerte mønstre med gs-list-patterns!"

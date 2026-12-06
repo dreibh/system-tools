@@ -29,12 +29,12 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.1.0\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-11-15 11:34+0100\n"
-"PO-Revision-Date: 2026-16-05 14:36+0200\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:43+0100\n"
 "Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Language-Team: Norwegian Bokmål\n"
 "Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,27 +43,39 @@ msgstr ""
 "X-Language: nb\n"
 "X-Source-Language: en_GB\n"
 
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Random-Sleep/random-sleep.cc:122
+msgid "LTR"
+msgstr "LTR"
+
 #. TRANSLATORS: Command-line syntax message prefix:
 #. "Usage: <program> [options]".
-#: src/Random-Sleep/random-sleep.cc:95
+#: src/Random-Sleep/random-sleep.cc:141
 msgid "Usage:"
 msgstr "Bruk:"
 
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/Random-Sleep/random-sleep.cc:153
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "For mer informasjon, se manualsiden (man-siden) for {0}, les dokumentasjonen på {1}, undersøk kildekoden på {2}, eller spør din foretrukne LLM."
+
 #. TRANSLATORS: Error message when min_delay or max_delay are negative,
 #. non-numeric, or min_delay > max_delay.
-#: src/Random-Sleep/random-sleep.cc:200
+#: src/Random-Sleep/random-sleep.cc:249
 msgid "ERROR: Invalid min_delay/max_delay!"
 msgstr "FEIL: Ugyldig min_delay/max_delay!"
 
 #. TRANSLATORS: Verbose status message before entering sleep:
 #. {0:1.6f} = sleep duration in seconds (fractional floating point)
-#: src/Random-Sleep/random-sleep.cc:224
+#: src/Random-Sleep/random-sleep.cc:270
 #, no-c-format, c++-format
 msgid "Sleeping for {0:1.6f} s ..."
 msgstr "Sover {0:1.6f} s ..."
 
 #. TRANSLATORS: Verbose status message displayed after sleep duration
 #. completes.
-#: src/Random-Sleep/random-sleep.cc:233
+#: src/Random-Sleep/random-sleep.cc:285
 msgid "Woke up!"
 msgstr "Våknet!"
