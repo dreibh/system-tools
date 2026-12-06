@@ -2,7 +2,7 @@
 #         ____            _                     _____           _
 #        / ___| _   _ ___| |_ ___ _ __ ___     |_   _|__   ___ | |___
 #        \___ \| | | / __| __/ _ \ '_ ` _ \ _____| |/ _ \ / _ \| / __|
-#         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ \
+#         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ |
 #        |____/ \__, |___/\__\___|_| |_| |_|     |_|\___/ \___/|_|___/
 #               |___/
 #                             --- System-Tools ---
@@ -29,12 +29,12 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: td-system-tools 2.7.15\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
 "Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
-"POT-Creation-Date: 2026-11-26 13:55+0100\n"
-"PO-Revision-Date: 2026-11-26 15:14+0100\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:34+0100\n"
 "Last-Translator: Thomas Dreibholz <dreibh@simula.no>\n"
-"Language-Team: none\n"
+"Language-Team: German\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,66 +43,116 @@ msgstr ""
 "X-Language: de\n"
 "X-Source-Language: en_GB\n"
 
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/X509/check-certificate:71
 msgid "LTR"
 msgstr "LTR"
 
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/X509/check-certificate:80
 msgid "Usage:"
 msgstr "Aufruf:"
 
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/X509/check-certificate:97
+#, c-format
 msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
 msgstr "Weitere Informationen finden Sie in der Handbuchseite (Manpage) zu %s, in der Dokumentation unter %s, im Quellcode unter %s oder bei Ihrem bevorzugten LLM."
 
+#. TRANSLATORS: Error message when installed Bash version is older than 4.4.
+#: src/X509/check-certificate:171
 msgid "ERROR: Bash 4.4 or higher is required!"
 msgstr "FEHLER: Bash 4.4 oder höher ist erforderlich!"
 
+#. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+#. incompatible.
+#: src/X509/check-certificate:204
 msgid "ERROR: Enhanced/GNU getopt is required!"
 msgstr "FEHLER: Enhanced/GNU getopt ist erforderlich!"
 
+#. TRANSLATORS: Error message when OpenSSL is not installed.
+#: src/X509/check-certificate:294
 msgid "ERROR: OpenSSL is not installed!"
 msgstr "FEHLER: OpenSSL ist nicht installiert!"
 
+#. TRANSLATORS: Error message when view-certificate utility is not installed.
+#: src/X509/check-certificate:304
 msgid "ERROR: view-certificate is not installed!"
 msgstr "FEHLER: view-certificate ist nicht installiert!"
 
+#. TRANSLATORS: Error message when extract-pem utility is not installed.
+#: src/X509/check-certificate:313
 msgid "ERROR: extract-pem is not installed!"
 msgstr "FEHLER: extract-pem ist nicht installiert!"
 
+#. TRANSLATORS: Error message when CA certificate file cannot be found:
+#. ${CA_FILE} = CA certificate file path
+#: src/X509/check-certificate:333
 #, sh-format
 msgid "ERROR: Unable to find CA certificate file ${CA_FILE}!"
 msgstr "FEHLER: CA-Zertifikatsdatei ${CA_FILE} wurde nicht gefunden!"
 
+#. TRANSLATORS: Error message when CRL file cannot be found:
+#. ${CRL} = CRL file path
+#: src/X509/check-certificate:349
 #, sh-format
 msgid "ERROR: Unable to find CRL file ${CRL}!"
 msgstr "FEHLER: CRL-Datei ${CRL} wurde nicht gefunden!"
 
+#. TRANSLATORS: Error message when '-' (standard input) is passed more than once.
+#: src/X509/check-certificate:375
 msgid "ERROR: Standard input (-) can only be read once!"
 msgstr "FEHLER: Die Standardeingabe (-) kann nur einmal gelesen werden!"
 
+#. TRANSLATORS: Error message when certificate file cannot be found:
+#. ${CERTIFICATE_FILE} = certificate file path
+#: src/X509/check-certificate:392
 #, sh-format
 msgid "ERROR: Unable to find certificate file ${CERTIFICATE_FILE}!"
 msgstr "FEHLER: Zertifikatsdatei ${CERTIFICATE_FILE} wurde nicht gefunden!"
 
+#. TRANSLATORS: Status header when starting verification of a certificate against a CA:
+#. ${CERTIFICATE_FILE} = certificate file path, ${CA_FILE} = CA certificate file path
+#: src/X509/check-certificate:419
 #, sh-format
 msgid "Verifying ${CERTIFICATE_FILE} with CA ${CA_FILE} ..."
 msgstr "Verifiziere ${CERTIFICATE_FILE} gegen CA ${CA_FILE} ..."
 
+#. TRANSLATORS: Warning printed when the certificate file and CA file are identical.
+#: src/X509/check-certificate:422
 msgid "WARNING: Only checking self-signature!"
 msgstr "WARNUNG: Es wird nur die Selbstsignatur überprüft!"
 
+#. TRANSLATORS: Verification status indicator for a passed check.
+#: src/X509/check-certificate:437 src/X509/check-certificate:487
+#: src/X509/check-certificate:644
 msgid "✓OKAY"
 msgstr "✓IN ORDNUNG"
 
+#. TRANSLATORS: Verification status indicator for a failed check.
+#: src/X509/check-certificate:441 src/X509/check-certificate:496
+#: src/X509/check-certificate:654
 msgid "❌FAILED!"
 msgstr "❌FEHLGESCHLAGEN!"
 
+#. TRANSLATORS: Informational notice when OpenSSL is not installed on the system.
+#: src/X509/check-certificate:448
 msgid "(OpenSSL is not installed)"
 msgstr "(OpenSSL ist nicht installiert)"
 
+#. TRANSLATORS: Informational notice when GnuTLS CertTool is not installed on the system.
+#: src/X509/check-certificate:524
 msgid "(GnuTLS CertTool is not installed)"
 msgstr "(GnuTLS CertTool ist nicht installiert)"
 
+#. TRANSLATORS: Informational notice when Mozilla NSS CertUtil/CrlUtil is not installed.
+#: src/X509/check-certificate:670
 msgid "(NSS CertUtil is not installed)"
 msgstr "(NSS CertUtil ist nicht installiert)"
 
+#. TRANSLATORS: Final error banner printed when one or more certificate verifications fail.
+#: src/X509/check-certificate:679
 msgid "CERTIFICATE VERIFICATIONS FAILED!"
 msgstr "ZERTIFIKATSVERIFIZIERUNG FEHLGESCHLAGEN!"
