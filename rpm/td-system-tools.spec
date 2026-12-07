@@ -379,7 +379,9 @@ console with options for indentation, centering, and separators, as well
 as size/length/width information.
 
 %files print-utf8 -f print-utf8.lang
+%{_bindir}/cls
 %{_bindir}/print-utf8
+%{_mandir}/man1/cls.1*
 %{_mandir}/man1/print-utf8.1*
 %{_datadir}/bash-completion/completions/print-utf8
 

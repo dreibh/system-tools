@@ -1,3 +1,4 @@
 usr/bin/print-utf8
+usr/bin/cls
 usr/share/bash-completion/completions/print-utf8
 usr/share/locale/*/LC_MESSAGES/print-utf8.mo
