@@ -2,7 +2,7 @@
 .\"         ____            _                     _____           _
 .\"        / ___| _   _ ___| |_ ___ _ __ ___     |_   _|__   ___ | |___
 .\"        \___ \| | | / __| __/ _ \ '_ ` _ \ _____| |/ _ \ / _ \| / __|
-.\"         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ \
+.\"         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ |
 .\"        |____/ \__, |___/\__\___|_| |_| |_|     |_|\___/ \___/|_|___/
 .\"               |___/
 .\"                             --- System-Tools ---
@@ -28,18 +28,27 @@
 .\" Contact: thomas.dreibholz@gmail.com
 .\"
 .\" ###### Setup ############################################################
-.Dd November 18, 2025
-.Dt cls 1
-.Os cls
+.Dd December 7, 2026
+.Dt CLS 1
+.Os
 .\" ###### Name #############################################################
 .Sh NAME
 .Nm cls
-.Nd Clear screen and reset terminal
+.Nd clear screen and reset terminal
 .\" ###### Synopsis #########################################################
 .Sh SYNOPSIS
 .Nm cls
 .\" ###### Description ######################################################
 .Sh DESCRIPTION
 .Nm cls
-clears the screen and resets the terminal by printing the corresponding ANSI
-control sequences.
+resets the terminal attributes (or console mode on Windows) to sane defaults
+and clears the screen by printing the corresponding ANSI control sequences.
+.\" ###### See Also #########################################################
+.Sh SEE ALSO
+.Xr clear 1 ,
+.Xr print-utf8 1 ,
+.Xr reset 1
+.\" ###### Authors ##########################################################
+.Sh AUTHORS
+.An Thomas Dreibholz Aq Mt thomas.dreibholz@gmail.com
+.Lk https://www.nntb.no/~dreibh/system-tools/ "System-Tools"

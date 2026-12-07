@@ -32,9 +32,6 @@
 #### PROGRAMS                                                            ####
 #############################################################################
 
-INSTALL(PROGRAMS    cls   DESTINATION ${CMAKE_INSTALL_BINDIR})
-INSTALL(FILES       cls.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
-
 INSTALL(PROGRAMS    compresspdf   DESTINATION ${CMAKE_INSTALL_BINDIR})
 INSTALL(FILES       compresspdf.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 

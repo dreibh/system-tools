@@ -59,6 +59,11 @@ INSTALL(FILES              print-utf8.bash-completion
         RENAME             print-utf8)
 
 
+ADD_EXECUTABLE(cls cls.c)
+install(TARGETS cls   DESTINATION ${CMAKE_INSTALL_BINDIR})
+INSTALL(FILES   cls.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
+
+
 #############################################################################
 #### TESTING                                                             ####
 #############################################################################
