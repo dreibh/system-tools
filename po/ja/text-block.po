@@ -1,0 +1,247 @@
+# ==========================================================================
+#         ____            _                     _____           _
+#        / ___| _   _ ___| |_ ___ _ __ ___     |_   _|__   ___ | |___
+#        \___ \| | | / __| __/ _ \ '_ ` _ \ _____| |/ _ \ / _ \| / __|
+#         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ |
+#        |____/ \__, |___/\__\___|_| |_| |_|     |_|\___/ \___/|_|___/
+#               |___/
+#                             --- System-Tools ---
+#                  https://www.nntb.no/~dreibh/system-tools/
+# ==========================================================================
+#
+# Text-Block
+# Copyright (C) 2024-2026 by Thomas Dreibholz
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+# Contact: thomas.dreibholz@gmail.com
+#
+# NOTE: This catalog was automatically generated/translated with AI assistance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 19:35+0100\n"
+"Last-Translator: AI Translation <ai@noreply.localhost>\n"
+"Language-Team: Japanese\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Language: ja\n"
+"X-Source-Language: en_GB\n"
+
+#. TRANSLATORS: Error message when closing output file fails:
+#. {0} = output file path
+#. {1} = system error message
+#: src/Text-Block/text-block.cc:443
+#, no-c-format, c++-format
+msgid "ERROR: Unable to close output file {0}: {1}!"
+msgstr "エラー：出力ファイル {0} を閉じられません：{1}！"
+
+#. TRANSLATORS: Warning message when restoring file permissions
+#. fails:
+#. {0} = input file path
+#. {1} = system error message
+#: src/Text-Block/text-block.cc:463 src/Text-Block/text-block.cc:480
+#, no-c-format, c++-format
+msgid "WARNING: Unable to restore file permissions for {0}: {1}!"
+msgstr "警告：{0} のファイルパーミッションを復元できません：{1}！"
+
+#. TRANSLATORS: Error message when renaming temporary file to
+#. target input file name fails:
+#. {0} = temporary file path
+#. {1} = target input file path
+#. {2} = system error message
+#: src/Text-Block/text-block.cc:498
+#, no-c-format, c++-format
+msgid "ERROR: Unable to change name of temporary output file from {0} to {1}: {2}!"
+msgstr "エラー：一時出力ファイルの名前を {0} から {1} に変更できません：{2}！"
+
+#. TRANSLATORS: Error message when deleting broken output file
+#. fails:
+#. {0} = broken file path
+#. {1} = system error message
+#: src/Text-Block/text-block.cc:515
+#, no-c-format, c++-format
+msgid "ERROR: Unable to delete broken output file {0}: {1}!"
+msgstr "エラー：破損した出力ファイル {0} を削除できません：{1}！"
+
+#. TRANSLATORS: Error message when writing to output file fails:
+#. {0} = output file path
+#. {1} = system error message
+#: src/Text-Block/text-block.cc:530 src/Text-Block/text-block.cc:554
+#, no-c-format, c++-format
+msgid "ERROR: Unable to write to output file {0}: {1}!"
+msgstr "エラー：出力ファイル {0} に書き込めません：{1}！"
+
+#. TRANSLATORS: Error message when reading from input file fails:
+#. {0} = system error message
+#: src/Text-Block/text-block.cc:576 src/Text-Block/text-block.cc:609
+#: src/Text-Block/text-block.cc:880 src/Text-Block/text-block.cc:1045
+#, no-c-format, c++-format
+msgid "ERROR: Read error: {0}!"
+msgstr "エラー：読み込みエラー：{0}！"
+
+#. TRANSLATORS: Error message when resolving canonical path of input
+#. file fails during in-place update:
+#. {0} = input file path
+#. {1} = system error message
+#: src/Text-Block/text-block.cc:746
+#, no-c-format, c++-format
+msgid "ERROR: Unable to resolve absolute path for input file {0}: {1}!"
+msgstr "エラー：入力ファイル {0} の絶対パスを解決できません：{1}！"
+
+#. TRANSLATORS: Error message when opening input file fails:
+#. {0} = input file path
+#. {1} = system error message
+#: src/Text-Block/text-block.cc:760
+#, no-c-format, c++-format
+msgid "ERROR: Unable to open input file {0}: {1}!"
+msgstr "エラー：入力ファイル {0} を開けません：{1}！"
+
+#. TRANSLATORS: Warning message when line selection range is empty or
+#. inverted (start line exceeds end line):
+#. {0} = start line number
+#. {1} = end line number
+#: src/Text-Block/text-block.cc:789
+#, no-c-format, c++-format
+msgid "WARNING: Line selection range ({0} — {1}) is not useful. Input file too short?"
+msgstr "警告：行選択範囲 ({0} — {1}) が適切ではありません。入力ファイルが短すぎませんか？"
+
+#. TRANSLATORS: Error message when negative line offset is used
+#. without a file input source.
+#: src/Text-Block/text-block.cc:797
+msgid "ERROR: Select from end of file (negative line number) is only possible with input file!"
+msgstr "エラー：ファイル末尾からの選択（負の行番号）は入力ファイル指定時のみ可能です！"
+
+#. TRANSLATORS: Error message when in-place update is requested
+#. without specifying an input file.
+#: src/Text-Block/text-block.cc:803
+msgid "ERROR: In-place update (-p|--in-place) requires an input file (-i|--input)!"
+msgstr "エラー：インプレース更新 (-p|--in-place) には入力ファイル (-i|--input) が必要です！"
+
+#. TRANSLATORS: Error message when in-place update and output file
+#. are specified simultaneously.
+#: src/Text-Block/text-block.cc:817
+msgid "ERROR: In-place update (-p|--in-place) and output file (-o|--output) are mutually exclusive!"
+msgstr "エラー：インプレース更新 (-p|--in-place) と出力ファイル (-o|--output) は同時に指定できません！"
+
+#. TRANSLATORS: Error message when opening or creating output file
+#. fails:
+#. {0} = output file path
+#. {1} = system error message
+#: src/Text-Block/text-block.cc:836
+#, no-c-format, c++-format
+msgid "ERROR: Unable to create output file {0}: {1}!"
+msgstr "エラー：出力ファイル {0} を作成できません：{1}！"
+
+#. TRANSLATORS: Error message when reading insert content from stdin
+#. while main input is also stdin.
+#: src/Text-Block/text-block.cc:855
+msgid "ERROR: Insert from standard input requires an input file!"
+msgstr "エラー：標準入力からの挿入には入力ファイルが必要です！"
+
+#. TRANSLATORS: Error message when buffering standard input for
+#. insertion fails:
+#. {0} = system error message
+#: src/Text-Block/text-block.cc:867
+#, no-c-format, c++-format
+msgid "ERROR: Unable to buffer standard input for insertion: {0}!"
+msgstr "エラー：挿入用の標準入力をバッファリングできません：{0}！"
+
+#. TRANSLATORS: Error message when opening insert file fails:
+#. {0} = insert file path
+#. {1} = system error message
+#: src/Text-Block/text-block.cc:896
+#, no-c-format, c++-format
+msgid "ERROR: Unable to open insert file {0}: {1}!"
+msgstr "エラー：挿入ファイル {0} を開けません：{1}！"
+
+#. TRANSLATORS: Error message when an insert or replace mode is
+#. selected but no insert file was provided.
+#: src/Text-Block/text-block.cc:914
+msgid "ERROR: No insert file provided!"
+msgstr "エラー：挿入ファイルが指定されていません！"
+
+#. TRANSLATORS: Error message when the number of performed actions is
+#. outside of configured min/max limits.
+#: src/Text-Block/text-block.cc:1061
+msgid "ERROR: Number of actions outside of set limits (-m|--min-actions, -M|--max-actions)!"
+msgstr "エラー：アクション数が設定された制限 (-m|--min-actions, -M|--max-actions) の範囲外です！"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Text-Block/text-block.cc:1095
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Text-Block/text-block.cc:1114
+msgid "Usage:"
+msgstr "使用法："
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/Text-Block/text-block.cc:1176
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "詳細は {0} のマニュアルページ (man page) を参照するか、{1} のドキュメントを読むか、{2} のソースコードを調べるか、お好みの LLM に相談してください。"
+
+#. TRANSLATORS: Error message when -m|--min-actions or -M|--max-actions
+#. has an invalid value or min_actions exceeds max_actions.
+#: src/Text-Block/text-block.cc:1365 src/Text-Block/text-block.cc:1373
+#: src/Text-Block/text-block.cc:1487
+msgid "ERROR: Invalid min/max settings (-m|--min-actions, -M|--max-actions)!"
+msgstr "エラー：最小/最大設定 (-m|--min-actions, -M|--max-actions) が無効です！"
+
+#. TRANSLATORS: Error message when line selection (-s|--select)
+#. is missing the to_line parameter.
+#: src/Text-Block/text-block.cc:1388
+msgid "ERROR: Too few arguments for line selection (-s|--select)!"
+msgstr "エラー：行選択 (-s|--select) の引数が少なすぎます！"
+
+#. TRANSLATORS: Error message when format string for line
+#. numbering contains invalid characters.
+#: src/Text-Block/text-block.cc:1421
+msgid "ERROR: Invalid value for enumeration format (--enumerate-format)!"
+msgstr "エラー：連番フォーマット (--enumerate-format) の値が無効です！"
+
+#. TRANSLATORS: Error message when --highlight-param|--highlight-params is given
+#. fewer than the required 6 arguments.
+#: src/Text-Block/text-block.cc:1463
+msgid "ERROR: Too few arguments for highlight parameters (--highlight-param|--highlight-params)!"
+msgstr "エラー：ハイライトパラメーター (--highlight-param|--highlight-params) の引数が少なすぎます！"
+
+#. TRANSLATORS: Error message when line selection and tag matching
+#. options are specified together.
+#: src/Text-Block/text-block.cc:1500
+msgid "ERROR: Line selection (-s|--select) and tags (-b|--begin-tag, -e|--end-tag, -t|--tag) are mutually exclusive!"
+msgstr "エラー：行選択 (-s|--select) とタグ (-b|--begin-tag, -e|--end-tag, -t|--tag) は同時に指定できません！"
+
+#. TRANSLATORS: Warning message when begin/end tags are provided
+#. in modes that do not support tags (Cat, Discard, Enumerate).
+#: src/Text-Block/text-block.cc:1511
+msgid "WARNING: Begin/end tags (-b|--begin-tag, -e|--end-tag, -t|--tag) have no effect for Cat, Discard, or Enumerate!"
+msgstr "警告：開始/終了タグ (-b|--begin-tag, -e|--end-tag, -t|--tag) は Cat、Discard、Enumerate モードでは効果がありません！"
+
+#. TRANSLATORS: Warning message when identical begin/end tags
+#. are used with excluded tags in Extract, Remove, or Replace
+#. mode.
+#: src/Text-Block/text-block.cc:1524
+msgid "WARNING: Identical begin/end tags (-t|--tag) with excluded tags (-x|--exclude-tags) are not useful for Extract, Remove, or Replace!"
+msgstr "警告：除外タグ (-x|--exclude-tags) と同一の開始/終了タグ (-t|--tag) は Extract、Remove、Replace モードでは意味がありません！"

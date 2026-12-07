@@ -29,46 +29,58 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.2.5\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-07-24 22:02+0200\n"
-"PO-Revision-Date: 2026-07-05 17:57+0200\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:43+0100\n"
 "Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Language-Team: Norwegian Bokmål\n"
 "Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Language: nb\n"
+"X-Source-Language: en_GB\n"
 
-#: src/Unix-Timestamp/unixts2time.c:111
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Unix-Timestamp/unixts2time.cc:364
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Unix-Timestamp/unixts2time.cc:383
 msgid "Usage:"
 msgstr "Bruk:"
 
-#: src/Unix-Timestamp/unixts2time.c:205
-msgid "clock_gettime() failed"
-msgstr "clock_gettime() mislyktes"
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/Unix-Timestamp/unixts2time.cc:399
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "For mer informasjon, se manualsiden (man-siden) for {0}, les dokumentasjonen på {1}, undersøk kildekoden på {2}, eller spør din foretrukne LLM."
 
-#: src/Unix-Timestamp/unixts2time.c:261
+#. TRANSLATORS: Error message when input timestamp string is invalid.
+#: src/Unix-Timestamp/unixts2time.cc:536 src/Unix-Timestamp/unixts2time.cc:546
+#: src/Unix-Timestamp/unixts2time.cc:563
 msgid "ERROR: Invalid Unix timestamp!"
 msgstr "FEIL: Ugyldig Unix-tidsstempel!"
 
-#: src/Unix-Timestamp/unixts2time.c:280
-msgid "ERROR: gmtime() failed!"
-msgstr "FEIL: gmtime() mislyktes!"
+#. TRANSLATORS: Error message when date/time formatting with strftime() fails:
+#. {0} = time format template
+#: src/Unix-Timestamp/unixts2time.cc:583 src/Unix-Timestamp/unixts2time.cc:593
+#: src/Unix-Timestamp/unixts2time.cc:627 src/Unix-Timestamp/unixts2time.cc:638
+#, no-c-format, c++-format
+msgid "ERROR: strftime() with format template \"{0}\" failed!"
+msgstr "FEIL: strftime() med formatmalen «{0}» mislyktes!"
 
-#: src/Unix-Timestamp/unixts2time.c:297
-#, c-format
-msgid "ERROR: malloc() failed: %s!"
-msgstr "FEIL: malloc() mislyktes: %s!"
-
-#: src/Unix-Timestamp/unixts2time.c:303 src/Unix-Timestamp/unixts2time.c:313
-#: src/Unix-Timestamp/unixts2time.c:339 src/Unix-Timestamp/unixts2time.c:348
-#, c-format
-msgid "ERROR: strftime() with format template \"%s\" failed!"
-msgstr "FEIL: strftime() med formatmalen «%s» mislyktes!"
-
-#: src/Unix-Timestamp/unixts2time.c:365
-#, c-format
-msgid "%s%s%s%s is %lld (0x%llx) %s since the Unix Epoch"
-msgstr "%s%s%s%s er %lld (0x%llx) %s siden Unix-epoken"
+#. TRANSLATORS: Human-readable timestamp conversion output:
+#. {0} = formatted date/time string
+#. {1} = decimal timestamp value
+#. {2} = hexadecimal timestamp value (with 0x prefix)
+#. {3} = time unit (e.g. s, ms, µs, ns)
+#: src/Unix-Timestamp/unixts2time.cc:658
+#, no-c-format, c++-format
+msgid "{0} is {1} ({2}) {3} since the Unix Epoch"
+msgstr "{0} er {1} ({2}) {3} siden Unix-epoken"

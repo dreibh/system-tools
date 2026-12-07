@@ -1,0 +1,239 @@
+# Chinese (Simplified) translation for td-system-tools (gimp-scripts).
+# Copyright (C) 2013-2026 by Thomas Dreibholz
+# This file is distributed under the same license as the td-system-tools package.
+# AI Translation <ai@noreply.localhost>, 2026.
+#
+# NOTE: This catalog was automatically generated/translated with AI assistance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 16:48+0100\n"
+"Last-Translator: AI Translation <ai@noreply.localhost>\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Language: zh\n"
+"X-Source-Language: en_GB\n"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/GIMP-Scripts/gs-bumpmap:71 src/GIMP-Scripts/gs-caption:71
+#: src/GIMP-Scripts/gs-clothify:71 src/GIMP-Scripts/gs-glossytext:75
+#: src/GIMP-Scripts/gs-list-fonts:71 src/GIMP-Scripts/gs-list-gradients:71
+#: src/GIMP-Scripts/gs-list-patterns:71 src/GIMP-Scripts/gs-mosaic:71
+#: src/GIMP-Scripts/gs-oilify:71 src/GIMP-Scripts/gs-oldphoto:71
+#: src/GIMP-Scripts/gs-resize-with-cropping:71 src/GIMP-Scripts/gs-test-gimp:71
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/GIMP-Scripts/gs-bumpmap:80 src/GIMP-Scripts/gs-caption:80
+#: src/GIMP-Scripts/gs-clothify:80 src/GIMP-Scripts/gs-glossytext:84
+#: src/GIMP-Scripts/gs-list-fonts:80 src/GIMP-Scripts/gs-list-gradients:80
+#: src/GIMP-Scripts/gs-list-patterns:80 src/GIMP-Scripts/gs-mosaic:80
+#: src/GIMP-Scripts/gs-oilify:80 src/GIMP-Scripts/gs-oldphoto:80
+#: src/GIMP-Scripts/gs-resize-with-cropping:80 src/GIMP-Scripts/gs-test-gimp:80
+msgid "Usage:"
+msgstr "用法："
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/GIMP-Scripts/gs-bumpmap:111 src/GIMP-Scripts/gs-caption:101
+#: src/GIMP-Scripts/gs-clothify:101 src/GIMP-Scripts/gs-glossytext:117
+#: src/GIMP-Scripts/gs-list-fonts:93 src/GIMP-Scripts/gs-list-gradients:94
+#: src/GIMP-Scripts/gs-list-patterns:94 src/GIMP-Scripts/gs-mosaic:107
+#: src/GIMP-Scripts/gs-oilify:98 src/GIMP-Scripts/gs-oldphoto:100
+#: src/GIMP-Scripts/gs-resize-with-cropping:102
+#: src/GIMP-Scripts/gs-test-gimp:96
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "欲了解更多信息，请参阅 %s 的手册页 (man page)、阅读 %s 处的文档、查看 %s 处的源代码，或咨询您偏好的大语言模型 (LLM)。"
+
+#. TRANSLATORS: Error message when an option is given an invalid value:
+#. ${rawValue} = specified value
+#. ${optionName} = option name (e.g. -S|--font-size)
+#: src/GIMP-Scripts/gs-bumpmap:127 src/GIMP-Scripts/gs-caption:117
+#: src/GIMP-Scripts/gs-clothify:117 src/GIMP-Scripts/gs-glossytext:133
+#: src/GIMP-Scripts/gs-mosaic:123 src/GIMP-Scripts/gs-oilify:114
+#: src/GIMP-Scripts/gs-oldphoto:116
+#, sh-format
+msgid "ERROR: Invalid value ${rawValue} for ${optionName}!"
+msgstr "错误：选项 ${optionName} 的值 ${rawValue} 无效！"
+
+#. TRANSLATORS: Error message when installed Bash version is older than 4.2.
+#: src/GIMP-Scripts/gs-bumpmap:219 src/GIMP-Scripts/gs-caption:168
+#: src/GIMP-Scripts/gs-clothify:165 src/GIMP-Scripts/gs-glossytext:202
+#: src/GIMP-Scripts/gs-list-fonts:106 src/GIMP-Scripts/gs-list-gradients:107
+#: src/GIMP-Scripts/gs-list-patterns:107 src/GIMP-Scripts/gs-mosaic:189
+#: src/GIMP-Scripts/gs-oilify:153 src/GIMP-Scripts/gs-oldphoto:155
+#: src/GIMP-Scripts/gs-resize-with-cropping:115
+#: src/GIMP-Scripts/gs-test-gimp:109
+msgid "ERROR: Bash 4.2 or higher is required!"
+msgstr "错误：需要 Bash 4.2 或更高版本！"
+
+#. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+#. incompatible.
+#: src/GIMP-Scripts/gs-bumpmap:247 src/GIMP-Scripts/gs-caption:196
+#: src/GIMP-Scripts/gs-clothify:193 src/GIMP-Scripts/gs-glossytext:230
+#: src/GIMP-Scripts/gs-list-fonts:134 src/GIMP-Scripts/gs-list-gradients:135
+#: src/GIMP-Scripts/gs-list-patterns:135 src/GIMP-Scripts/gs-mosaic:217
+#: src/GIMP-Scripts/gs-oilify:181 src/GIMP-Scripts/gs-oldphoto:183
+#: src/GIMP-Scripts/gs-resize-with-cropping:143
+#: src/GIMP-Scripts/gs-test-gimp:137
+msgid "ERROR: Enhanced/GNU getopt is required!"
+msgstr "错误：需要 Enhanced/GNU getopt！"
+
+#. TRANSLATORS: Error message when the specified input file cannot be found:
+#. ${INPUT_FILENAME} = input file path
+#: src/GIMP-Scripts/gs-bumpmap:381 src/GIMP-Scripts/gs-clothify:276
+#: src/GIMP-Scripts/gs-mosaic:335 src/GIMP-Scripts/gs-oilify:241
+#: src/GIMP-Scripts/gs-oldphoto:253
+#: src/GIMP-Scripts/gs-resize-with-cropping:279
+#, sh-format
+msgid "ERROR: Unable to find input file ${INPUT_FILENAME}!"
+msgstr "错误：找不到输入文件 ${INPUT_FILENAME}！"
+
+#. TRANSLATORS: Error message when GIMP is not installed, followed by
+#. OS-specific installation commands.
+#: src/GIMP-Scripts/gs-bumpmap:408 src/GIMP-Scripts/gs-caption:320
+#: src/GIMP-Scripts/gs-clothify:303 src/GIMP-Scripts/gs-glossytext:400
+#: src/GIMP-Scripts/gs-mosaic:362 src/GIMP-Scripts/gs-oilify:268
+#: src/GIMP-Scripts/gs-oldphoto:280 src/GIMP-Scripts/gs-test-gimp:235
+msgid "ERROR: GIMP is not installed! Try:"
+msgstr "错误：未安装 GIMP！请尝试："
+
+#. TRANSLATORS: Error message when the caption_width positional argument is
+#. not a positive integer.
+#: src/GIMP-Scripts/gs-caption:283
+msgid "ERROR: Invalid caption width!"
+msgstr "错误：无效的标题宽度！"
+
+#. TRANSLATORS: Error message when the caption_height positional argument is
+#. not a positive integer.
+#: src/GIMP-Scripts/gs-caption:292
+msgid "ERROR: Invalid caption height!"
+msgstr "错误：无效的标题高度！"
+
+#. TRANSLATORS: Error message when the requested font is not available in GIMP:
+#. ${FONT_NAME} = requested font name
+#: src/GIMP-Scripts/gs-caption:349 src/GIMP-Scripts/gs-glossytext:433
+#, sh-format
+msgid "ERROR: Font \"${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!"
+msgstr "错误：字体“${FONT_NAME}”不可用！请使用 gs-list-fonts 检查已安装的字体！"
+
+#. TRANSLATORS: Error message when GIMP did not produce the expected output file:
+#. ${OUTPUT_FILENAME} = output file path
+#: src/GIMP-Scripts/gs-clothify:434 src/GIMP-Scripts/gs-oldphoto:412
+#, sh-format
+msgid "ERROR: ${OUTPUT_FILENAME} has not been produced. Something went wrong!"
+msgstr "错误：未能生成 ${OUTPUT_FILENAME}。处理过程中出现错误！"
+
+#. TRANSLATORS: Error message when the requested gradient is not available in GIMP:
+#. ${gradientName} = requested gradient name
+#: src/GIMP-Scripts/gs-glossytext:437 src/GIMP-Scripts/gs-glossytext:441
+#, sh-format
+msgid "ERROR: Gradient \"${gradientName}\" is not available! Check installed gradients with gs-list-gradients!"
+msgstr "错误：渐变“${gradientName}”不可用！请使用 gs-list-gradients 检查已安装的渐变！"
+
+#. TRANSLATORS: Error message when the requested pattern is not available in GIMP:
+#. ${patternName} = requested pattern name
+#: src/GIMP-Scripts/gs-glossytext:445 src/GIMP-Scripts/gs-glossytext:449
+#: src/GIMP-Scripts/gs-glossytext:453
+#, sh-format
+msgid "ERROR: Pattern \"${patternName}\" is not available! Check installed patterns with gs-list-patterns!"
+msgstr "错误：图案“${patternName}”不可用！请使用 gs-list-patterns 检查已安装的图案！"
+
+#. TRANSLATORS: Error message when Fontconfig (fc-list) is not installed,
+#. followed by OS-specific installation commands.
+#: src/GIMP-Scripts/gs-list-fonts:174
+msgid "ERROR: Fontconfig (fc-list) is not installed! Try:"
+msgstr "错误：未安装 Fontconfig (fc-list)！请尝试："
+
+#. TRANSLATORS: Error message when -A|--aspect has an invalid value:
+#. ${ASPECT} = specified aspect ratio string
+#: src/GIMP-Scripts/gs-resize-with-cropping:211
+#: src/GIMP-Scripts/gs-resize-with-cropping:219
+#: src/GIMP-Scripts/gs-resize-with-cropping:228
+#, sh-format
+msgid "ERROR: Invalid aspect specification ${ASPECT}!"
+msgstr "错误：无效的宽高比设定 ${ASPECT}！"
+
+#. TRANSLATORS: Error message when both -W|--width and -H|--height are passed.
+#: src/GIMP-Scripts/gs-resize-with-cropping:235
+msgid "ERROR: -W|--width and -H|--height are mutually exclusive!"
+msgstr "错误：-W|--width 与 -H|--height 互斥！"
+
+#. TRANSLATORS: Error message when -W|--width is not a positive integer:
+#. ${NEW_WIDTH} = specified width value
+#: src/GIMP-Scripts/gs-resize-with-cropping:242
+#, sh-format
+msgid "ERROR: Invalid width ${NEW_WIDTH}!"
+msgstr "错误：无效的宽度 ${NEW_WIDTH}！"
+
+#. TRANSLATORS: Error message when -H|--height is not a positive integer:
+#. ${NEW_HEIGHT} = specified height value
+#: src/GIMP-Scripts/gs-resize-with-cropping:249
+#, sh-format
+msgid "ERROR: Invalid height ${NEW_HEIGHT}!"
+msgstr "错误：无效的高度 ${NEW_HEIGHT}！"
+
+#. TRANSLATORS: Error message when GraphicsMagick is not installed, followed
+#. by OS-specific installation commands.
+#: src/GIMP-Scripts/gs-resize-with-cropping:260
+msgid "ERROR: GraphicsMagick is not installed! Try:"
+msgstr "错误：未安装 GraphicsMagick！请尝试："
+
+#. TRANSLATORS: Error message when GraphicsMagick cannot read image dimensions:
+#. ${INPUT_FILENAME} = input file path
+#: src/GIMP-Scripts/gs-resize-with-cropping:287
+#, sh-format
+msgid "ERROR: Unable to determine dimensions of input file ${INPUT_FILENAME}!"
+msgstr "错误：无法确定输入文件 ${INPUT_FILENAME} 的尺寸！"
+
+#. TRANSLATORS: Verbose status line showing input image dimensions:
+#. ${inputWidth} = width in pixels, ${inputHeight} = height in pixels,
+#. ${inputAspectRatio} = computed aspect ratio
+#: src/GIMP-Scripts/gs-resize-with-cropping:301
+#, sh-format
+msgid "Input: ${inputWidth}*${inputHeight} (${inputAspectRatio})"
+msgstr "输入：${inputWidth}*${inputHeight} (${inputAspectRatio})"
+
+#. TRANSLATORS: Verbose status line showing crop dimensions and offsets:
+#. ${croppedInputWidth} = cropped width, ${croppedInputHeight} = cropped height,
+#. ${cx} = X offset, ${cy} = Y offset, ${outputAspectRatio} = target aspect ratio
+#: src/GIMP-Scripts/gs-resize-with-cropping:320
+#, sh-format
+msgid "Crop: ${croppedInputWidth}*${croppedInputHeight} [cx=${cx} cy=${cy}] (${outputAspectRatio}:1)"
+msgstr "裁剪：${croppedInputWidth}*${croppedInputHeight} [cx=${cx} cy=${cy}] (${outputAspectRatio}:1)"
+
+#. TRANSLATORS: Verbose status line showing final output dimensions:
+#. ${NEW_WIDTH} = output width, ${NEW_HEIGHT} = output height,
+#. ${outputAspectRatio} = target aspect ratio
+#: src/GIMP-Scripts/gs-resize-with-cropping:340
+#, sh-format
+msgid "Resize: ${NEW_WIDTH}*${NEW_HEIGHT} (${outputAspectRatio}:1)"
+msgstr "缩放：${NEW_WIDTH}*${NEW_HEIGHT} (${outputAspectRatio}:1)"
+
+#. TRANSLATORS: Prefix before GraphicsMagick identify output in verbose mode.
+#: src/GIMP-Scripts/gs-resize-with-cropping:370
+msgid "Done:"
+msgstr "完成："
+
+#. TRANSLATORS: Error message when the GIMP3_DIRECTORY environment variable
+#. is not set.
+#: src/GIMP-Scripts/gs-test-gimp:181
+msgid "ERROR: Environment variable GIMP3_DIRECTORY is not defined!"
+msgstr "错误：未定义环境变量 GIMP3_DIRECTORY！"
+
+#. TRANSLATORS: Status message when creating a new GIMP configuration directory:
+#. ${GIMP3_DIRECTORY} = target directory path
+#: src/GIMP-Scripts/gs-test-gimp:191
+#, sh-format
+msgid "Creating GIMP directory ${GIMP3_DIRECTORY} ..."
+msgstr "正在创建 GIMP 目录 ${GIMP3_DIRECTORY} ..."

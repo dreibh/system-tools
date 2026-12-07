@@ -30,11 +30,46 @@
 
 set -euo pipefail
 
+# Ensure print-utf8 is available before continuing:
+command -v print-utf8 >/dev/null 2>&1 || return 1
+
 # gettext options:
 export TEXTDOMAIN="System-Info"
 
-# shellcheck disable=SC1091
-. gettext.sh
+if command -v gettext.sh >/dev/null 2>&1 ; then
+   # shellcheck disable=SC1091
+   . gettext.sh
+else
+   gettext ()
+   {
+      printf '%s' "$1"
+   }
+
+   eval_gettext ()
+   {
+      local text="$1"
+      local result=""
+      local varName
+      while [[ "${text}" =~ ^([^$]*)(\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*))(.*)$ ]] ; do
+         result+="${BASH_REMATCH[1]}"
+         varName="${BASH_REMATCH[3]:-${BASH_REMATCH[4]}}"
+         result+="${!varName:-}"
+         text="${BASH_REMATCH[5]}"
+      done
+      printf '%s' "${result}${text}"
+   }
+fi
+
+
+# ###### Check whether console supports UTF-8  ##############################
+function console-supports-utf8 ()
+{
+   local charmap="${LC_ALL:-${LC_CTYPE:-${LANG:-}}}"
+   if [[ ! "${charmap}" =~ ^(.*[Uu][Tt][Ff]-8.*|.*[Uu][Tt][Ff]8.*)$ ]] ; then
+      return 1
+   fi
+   return 0
+}
 
 
 # ###### Get current width of the console ###################################
@@ -42,60 +77,22 @@ consolewidth()
 {
    local terminalInfo
    terminalInfo="$(print-utf8 --terminal-info)"
-   local width="${terminalInfo// [0-9]*/}"
-   if [[ ! "${width}" =~ ^[0-9]+$ ]] ; then
+   terminalInfo="${terminalInfo//[$'\r\n']/}"
+   local width="${terminalInfo%% *}"
+   if [[ ! "${width}" =~ ^[1-9][0-9]*$ ]] ; then
       # Assume a standard width of 80:
-      echo "80"
+      width="80"
    fi
    echo "${width}"
-
-   # ====== Old code without Print-UTF8 for reference =======================
-   # # Requires:
-   # # tput: for obtaining the console width (Ubuntu: ncurses-bin)
-   # if [ ! -v TERM ] || [ "${TERM}" == "" ] ; then
-   #    # TERM is not defined => assume a standard width of 80:
-   #    echo "80"
-   # else
-   #    tput cols
-   # fi
-   # ========================================================================
 }
 
 
 # ###### Get width of UTF-8 string in console characters ####################
-# For some more details, see also:
-# https://unix.stackexchange.com/questions/245013/get-the-display-width-of-a-string-of-characters
 stringwidth()
 {
-   print-utf8 -w "$1"
-
-   # ====== Old code without Print-UTF8 for reference =======================
-   # local string
-   #
-   # # The ANSI escape sequences for coloring have to be filtered out!
-   # # shellcheck disable=SC2001
-   # string="$(echo "$1" | sed -e 's/\(\\x1b\[[0-9;:]*m\)//g')"
-   #
-   # # Unfortunately, this seems to only work under Linux:
-   # # wc -Lm <<< "${string}" | awk '{ print $2 }'
-   #
-   # Requires:
-   # col:  for computing the display width of a string (Ubuntu: bsdextrautils)
-   #
-   # awk '
-   #    BEGIN {
-   #       string = ARGV[1]
-   #       len    = length(string)
-   #       s1     = ""
-   #       s2     = ""
-   #       for (i = 0; i < len; i++) {
-   #          s1 = s1 ".."     # 2 characters of size 1
-   #          s2 = s2 "\b\b"   # 2 backspaces
-   #       }
-   #       print s1 string s2 s1
-   #       exit
-   #    }' "${string}" | col -b | awk '{ print length - 2 * length(ARGV[2]); exit }' - "${string}"
-   # ========================================================================
+   local width
+   width="$(print-utf8 --width -- "$1")"
+   echo "${width//[$'\r\n']/}"
 }
 
 
@@ -103,56 +100,25 @@ stringwidth()
 function center ()
 {
    print-utf8 --newline --center -- "$1"
+}
 
-   # ====== Old code without Print-UTF8 for reference =======================
-   # local text="$1"
-   # local consoleWidth
-   # local textLength
-   #
-   # consoleWidth="$(consolewidth)"   # Console width in characters
-   # textLength=$( stringwidth "${text}" )
-   # indent=$(( (consoleWidth-textLength) / 2 ))
-   # if [ ${indent} -lt 0 ] ; then
-   #    indent=0
-   # fi
-   # printf "%${indent}s"
-   # echo -e "${text}"
-   # ========================================================================
+
+# ###### Center literal text in console (preserving backslashes) ############
+function center_raw ()
+{
+   print-utf8 --newline --center -- "${1//\\/\\\\}"
 }
 
 
 # ###### Print centered separator in console ################################
 # Parameters:
-# $1: separater left border, e.g. " <😀"
+# $1: separator left border, e.g. " <😀"
 # $2: separator, e.g. "="
-# $3: separater right border, e.g. "😀> "
+# $3: separator right border, e.g. "😀> "
 # => " <😀====...====😀> "
 function separator ()
 {
-   print-utf8 --newline --separator "$1" "$2" "$3"
-
-   # ====== Old code without Print-UTF8 for reference =======================
-   # local separaterLeftBorder="$1"
-   # local separatorCharacter="$2"
-   # local separaterRightBorder="$3"
-   # local separator=""
-   # local consoleWidth
-   # local i
-   #
-   # # The example uses an UTF-8 smiley (😀) as border decoration.
-   # # It uses 4 bytes, but needs a space of 2 characters in the output.
-   # consoleWidth=$(consolewidth)   # Console width in characters
-   # # Calculate width of the borders in characters:
-   # borderWidth=$( stringwidth "${separaterLeftBorder}${separaterRightBorder}" )
-   # separatorCharacterWidth=$( stringwidth "${separatorCharacter}" )
-   #
-   # i=${borderWidth}
-   # while [ $(( i+separatorCharacterWidth )) -lt "${consoleWidth}" ] ; do
-   #    separator="${separator}${separatorCharacter}"
-   #    i=$(( i+separatorCharacterWidth ))
-   # done
-   # echo "${separaterLeftBorder}${separator}${separaterRightBorder}"
-   # ========================================================================
+   print-utf8 --newline --separator="$1" "$2" "$3"
 }
 
 
@@ -164,9 +130,9 @@ function separator ()
 function make-banner ()
 {
    local bannerText="$1"
-   local maxWidth="$2"
+   local maxWidth="${2:-}"
    if [ "${maxWidth}" == "" ] ; then
-      maxWidth=$(consolewidth)   # Console width in characters
+      maxWidth="$(consolewidth)"   # Console width in characters
    fi
 
    # ====== Create banner with figlet, toilet or echo as fallback ===========
@@ -175,18 +141,20 @@ function make-banner ()
       (
          figlet -w 256 -f standard "${bannerText}" 2>/dev/null || \
          toilet -w 256 -f standard "${bannerText}" 2>/dev/null || \
-         if [ ${#bannerText} -le 10 ] ; then sysvbanner "${bannerText}" ; else false ; fi || \
-         echo "${bannerText}"
+         if [ ${#bannerText} -le 10 ] ; then sysvbanner "${bannerText}" 2>/dev/null ; else false ; fi || \
+         printf '%s\n' "${bannerText}"
       ) | (
          # ====== Compute maximum line length and pad banner lines ==========
          # Array to store the lines of the banner:
          banner=( )
 
-         # Read lines, and compute the maximum line length
+         # Read lines, and compute the maximum display width
          maxLineLength=0
          while IFS= read -r line ; do
-            if [ ${#line} -gt "${maxLineLength}" ] ; then
-               maxLineLength=${#line}
+            line="${line%$'\r'}"
+            lineWidth="$(stringwidth "${line//\\/\\\\}")"
+            if [ "${lineWidth}" -gt "${maxLineLength}" ] ; then
+               maxLineLength=${lineWidth}
             fi
             banner+=( "${line}" )
          done
@@ -198,7 +166,7 @@ function make-banner ()
 
          # Print maximum-length lines padded with spaces
          for line in "${banner[@]}" ; do
-            print-utf8 -n -i "-${maxLineLength}" "${line}"
+            print-utf8 -n -i "-${maxLineLength}" -- "${line//\\/\\\\}"
          done
       )
    )
@@ -208,5 +176,5 @@ function make-banner ()
       # Failed -> return error code.
       return 1
    fi
-   echo "${generatedBanner}"
+   printf '%s\n' "${generatedBanner}"
 }

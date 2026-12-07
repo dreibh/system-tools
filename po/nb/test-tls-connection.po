@@ -10,7 +10,7 @@
 # ==========================================================================
 #
 # TLS Connection Tester
-# Copyright (C) 2024-2026 by Thomas Dreibholz
+# Copyright (C) 2015-2026 by Thomas Dreibholz
 #
 # This program is free software: you can redistribute it and/or modify
 # it under the terms of the GNU General Public License as published by
@@ -25,16 +25,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Contact: thomas.dreibholz@gmail.com
+# Contact: dreibh@simula.no
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.1.7\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-07-28 14:34+0200\n"
-"PO-Revision-Date: 2026-07-05 16:39+0200\n"
-"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:43+0100\n"
+"Last-Translator: Thomas Dreibholz <dreibh@simula.no>\n"
+"Language-Team: Norwegian Bokmål\n"
 "Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,28 +43,65 @@ msgstr ""
 "X-Language: nb\n"
 "X-Source-Language: en_GB\n"
 
-#: src/X509/test-tls-connection:45
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/X509/test-tls-connection:71
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/X509/test-tls-connection:80
 msgid "Usage:"
 msgstr "Bruk:"
 
-#: src/X509/test-tls-connection:61
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/X509/test-tls-connection:98
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "For mer informasjon, se manualsiden (man-siden) for %s, les dokumentasjonen på %s, undersøk kildekoden på %s, eller spør din foretrukne LLM."
+
+#. TRANSLATORS: Error message when installed Bash version is older than 4.4.
+#: src/X509/test-tls-connection:111
 msgid "ERROR: Bash 4.4 or higher is required!"
 msgstr "FEIL: Bash 4.4 eller høyere er nødvendig!"
 
-#: src/X509/test-tls-connection:88
+#. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+#. incompatible.
+#: src/X509/test-tls-connection:144
 msgid "ERROR: Enhanced/GNU getopt is required!"
 msgstr "FEIL: Enhanced/GNU getopt er nødvendig!"
 
-#: src/X509/test-tls-connection:142
+#. TRANSLATORS: Error message when CA certificate file cannot be found:
+#. ${CA_FILE} = CA certificate file path
+#: src/X509/test-tls-connection:209
 #, sh-format
 msgid "ERROR: Unable to find CA certificate file ${CA_FILE}!"
 msgstr "FEIL: Finner ikke CA-sertifikatfilen ${CA_FILE}!"
 
-#: src/X509/test-tls-connection:160
+#. TRANSLATORS: Error message when OpenSSL is not installed.
+#: src/X509/test-tls-connection:228
 msgid "ERROR: OpenSSL is not installed!"
 msgstr "FEIL: OpenSSL er ikke installert!"
 
-#: src/X509/test-tls-connection:166
+#. TRANSLATORS: Error message when text-block utility is not installed.
+#: src/X509/test-tls-connection:236
+msgid "ERROR: text-block is not installed!"
+msgstr "FEIL: text-block er ikke installert!"
+
+#. TRANSLATORS: Error message when check-certificate utility is not installed.
+#: src/X509/test-tls-connection:247
+msgid "ERROR: check-certificate is not installed!"
+msgstr "FEIL: check-certificate er ikke installert!"
+
+#. TRANSLATORS: Error message when view-certificate utility is not installed.
+#: src/X509/test-tls-connection:255
+msgid "ERROR: view-certificate is not installed!"
+msgstr "FEIL: view-certificate er ikke installert!"
+
+#. TRANSLATORS: Progress message when initiating a TLS connection:
+#. ${ENDPOINT} = target host:port endpoint
+#: src/X509/test-tls-connection:264
 #, sh-format
 msgid "Connecting to ${ENDPOINT} ..."
-msgstr "Kobler til ${ENDPOINT} ..."
+msgstr "Etablerer TLS-forbindelse til ${ENDPOINT} ..."

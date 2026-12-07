@@ -1,0 +1,110 @@
+# ==========================================================================
+#         ____            _                     _____           _
+#        / ___| _   _ ___| |_ ___ _ __ ___     |_   _|__   ___ | |___
+#        \___ \| | | / __| __/ _ \ '_ ` _ \ _____| |/ _ \ / _ \| / __|
+#         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ |
+#        |____/ \__, |___/\__\___|_| |_| |_|     |_|\___/ \___/|_|___/
+#               |___/
+#                             --- System-Tools ---
+#                  https://www.nntb.no/~dreibh/system-tools/
+# ==========================================================================
+#
+# Fingerprint-SSH-Keys
+# Copyright (C) 2024-2026 by Thomas Dreibholz
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+# Contact: thomas.dreibholz@gmail.com
+#
+# NOTE: This catalog was automatically generated/translated with AI assistance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 19:39+0100\n"
+"Last-Translator: AI Translation <ai@noreply.localhost>\n"
+"Language-Team: Thai\n"
+"Language: th\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Language: th\n"
+"X-Source-Language: en_GB\n"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:71
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:80
+msgid "Usage:"
+msgstr "วิธีใช้:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:105
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "สำหรับข้อมูลเพิ่มเติม โปรดดูหน้าคู่มือ (man page) สำหรับ %s อ่านเอกสารประกอบที่ %s ตรวจสอบซอร์สโค้ดที่ %s หรือปรึกษา LLM ที่คุณชื่นชอบ"
+
+#. TRANSLATORS: Error message when installed Bash version is older than 4.4.
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:118
+msgid "ERROR: Bash 4.4 or higher is required!"
+msgstr "ข้อผิดพลาด: ต้องการ Bash เวอร์ชัน 4.4 หรือสูงกว่า!"
+
+#. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+#. incompatible.
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:146
+msgid "ERROR: Enhanced/GNU getopt is required!"
+msgstr "ข้อผิดพลาด: ต้องการ Enhanced/GNU getopt!"
+
+#. TRANSLATORS: Error message when an invalid output format is specified:
+#. ${FORMAT} = specified format name
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:203
+#, sh-format
+msgid "ERROR: Invalid format ${FORMAT}! Allowed formats: text, python, csv."
+msgstr "ข้อผิดพลาด: รูปแบบ ${FORMAT} ไม่ถูกต้อง! รูปแบบที่อนุญาต: text, python, csv."
+
+#. TRANSLATORS: Error message when the specified key directory cannot be found:
+#. ${KEY_DIRECTORY} = directory path
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:216
+#, sh-format
+msgid "ERROR: Unable to find key directory ${KEY_DIRECTORY}!"
+msgstr "ข้อผิดพลาด: ไม่พบไดเรกทอรีคีย์ ${KEY_DIRECTORY}!"
+
+#. TRANSLATORS: Header for raw public keys section:
+#. ${hostname} = system hostname or FQDN
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:296
+#, sh-format
+msgid "Fingerprints of ${hostname} in raw format:"
+msgstr "ฟิงเกอร์ปรินต์ของ ${hostname} ในรูปแบบดิบ:"
+
+#. TRANSLATORS: Header for SSH fingerprint records section:
+#. ${hostname} = system hostname or FQDN
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:351
+#, sh-format
+msgid "Fingerprints of ${hostname} in SSH format:"
+msgstr "ฟิงเกอร์ปรินต์ของ ${hostname} ในรูปแบบ SSH:"
+
+#. TRANSLATORS: Header for DNS SSHFP resource records section:
+#. ${hostname} = system hostname or FQDN
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:418
+#, sh-format
+msgid "Fingerprints of ${hostname} in DNS RR format:"
+msgstr "ฟิงเกอร์ปรินต์ของ ${hostname} ในรูปแบบ DNS RR:"

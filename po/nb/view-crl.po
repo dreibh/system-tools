@@ -25,16 +25,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Contact: thomas.dreibholz@gmail.com
+# Contact: dreibh@simula.no
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.2.5\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-07-28 14:34+0200\n"
-"PO-Revision-Date: 2026-07-05 16:39+0200\n"
-"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:43+0100\n"
+"Last-Translator: Thomas Dreibholz <dreibh@simula.no>\n"
+"Language-Team: Norwegian Bokmål\n"
 "Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,46 +43,88 @@ msgstr ""
 "X-Language: nb\n"
 "X-Source-Language: en_GB\n"
 
-#: src/X509/view-crl:45
-msgid "Usage:"
-msgstr "Bruk:"
+#. TRANSLATORS: Header line for CRL properties:
+#. {0} = CRL file path
+#: src/X509/view-crl.cc:141
+#, no-c-format, c++-format
+msgid "CRL in {0}:"
+msgstr "CRL i {0}:"
 
-#: src/X509/view-crl:72
-msgid "ERROR: Bash 4.4 or higher is required!"
-msgstr "FEIL: Bash 4.4 eller høyere er nødvendig!"
-
-#: src/X509/view-crl:98
-msgid "ERROR: Enhanced/GNU getopt is required!"
-msgstr "FEIL: Enhanced/GNU getopt er nødvendig!"
-
-#: src/X509/view-crl:146
-msgid "ERROR: OpenSSL is not installed!"
-msgstr "FEIL: OpenSSL er ikke installert!"
-
-#: src/X509/view-crl:153
+#. TRANSLATORS: Table row label for CRL Issuer DN.
+#: src/X509/view-crl.cc:147
 msgid "Issuer:"
 msgstr "Utsteder:"
 
-#: src/X509/view-crl:154
+#. TRANSLATORS: Table row label for CRL validity period (Last Update to Next Update).
+#: src/X509/view-crl.cc:150
 msgid "Validity:"
 msgstr "Gyldighet:"
 
-#: src/X509/view-crl:181
-#, sh-format
-msgid "ERROR: Unable to find CRL file ${CRL_FILE}!"
-msgstr "FEIL: Finner ikke CRL-filen ${CRL_FILE}!"
+#. TRANSLATORS: Table row label for signature algorithm.
+#: src/X509/view-crl.cc:153
+msgid "Signature Algorithm:"
+msgstr "Signaturalgoritme:"
 
-#: src/X509/view-crl:187
-#, sh-format
-msgid "CRL in ${CRL_FILE}:"
-msgstr "CRL i ${CRL_FILE}:"
+#. TRANSLATORS: Table row label for CRL Number extension.
+#: src/X509/view-crl.cc:156
+msgid "CRL Number:"
+msgstr "CRL-nummer:"
 
-#: src/X509/view-crl:240
-#, sh-format
-msgid "#${entry}."
-msgstr "№${entry}"
+#. TRANSLATORS: Table row label for Authority Key Identifier extension.
+#: src/X509/view-crl.cc:159
+msgid "Authority Key Identifier:"
+msgstr "Utsteder-nøkkelidentifikator:"
 
-#: src/X509/view-crl:241
-#, sh-format
-msgid "Certificate ${serialNumber} revoked on ${revocationDate}"
-msgstr "Sertifikat ${serialNumber} ble tilbakekalt ${revocationDate}"
+#. TRANSLATORS: Revoked certificate entry index:
+#. {0} = 1-based entry number (#1.)
+#: src/X509/view-crl.cc:200
+#, no-c-format, c++-format
+msgid "#{0}."
+msgstr "№{0}"
+
+#. TRANSLATORS: Revoked certificate entry details:
+#. {0} = certificate serial number (hexadecimal)
+#. {1} = localised revocation timestamp
+#: src/X509/view-crl.cc:205
+#, no-c-format, c++-format
+msgid "Certificate {0} revoked on {1}"
+msgstr "Sertifikat {0} tilbakekalt {1}"
+
+#. TRANSLATORS: Error message when CRL file cannot be found:
+#. {0} = file path
+#: src/X509/view-crl.cc:243
+#, no-c-format, c++-format
+msgid "ERROR: Unable to find CRL file {0}!"
+msgstr "FEIL: Finner ikke CRL-filen {0}!"
+
+#. TRANSLATORS: Error message when CRL file cannot be read:
+#. {0} = file path
+#: src/X509/view-crl.cc:252
+#, no-c-format, c++-format
+msgid "ERROR: Unable to read CRL file {0}!"
+msgstr "FEIL: Kan ikke lese CRL-filen {0}!"
+
+#. TRANSLATORS: Error message when input is not a valid PEM or DER X.509 CRL:
+#. {0} = file path
+#: src/X509/view-crl.cc:260
+#, no-c-format, c++-format
+msgid "ERROR: Unable to parse X.509 CRL in {0}!"
+msgstr "FEIL: Kan ikke tolke X.509-CRL i {0}!"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/X509/view-crl.cc:293 src/X509/view-crl.cc:367
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/X509/view-crl.cc:312
+msgid "Usage:"
+msgstr "Bruk:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/X509/view-crl.cc:323
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "For mer informasjon, se manualsiden (man-siden) for {0}, les dokumentasjonen på {1}, undersøk kildekoden på {2}, eller spør din foretrukne LLM."

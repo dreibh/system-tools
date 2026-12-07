@@ -25,16 +25,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Contact: thomas.dreibholz@gmail.com
+# Contact: dreibh@simula.no
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.2.5\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-07-28 14:34+0200\n"
-"PO-Revision-Date: 2026-07-05 16:38+0200\n"
-"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:34+0100\n"
+"Last-Translator: Thomas Dreibholz <dreibh@simula.no>\n"
+"Language-Team: German\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,46 +43,88 @@ msgstr ""
 "X-Language: de\n"
 "X-Source-Language: en_GB\n"
 
-#: src/X509/view-crl:45
-msgid "Usage:"
-msgstr "Aufruf:"
+#. TRANSLATORS: Header line for CRL properties:
+#. {0} = CRL file path
+#: src/X509/view-crl.cc:141
+#, no-c-format, c++-format
+msgid "CRL in {0}:"
+msgstr "CRL in {0}:"
 
-#: src/X509/view-crl:72
-msgid "ERROR: Bash 4.4 or higher is required!"
-msgstr "FEHLER: Bash 4.4 oder höher ist erforderlich!"
-
-#: src/X509/view-crl:98
-msgid "ERROR: Enhanced/GNU getopt is required!"
-msgstr "FEHLER: Enhanced/GNU getopt ist erforderlich!"
-
-#: src/X509/view-crl:146
-msgid "ERROR: OpenSSL is not installed!"
-msgstr "FEHLER: OpenSSL ist nicht installiert!"
-
-#: src/X509/view-crl:153
+#. TRANSLATORS: Table row label for CRL Issuer DN.
+#: src/X509/view-crl.cc:147
 msgid "Issuer:"
 msgstr "Aussteller:"
 
-#: src/X509/view-crl:154
+#. TRANSLATORS: Table row label for CRL validity period (Last Update to Next Update).
+#: src/X509/view-crl.cc:150
 msgid "Validity:"
 msgstr "Gültigkeit:"
 
-#: src/X509/view-crl:181
-#, sh-format
-msgid "ERROR: Unable to find CRL file ${CRL_FILE}!"
-msgstr "FEHLER: CRL-Datei ${CRL_FILE} wurde nicht gefunden!"
+#. TRANSLATORS: Table row label for signature algorithm.
+#: src/X509/view-crl.cc:153
+msgid "Signature Algorithm:"
+msgstr "Signaturalgorithmus:"
 
-#: src/X509/view-crl:187
-#, sh-format
-msgid "CRL in ${CRL_FILE}:"
-msgstr "CRL in ${CRL_FILE}:"
+#. TRANSLATORS: Table row label for CRL Number extension.
+#: src/X509/view-crl.cc:156
+msgid "CRL Number:"
+msgstr "CRL-Nummer:"
 
-#: src/X509/view-crl:240
-#, sh-format
-msgid "#${entry}."
-msgstr "${entry}."
+#. TRANSLATORS: Table row label for Authority Key Identifier extension.
+#: src/X509/view-crl.cc:159
+msgid "Authority Key Identifier:"
+msgstr "Aussteller-Schlüsselidentifikator:"
 
-#: src/X509/view-crl:241
-#, sh-format
-msgid "Certificate ${serialNumber} revoked on ${revocationDate}"
-msgstr "Zertifikat ${serialNumber} zurückgezogen am ${revocationDate}"
+#. TRANSLATORS: Revoked certificate entry index:
+#. {0} = 1-based entry number (#1.)
+#: src/X509/view-crl.cc:200
+#, no-c-format, c++-format
+msgid "#{0}."
+msgstr "{0}."
+
+#. TRANSLATORS: Revoked certificate entry details:
+#. {0} = certificate serial number (hexadecimal)
+#. {1} = localised revocation timestamp
+#: src/X509/view-crl.cc:205
+#, no-c-format, c++-format
+msgid "Certificate {0} revoked on {1}"
+msgstr "Zertifikat {0} widerrufen am {1}"
+
+#. TRANSLATORS: Error message when CRL file cannot be found:
+#. {0} = file path
+#: src/X509/view-crl.cc:243
+#, no-c-format, c++-format
+msgid "ERROR: Unable to find CRL file {0}!"
+msgstr "FEHLER: CRL-Datei {0} wurde nicht gefunden!"
+
+#. TRANSLATORS: Error message when CRL file cannot be read:
+#. {0} = file path
+#: src/X509/view-crl.cc:252
+#, no-c-format, c++-format
+msgid "ERROR: Unable to read CRL file {0}!"
+msgstr "FEHLER: CRL-Datei {0} konnte nicht gelesen werden!"
+
+#. TRANSLATORS: Error message when input is not a valid PEM or DER X.509 CRL:
+#. {0} = file path
+#: src/X509/view-crl.cc:260
+#, no-c-format, c++-format
+msgid "ERROR: Unable to parse X.509 CRL in {0}!"
+msgstr "FEHLER: X.509-CRL in {0} konnte nicht geparst werden!"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/X509/view-crl.cc:293 src/X509/view-crl.cc:367
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/X509/view-crl.cc:312
+msgid "Usage:"
+msgstr "Aufruf:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/X509/view-crl.cc:323
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "Weitere Informationen finden Sie in der Handbuchseite (Manpage) zu {0}, in der Dokumentation unter {1}, im Quellcode unter {2} oder bei Ihrem bevorzugten LLM."

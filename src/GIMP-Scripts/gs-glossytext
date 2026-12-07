@@ -35,19 +35,161 @@
 # Bash options:
 set -euo pipefail
 
-
-# ###### Usage ##############################################################
-usage () {
-   local exitCode="$1"
-   echo >&2 "Usage: $0 output_filename text [-F|--font-name font] [-S|--font-size size] [-G|--blend-gradient-text gradient] [-g|--blend-gradient-text-reverse on|off] [-L|--blend-gradient-outline gradient] [-l|--blend-gradient-outline-reverse on|off] [-O|--outline-size size] [-B|--background-color color] [-I|--pattern-text pattern] [-i|--use-pattern-text on|off] [-J|--pattern-outline pattern] [-j|--use-pattern-outline on|off] [-R|--pattern-overlay pattern] [-r|--use-pattern-overlay on|off] [-s|--use-shadow on|off] [-X|--shadow-offset-x offset] [-Y|--shadow-offset-y offset] [-w|--verbose] [-q|--quiet] [-h|--help] [-v|--version]"
-   exit "${exitCode}"
-}
+# gettext options:
+export TEXTDOMAIN="gimp-scripts"
+if [ -z "${TEXTDOMAINDIR:-}" ] && [[ "@CMAKE_INSTALL_FULL_DATADIR@" != @* ]] ; then
+   export TEXTDOMAINDIR="@CMAKE_INSTALL_FULL_DATADIR@/locale"
+fi
+if command -v gettext.sh >/dev/null 2>&1 ; then
+   # shellcheck disable=SC1091
+   . gettext.sh
+else
+   gettext () { printf "%s" "$1"; }
+   eval_gettext () { eval "printf '%s' \"$1\""; }
+fi
 
 
 # ###### Version ############################################################
 version () {
-   echo "gs-glossytext @BUILD_MAJOR@.@BUILD_MINOR@.@BUILD_PATCH@"
+   echo "gs-glossytext @PROJECT_VERSION_MAJOR@.@PROJECT_VERSION_MINOR@.@PROJECT_VERSION_PATCH@"
    exit 0
+}
+
+
+# ------ BEGIN-OF-USAGE-BLOCK ------
+# ###### Usage ##############################################################
+usage () {
+   local program="$1"
+   local exitCode="$2"
+   local header=$'\x1b[4m'
+   local cmd=$'\x1b[1m'
+   local opt=$'\x1b[1m'
+   local arg=$'\x1b[4m'
+   local syn=$'\x1b[1m'
+   local reset=$'\x1b[0m'
+   local progname="${program##*/}"
+   local manpage="${cmd}${progname%.*}${reset}"
+   local lrm=""
+   local rlm=""
+   # TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+   if [ "$(gettext "LTR")" = "RTL" ] ; then
+      lrm=$'\xe2\x80\x8e'
+      rlm=$'\xe2\x80\x8f'
+   fi
+   local homepage="${lrm}"$'[\x1b[1m\x1b]8;;@PROJECT_HOMEPAGE_URL@\a@PROJECT_HOMEPAGE_URL@\a\x1b]8;;\a\x1b[0m]'"${rlm}"
+   local repository="${lrm}"$'[\x1b[1m\x1b]8;;@PROJECT_SOURCE_URL@\a@PROJECT_SOURCE_URL@\a\x1b]8;;\a\x1b[0m]'"${rlm}"
+   local usageHeader
+   # TRANSLATORS: Command-line syntax message prefix:
+   # "Usage: <program> [options]".
+   usageHeader="$(gettext "Usage:")"
+   cat >&2 <<EOF
+${header}${usageHeader}${reset}
+${cmd}${program}${reset} ${arg}output_filename${reset} ${arg}text${reset}
+	${syn}[${reset}${opt}-F${reset} ${arg}font${reset} ${syn}|${reset} ${opt}--font-name${reset} ${arg}font${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-S${reset} ${arg}size${reset} ${syn}|${reset} ${opt}--font-size${reset} ${arg}size${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-G${reset} ${arg}gradient${reset} ${syn}|${reset} ${opt}--blend-gradient-text${reset} ${arg}gradient${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-g${reset} ${arg}on|off${reset} ${syn}|${reset} ${opt}--blend-gradient-text-reverse${reset} ${arg}on|off${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-L${reset} ${arg}gradient${reset} ${syn}|${reset} ${opt}--blend-gradient-outline${reset} ${arg}gradient${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-l${reset} ${arg}on|off${reset} ${syn}|${reset} ${opt}--blend-gradient-outline-reverse${reset} ${arg}on|off${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-O${reset} ${arg}size${reset} ${syn}|${reset} ${opt}--outline-size${reset} ${arg}size${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-B${reset} ${arg}color${reset} ${syn}|${reset} ${opt}--background-color${reset} ${arg}color${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-I${reset} ${arg}pattern${reset} ${syn}|${reset} ${opt}--pattern-text${reset} ${arg}pattern${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-i${reset} ${arg}on|off${reset} ${syn}|${reset} ${opt}--use-pattern-text${reset} ${arg}on|off${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-J${reset} ${arg}pattern${reset} ${syn}|${reset} ${opt}--pattern-outline${reset} ${arg}pattern${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-j${reset} ${arg}on|off${reset} ${syn}|${reset} ${opt}--use-pattern-outline${reset} ${arg}on|off${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-R${reset} ${arg}pattern${reset} ${syn}|${reset} ${opt}--pattern-overlay${reset} ${arg}pattern${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-r${reset} ${arg}on|off${reset} ${syn}|${reset} ${opt}--use-pattern-overlay${reset} ${arg}on|off${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-s${reset} ${arg}on|off${reset} ${syn}|${reset} ${opt}--use-shadow${reset} ${arg}on|off${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-X${reset} ${arg}offset${reset} ${syn}|${reset} ${opt}--shadow-offset-x${reset} ${arg}offset${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-Y${reset} ${arg}offset${reset} ${syn}|${reset} ${opt}--shadow-offset-y${reset} ${arg}offset${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-q${reset} ${syn}|${reset} ${opt}--quiet${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-w${reset} ${syn}|${reset} ${opt}--verbose${reset}${syn}]${reset}
+${cmd}${program}${reset}
+	${syn}[${reset}${opt}-h${reset} ${syn}|${reset} ${opt}--help${reset}${syn}]${reset}
+${cmd}${program}${reset}
+	${syn}[${reset}${opt}-v${reset} ${syn}|${reset} ${opt}--version${reset}${syn}]${reset}
+
+EOF
+   # shellcheck disable=SC2059
+   # xgettext:c-format
+   # TRANSLATORS: Informational message at the end of usage:
+   # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+   printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \
+      "${manpage}" "${homepage}" "${repository}"
+   exit "${exitCode}"
+}
+# ------ END-OF-USAGE-BLOCK ------
+
+
+# ###### Report invalid option value and exit ###############################
+invalid_option_value () {
+   # shellcheck disable=SC2034
+   local optionName="$1"
+   # shellcheck disable=SC2034
+   local rawValue="$2"
+   # TRANSLATORS: Error message when an option is given an invalid value:
+   # ${rawValue} = specified value
+   # ${optionName} = option name (e.g. -S|--font-size)
+   eval_gettext >&2 "ERROR: Invalid value \${rawValue} for \${optionName}!"
+   echo >&2
+   exit 1
+}
+
+
+# ###### Parse boolean option into Script-Fu TRUE/FALSE #####################
+parse_bool () {
+   local optionName="$1"
+   local rawValue="$2"
+   case "${rawValue,,}" in
+      on | true | yes | 1)
+         printf '%s' "TRUE"
+         ;;
+      off | false | no | 0)
+         printf '%s' "FALSE"
+         ;;
+      *)
+         invalid_option_value "${optionName}" "${rawValue}"
+         ;;
+   esac
+}
+
+
+# ###### Escape string for TinyScheme double-quoted literal #################
+scheme_escape () {
+   local value="$1"
+   value="${value//\\/\\\\}"
+   value="${value//\"/\\\"}"
+   printf '%s' "${value}"
+}
+
+
+# ###### Escape text for TinyScheme (preserving \n and \t escapes) ##########
+scheme_escape_text () {
+   local value="$1"
+   local result=""
+   local i=0 len=${#value} ch next
+   while (( i < len )) ; do
+      ch="${value:i:1}"
+      if [ "${ch}" = '"' ] ; then
+         result+='\"'
+         i=$((i + 1))
+      elif [ "${ch}" = "\\" ] ; then
+         if (( i + 1 < len )) ; then
+            next="${value:i+1:1}"
+            if [ "${next}" = "n" ] || [ "${next}" = "t" ] ; then
+               result+="\\${next}"
+               i=$((i + 2))
+               continue
+            fi
+         fi
+         result+="\\\\"
+         i=$((i + 1))
+      else
+         result+="${ch}"
+         i=$((i + 1))
+      fi
+   done
+   printf '%s' "${result}"
 }
 
 
@@ -56,7 +198,9 @@ version () {
 
 # ====== Handle arguments ===================================================
 if (( BASH_VERSINFO[0] < 4 )) || (( (BASH_VERSINFO[0] == 4) && (BASH_VERSINFO[1] < 2) )) ; then
-   echo >&2 "ERROR: Bash 4.2 or higher is required!"
+   # TRANSLATORS: Error message when installed Bash version is older than 4.2.
+   gettext >&2 "ERROR: Bash 4.2 or higher is required!"
+   echo >&2
    exit 1
 fi
 UNAME="$(uname)"
@@ -74,25 +218,26 @@ case "${UNAME}" in
       GETOPT="$(PATH="/usr/gnu/bin:${PATH}" command -v getopt || true)"
       ;;
    Darwin)
-      GETOPT="$(env PATH="/opt/homebrew/opt/gnu-getopt/bin:${PATH}" command -v getopt || true)"
+      GETOPT="$(env PATH="/opt/homebrew/opt/gnu-getopt/bin:/usr/local/opt/gnu-getopt/bin:${PATH}" command -v getopt || true)"
       ;;
    *)
       GETOPT="$(command -v getopt || true)"
       ;;
 esac
-if "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]]; then
-   echo >&2 "ERROR: Enhanced/GNU getopt is required!"
+if [[ -z "${GETOPT}" ]] || "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]] ; then
+   # TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+   # incompatible.
+   gettext >&2 "ERROR: Enhanced/GNU getopt is required!"
+   echo >&2
    exit 1
 fi
-options="$(${GETOPT} -o F:S:G:g:L:l:O:B:I:i:J:j:R:r:s:X:Y:wqhv --long font-name:,font-size:,blend-gradient-text:,blend-gradient-text-reverse:,blend-gradient-outline:,blend-gradient-outline-reverse:,outline-size:,background-color:,pattern-text:,use-pattern-text:,pattern-outline:,use-pattern-outline:,pattern-overlay:,use-pattern-overlay:,use-shadow:,shadow-offset-x:,shadow-offset-y:,verbose,quiet,help,version -a -- "$@")"
-# shellcheck disable=SC2181
-if [[ $? -ne 0 ]]; then
-   usage 1
+if ! options="$("${GETOPT}" -o F:S:G:g:L:l:O:B:I:i:J:j:R:r:s:X:Y:wqhv --long font-name:,font-size:,blend-gradient-text:,blend-gradient-text-reverse:,blend-gradient-outline:,blend-gradient-outline-reverse:,outline-size:,background-color:,pattern-text:,use-pattern-text:,pattern-outline:,use-pattern-outline:,pattern-overlay:,use-pattern-overlay:,use-shadow:,shadow-offset-x:,shadow-offset-y:,verbose,quiet,help,version -a -- "$@")" ; then
+   usage "$0" 1
 fi
 eval set -- "${options}"
 
 FONT_NAME="Noto Sans Bold"
-FONT_SIZE="50"
+FONT_SIZE=50
 BLEND_GRADIENT_TEXT="Golden"
 BLEND_GRADIENT_TEXT_REVERSE="FALSE"
 BLEND_GRADIENT_OUTLINE="Golden"
@@ -118,10 +263,10 @@ while [ $# -gt 0 ] ; do
       -S | --font-size)
          FONT_SIZE="$2"
          shift
-         if [[ ! "${FONT_SIZE}" =~ ^[0-9]+$ ]] || [ "${FONT_SIZE}" -lt 1 ] ; then
-            echo >&2 "ERROR: Invalid value ${FONT_SIZE} for -S|--font-size!"
-            exit 1
+         if [[ ! "${FONT_SIZE}" =~ ^[0-9]+$ ]] || (( 10#${FONT_SIZE} < 1 )) ; then
+            invalid_option_value "-S|--font-size" "${FONT_SIZE}"
          fi
+         FONT_SIZE=$((10#${FONT_SIZE}))
          ;;
 
       -G | --blend-gradient-text)
@@ -129,40 +274,24 @@ while [ $# -gt 0 ] ; do
          shift
          ;;
       -g | --blend-gradient-text-reverse)
-         BLEND_GRADIENT_TEXT_REVERSE="$2"
+         BLEND_GRADIENT_TEXT_REVERSE="$(parse_bool "-g|--blend-gradient-text-reverse" "$2")"
          shift
-         if [[ "${BLEND_GRADIENT_TEXT_REVERSE}" =~ ^(on|ON|true|TRUE|yes|YES|1)$ ]] ; then
-            BLEND_GRADIENT_TEXT_REVERSE="TRUE"
-         elif [[ "${BLEND_GRADIENT_TEXT_REVERSE}" =~ ^(off|OFF|false|FALSE|no|NO|0)$ ]] ; then
-            BLEND_GRADIENT_TEXT_REVERSE="FALSE"
-         else
-            echo >&2 "ERROR: Invalid value ${BLEND_GRADIENT_TEXT_REVERSE} for -g|--blend-gradient-text-reverse!"
-            exit 1
-         fi
          ;;
       -L | --blend-gradient-outline)
          BLEND_GRADIENT_OUTLINE="$2"
          shift
          ;;
       -l | --blend-gradient-outline-reverse)
-         BLEND_GRADIENT_OUTLINE_REVERSE="$2"
+         BLEND_GRADIENT_OUTLINE_REVERSE="$(parse_bool "-l|--blend-gradient-outline-reverse" "$2")"
          shift
-         if [[ "${BLEND_GRADIENT_OUTLINE_REVERSE}" =~ ^(on|ON|true|TRUE|yes|YES|1)$ ]] ; then
-            BLEND_GRADIENT_OUTLINE_REVERSE="TRUE"
-         elif [[ "${BLEND_GRADIENT_OUTLINE_REVERSE}" =~ ^(off|OFF|false|FALSE|no|NO|0)$ ]] ; then
-            BLEND_GRADIENT_OUTLINE_REVERSE="FALSE"
-         else
-            echo >&2 "ERROR: Invalid value ${BLEND_GRADIENT_OUTLINE_REVERSE} for -l|--blend-gradient-outline-reverse!"
-            exit 1
-         fi
          ;;
       -O | --outline-size)
          OUTLINE_SIZE="$2"
          shift
-         if [[ ! "${OUTLINE_SIZE}" =~ ^[0-9]+$ ]] || [ "${OUTLINE_SIZE}" -lt 2 ] || [ "${OUTLINE_SIZE}" -gt 250 ] ; then
-            echo >&2 "ERROR: Invalid value ${OUTLINE_SIZE} for -O|--outline-size!"
-            exit 1
+         if [[ ! "${OUTLINE_SIZE}" =~ ^[0-9]+$ ]] || (( 10#${OUTLINE_SIZE} < 2 )) || (( 10#${OUTLINE_SIZE} > 250 )) ; then
+            invalid_option_value "-O|--outline-size" "${OUTLINE_SIZE}"
          fi
+         OUTLINE_SIZE=$((10#${OUTLINE_SIZE}))
          ;;
       -B | --background-color)
          BACKGROUND_COLOR="$2"
@@ -174,77 +303,45 @@ while [ $# -gt 0 ] ; do
          shift
          ;;
       -i | --use-pattern-text)
-         USE_PATTERN_TEXT="$2"
+         USE_PATTERN_TEXT="$(parse_bool "-i|--use-pattern-text" "$2")"
          shift
-         if [[ "${USE_PATTERN_TEXT}" =~ ^(on|ON|true|TRUE|yes|YES|1)$ ]] ; then
-            USE_PATTERN_TEXT="TRUE"
-         elif [[ "${USE_PATTERN_TEXT}" =~ ^(off|OFF|false|FALSE|no|NO|0)$ ]] ; then
-            USE_PATTERN_TEXT="FALSE"
-         else
-            echo >&2 "ERROR: Invalid value ${USE_PATTERN_TEXT} for -i|--use-pattern-text!"
-            exit 1
-         fi
          ;;
       -J | --pattern-outline)
          PATTERN_OUTLINE="$2"
          shift
          ;;
       -j | --use-pattern-outline)
-         USE_PATTERN_OUTLINE="$2"
+         USE_PATTERN_OUTLINE="$(parse_bool "-j|--use-pattern-outline" "$2")"
          shift
-         if [[ "${USE_PATTERN_OUTLINE}" =~ ^(on|ON|true|TRUE|yes|YES|1)$ ]] ; then
-            USE_PATTERN_OUTLINE="TRUE"
-         elif [[ "${USE_PATTERN_OUTLINE}" =~ ^(off|OFF|false|FALSE|no|NO|0)$ ]] ; then
-            USE_PATTERN_OUTLINE="FALSE"
-         else
-            echo >&2 "ERROR: Invalid value ${USE_PATTERN_OUTLINE} for -j|--use-pattern-outline!"
-            exit 1
-         fi
          ;;
       -R | --pattern-overlay)
          PATTERN_OVERLAY="$2"
          shift
          ;;
       -r | --use-pattern-overlay)
-         USE_PATTERN_OVERLAY="$2"
+         USE_PATTERN_OVERLAY="$(parse_bool "-r|--use-pattern-overlay" "$2")"
          shift
-         if [[ "${USE_PATTERN_OVERLAY}" =~ ^(on|ON|true|TRUE|yes|YES|1)$ ]] ; then
-            USE_PATTERN_OVERLAY="TRUE"
-         elif [[ "${USE_PATTERN_OVERLAY}" =~ ^(off|OFF|false|FALSE|no|NO|0)$ ]] ; then
-            USE_PATTERN_OVERLAY="FALSE"
-         else
-            echo >&2 "ERROR: Invalid value ${USE_PATTERN_OVERLAY} for -r|--use-pattern-overlay!"
-            exit 1
-         fi
          ;;
 
       -s | --use-shadow)
-         USE_SHADOW="$2"
+         USE_SHADOW="$(parse_bool "-s|--use-shadow" "$2")"
          shift
-         if [[ "${USE_SHADOW}" =~ ^(on|ON|true|TRUE|yes|YES|1)$ ]] ; then
-            USE_SHADOW="TRUE"
-         elif [[ "${USE_SHADOW}" =~ ^(off|OFF|false|FALSE|no|NO|0)$ ]] ; then
-            USE_SHADOW="FALSE"
-         else
-            echo >&2 "ERROR: Invalid value ${USE_SHADOW} for -s|--use-shadow!"
-            exit 1
-         fi
          ;;
       -X | --shadow-offset-x)
          SHADOW_OFFSET_X="$2"
          shift
-         if [[ ! "${SHADOW_OFFSET_X}" =~ ^[0-9]+$ ]] || [ "${SHADOW_OFFSET_X}" -lt 1 ] || [ "${SHADOW_OFFSET_X}" -gt 100 ] ; then
-            echo >&2 "ERROR: Invalid value ${SHADOW_OFFSET_X} for -X|--shadow-offset-x!"
-            exit 1
+         if [[ ! "${SHADOW_OFFSET_X}" =~ ^[0-9]+$ ]] || (( 10#${SHADOW_OFFSET_X} > 100 )) ; then
+            invalid_option_value "-X|--shadow-offset-x" "${SHADOW_OFFSET_X}"
          fi
+         SHADOW_OFFSET_X=$((10#${SHADOW_OFFSET_X}))
          ;;
       -Y | --shadow-offset-y)
          SHADOW_OFFSET_Y="$2"
          shift
-         if [[ ! "${SHADOW_OFFSET_Y}" =~ ^[0-9]+$ ]] || [ "${SHADOW_OFFSET_Y}" -lt 1 ] || [ "${SHADOW_OFFSET_Y}" -gt 100 ] ; then
-            echo >&2 "ERROR: Invalid value ${SHADOW_OFFSET_Y} for -Y|--shadow-offset-y!"
-            exit 1
+         if [[ ! "${SHADOW_OFFSET_Y}" =~ ^[0-9]+$ ]] || (( 10#${SHADOW_OFFSET_Y} > 100 )) ; then
+            invalid_option_value "-Y|--shadow-offset-y" "${SHADOW_OFFSET_Y}"
          fi
+         SHADOW_OFFSET_Y=$((10#${SHADOW_OFFSET_Y}))
          ;;
 
       -w | --verbose)
@@ -254,7 +351,7 @@ while [ $# -gt 0 ] ; do
          VERBOSE=0
          ;;
       -h | --help)
-         usage 0
+         usage "$0" 0
          ;;
       -v | --version)
          version
@@ -268,18 +365,19 @@ while [ $# -gt 0 ] ; do
          echo >&2 "INTERNAL ERROR: Unhandled option $1!"
          exit 1
          ;;
-  esac
-  shift
+   esac
+   shift
 done
 
 if [ $# -ne 2 ] ; then
-   usage 1
+   usage "$0" 1
 fi
 OUTPUT_FILENAME="$1"
 TEXT="$2"
 
 
 # ====== Detect GIMP, and determine version-specific call options ===========
+GIMP_CONSOLE=""
 case "${UNAME}" in
    OpenBSD)
       for version in 3.6 3.4 3.2 3.0 2.8 2.6 ; do
@@ -290,36 +388,73 @@ case "${UNAME}" in
       done
       ;;
    Darwin)
-      GIMP_CONSOLE="$(command -v gimp-console || command -v /Applications/GIMP.app/Contents/MacOS/gimp-console-3 || true)"
+      GIMP_CONSOLE="$(command -v gimp-console || command -v /Applications/GIMP.app/Contents/MacOS/gimp-console-3 || command -v /Applications/GIMP.app/Contents/MacOS/gimp-console || true)"
       ;;
    *)
       GIMP_CONSOLE="$(command -v gimp-console || true)"
+      ;;
 esac
-if [ "${GIMP_CONSOLE}" = "" ] ; then
-   echo >&2 "ERROR: GIMP is not installed! Try:"
+if [ -z "${GIMP_CONSOLE}" ] ; then
+   # TRANSLATORS: Error message when GIMP is not installed, followed by
+   # OS-specific installation commands.
+   gettext >&2 "ERROR: GIMP is not installed! Try:"
+   echo >&2
    echo >&2 " * Ubuntu/Debian: sudo apt install -y gimp"
    echo >&2 " * Fedora:        sudo dnf install -y gimp"
-   echo >&2 " * SuSE           sudo zypper install -y gimp"
+   echo >&2 " * OpenSUSE:      sudo zypper install -y gimp"
    echo >&2 " * Alpine:        sudo apk add gimp"
    echo >&2 " * FreeBSD:       sudo pkg install -y gimp3-app"
    echo >&2 " * NetBSD:        sudo pkgin -y install gimp"
    echo >&2 " * OpenBSD:       sudo pkg_add \"\$(pkg_info -z \"gimp->=3\")\""
+   echo >&2 " * Solaris:       sudo pkg install gimp"
    echo >&2 " * Apple:         brew install gimp"
    exit 1
 fi
-GIMP_VERSION="$(LC_ALL=C.UTF-8 "${GIMP_CONSOLE}" --version | sed -e 's/GNU Image Manipulation Program version //')"
+GIMP_VERSION="$(LC_ALL=C "${GIMP_CONSOLE}" --version | sed -e 's/GNU Image Manipulation Program version //')"
 if [[ "${GIMP_VERSION}" =~ ^[012] ]] ; then
    # GIMP 2.x:
-   GIMP_OPTIONS="--new-instance --no-interface --no-splash --batch-interpreter plug-in-script-fu-eval --batch -"
+   GIMP_OPTIONS=(--new-instance --no-interface --no-splash --batch-interpreter plug-in-script-fu-eval --batch -)
 else
    # GIMP 3.x:
-   GIMP_OPTIONS="--quit --new-instance --no-interface --no-splash --batch-interpreter plug-in-script-fu-eval --batch -"
+   GIMP_OPTIONS=(--quit --new-instance --no-interface --no-splash --batch-interpreter plug-in-script-fu-eval --batch -)
 fi
+
+SCHEME_OUTPUT="$(scheme_escape "${OUTPUT_FILENAME}")"
+SCHEME_TEXT="$(scheme_escape_text "${TEXT}")"
+SCHEME_FONT_NAME="$(scheme_escape "${FONT_NAME}")"
+SCHEME_BLEND_GRADIENT_TEXT="$(scheme_escape "${BLEND_GRADIENT_TEXT}")"
+SCHEME_BLEND_GRADIENT_OUTLINE="$(scheme_escape "${BLEND_GRADIENT_OUTLINE}")"
+SCHEME_BACKGROUND_COLOR="$(scheme_escape "${BACKGROUND_COLOR}")"
+SCHEME_PATTERN_TEXT="$(scheme_escape "${PATTERN_TEXT}")"
+SCHEME_PATTERN_OUTLINE="$(scheme_escape "${PATTERN_OUTLINE}")"
+SCHEME_PATTERN_OVERLAY="$(scheme_escape "${PATTERN_OVERLAY}")"
+# TRANSLATORS: Error message when the requested font is not available in GIMP:
+# ${FONT_NAME} = requested font name
+SCHEME_ERR_FONT="$(scheme_escape "$(eval_gettext "ERROR: Font \"\${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!")")"
+gradientName="${BLEND_GRADIENT_TEXT}"
+# TRANSLATORS: Error message when the requested gradient is not available in GIMP:
+# ${gradientName} = requested gradient name
+SCHEME_ERR_GRADIENT_TEXT="$(scheme_escape "$(eval_gettext "ERROR: Gradient \"\${gradientName}\" is not available! Check installed gradients with gs-list-gradients!")")"
+gradientName="${BLEND_GRADIENT_OUTLINE}"
+# TRANSLATORS: Error message when the requested gradient is not available in GIMP:
+# ${gradientName} = requested gradient name
+SCHEME_ERR_GRADIENT_OUTLINE="$(scheme_escape "$(eval_gettext "ERROR: Gradient \"\${gradientName}\" is not available! Check installed gradients with gs-list-gradients!")")"
+patternName="${PATTERN_TEXT}"
+# TRANSLATORS: Error message when the requested pattern is not available in GIMP:
+# ${patternName} = requested pattern name
+SCHEME_ERR_PATTERN_TEXT="$(scheme_escape "$(eval_gettext "ERROR: Pattern \"\${patternName}\" is not available! Check installed patterns with gs-list-patterns!")")"
+patternName="${PATTERN_OUTLINE}"
+# TRANSLATORS: Error message when the requested pattern is not available in GIMP:
+# ${patternName} = requested pattern name
+SCHEME_ERR_PATTERN_OUTLINE="$(scheme_escape "$(eval_gettext "ERROR: Pattern \"\${patternName}\" is not available! Check installed patterns with gs-list-patterns!")")"
+patternName="${PATTERN_OVERLAY}"
+# TRANSLATORS: Error message when the requested pattern is not available in GIMP:
+# ${patternName} = requested pattern name
+SCHEME_ERR_PATTERN_OVERLAY="$(scheme_escape "$(eval_gettext "ERROR: Pattern \"\${patternName}\" is not available! Check installed patterns with gs-list-patterns!")")"
 
 
 # ====== Call GIMP ==========================================================
 rm -f "${OUTPUT_FILENAME}"
-# shellcheck disable=SC2086
 ( cat <<EOF
 
 ; This is the glossy-300.scm from https://github.com/vitforlinux-gimp/scm.
@@ -739,22 +874,23 @@ rm -f "${OUTPUT_FILENAME}"
 (let*
 
    ; ------ Initialise ------------------------------------------------------
-   ((outputFileName             "${OUTPUT_FILENAME}")
-    (text                       "${TEXT}")
-    (font)
+   ((outputFileName             "${SCHEME_OUTPUT}")
+    (text                       "${SCHEME_TEXT}")
+    (isGimp3                    (not (defined? 'gimp-image-get-active-layer)))
+    (font                       -1)
     (fontSize                    ${FONT_SIZE})
-    (blendGradientText)
+    (blendGradientText          -1)
     (blendGradientTextReverse    ${BLEND_GRADIENT_TEXT_REVERSE})
-    (blendGradientOutline)
+    (blendGradientOutline       -1)
     (blendGradientOutlineReverse ${BLEND_GRADIENT_OUTLINE_REVERSE})
     (outlineSize                 ${OUTLINE_SIZE})
-    (backgroundColor             "${BACKGROUND_COLOR}")
+    (backgroundColor             "${SCHEME_BACKGROUND_COLOR}")
     (usePatternText              ${USE_PATTERN_TEXT})
-    (patternText)
+    (patternText                -1)
     (usePatternOutline           ${USE_PATTERN_OUTLINE})
-    (patternOutline)
+    (patternOutline             -1)
     (usePatternOverlay           ${USE_PATTERN_OVERLAY})
-    (patternOverlay)
+    (patternOverlay             -1)
     (useShadow                   ${USE_SHADOW})
     (shadowOffsetX               ${SHADOW_OFFSET_X})
     (shadowOffsetY               ${SHADOW_OFFSET_Y})
@@ -765,86 +901,105 @@ rm -f "${OUTPUT_FILENAME}"
     (layer)
    )
 
-   (if (not (defined? 'gimp-image-get-active-layer))
-      (set! font (car (gimp-font-get-by-name "${FONT_NAME}")))
-      (set! font "${FONT_NAME}"))
-   ; (newline) (display "font=") (display font) (newline)
-   (if (and (not (defined? 'gimp-image-get-active-layer)) (= font -1)) (
-      (gimp-message "ERROR: Font \"${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!")
-      (quit FALSE)
-   ))
+   (if isGimp3
+      (begin
+         (set! font (car (gimp-font-get-by-name "${SCHEME_FONT_NAME}")))
+         (if (= font -1)
+            (begin
+               (gimp-message "${SCHEME_ERR_FONT}")
+               (quit 1)
+            )
+         )
+      )
+      (set! font "${SCHEME_FONT_NAME}"))
 
-   (if (not (defined? 'gimp-image-get-active-layer))
-      (set! blendGradientText (car (gimp-gradient-get-by-name "${BLEND_GRADIENT_TEXT}")))
-      (set! blendGradientText "${BLEND_GRADIENT_TEXT}"))
-   ; (display "blendGradientText=") (display blendGradientText) (newline)
-   (if (and (not (defined? 'gimp-image-get-active-layer)) (= blendGradientText -1)) (
-      (gimp-message "ERROR: Gradient \"${BLEND_GRADIENT_TEXT}\" is not available!")
-      (quit FALSE)
-   ))
+   (if (= usePatternText FALSE)
+      (if isGimp3
+         (begin
+            (set! blendGradientText (car (gimp-gradient-get-by-name "${SCHEME_BLEND_GRADIENT_TEXT}")))
+            (if (= blendGradientText -1)
+               (begin
+                  (gimp-message "${SCHEME_ERR_GRADIENT_TEXT}")
+                  (quit 1)
+               )
+            )
+         )
+         (set! blendGradientText "${SCHEME_BLEND_GRADIENT_TEXT}")))
 
-   (if (not (defined? 'gimp-image-get-active-layer))
-      (set! blendGradientOutline (car (gimp-gradient-get-by-name "${BLEND_GRADIENT_OUTLINE}")))
-      (set! blendGradientOutline "${BLEND_GRADIENT_OUTLINE}"))
-   ; (display "blendGradientOutline=") (display blendGradientOutline) (newline)
-   (if (and (not (defined? 'gimp-image-get-active-layer)) (= blendGradientOutline -1)) (
-      (gimp-message "ERROR: Gradient \"${BLEND_GRADIENT_OUTLINE}\" is not available!")
-      (quit FALSE)
-   ))
+   (if (= usePatternOutline FALSE)
+      (if isGimp3
+         (begin
+            (set! blendGradientOutline (car (gimp-gradient-get-by-name "${SCHEME_BLEND_GRADIENT_OUTLINE}")))
+            (if (= blendGradientOutline -1)
+               (begin
+                  (gimp-message "${SCHEME_ERR_GRADIENT_OUTLINE}")
+                  (quit 1)
+               )
+            )
+         )
+         (set! blendGradientOutline "${SCHEME_BLEND_GRADIENT_OUTLINE}")))
 
-   (if (not (defined? 'gimp-image-get-active-layer))
-      (set! patternText (car (gimp-pattern-get-by-name "${PATTERN_TEXT}")))
-      (set! patternText "${PATTERN_TEXT}"))
-   ; (display "patternText=") (display patternText) (newline)
-   (if (and (not (defined? 'gimp-image-get-active-layer)) (= patternText -1)) (
-      (gimp-message "ERROR: Pattern \"${PATTERN_TEXT}\" is not available!")
-      (quit FALSE)
-   ))
+   (if (= usePatternText TRUE)
+      (if isGimp3
+         (begin
+            (set! patternText (car (gimp-pattern-get-by-name "${SCHEME_PATTERN_TEXT}")))
+            (if (= patternText -1)
+               (begin
+                  (gimp-message "${SCHEME_ERR_PATTERN_TEXT}")
+                  (quit 1)
+               )
+            )
+         )
+         (set! patternText "${SCHEME_PATTERN_TEXT}")))
 
-   (if (not (defined? 'gimp-image-get-active-layer))
-      (set! patternOutline (car (gimp-pattern-get-by-name "${PATTERN_OUTLINE}")))
-      (set! patternOutline "${PATTERN_OUTLINE}"))
-   ; (display "patternOutline=") (display patternOutline) (newline)
-   (if (and (not (defined? 'gimp-image-get-active-layer)) (= patternOutline -1)) (
-      (gimp-message "ERROR: Pattern \"${PATTERN_OUTLINE}\" is not available!")
-      (quit FALSE)
-   ))
+   (if (= usePatternOutline TRUE)
+      (if isGimp3
+         (begin
+            (set! patternOutline (car (gimp-pattern-get-by-name "${SCHEME_PATTERN_OUTLINE}")))
+            (if (= patternOutline -1)
+               (begin
+                  (gimp-message "${SCHEME_ERR_PATTERN_OUTLINE}")
+                  (quit 1)
+               )
+            )
+         )
+         (set! patternOutline "${SCHEME_PATTERN_OUTLINE}")))
 
-   (if (not (defined? 'gimp-image-get-active-layer))
-      (set! patternOverlay (car (gimp-pattern-get-by-name "${PATTERN_OVERLAY}")))
-      (set! patternOverlay "${PATTERN_OVERLAY}"))
-   ; (display "patternOverlay=") (display patternOverlay) (newline)
-   (if (and (not (defined? 'gimp-image-get-active-layer)) (= patternOverlay -1)) (
-      (gimp-message "ERROR: Pattern \"${PATTERN_OVERLAY}\" is not available!")
-      (quit FALSE)
-   ))
+   (if (= usePatternOverlay TRUE)
+      (if isGimp3
+         (begin
+            (set! patternOverlay (car (gimp-pattern-get-by-name "${SCHEME_PATTERN_OVERLAY}")))
+            (if (= patternOverlay -1)
+               (begin
+                  (gimp-message "${SCHEME_ERR_PATTERN_OVERLAY}")
+                  (quit 1)
+               )
+            )
+         )
+         (set! patternOverlay "${SCHEME_PATTERN_OVERLAY}")))
 
    ; ------ Generate text ---------------------------------------------------
    (set! image (car (script-fu-glossy-300-logo text fontSize font 0 8 8 blendGradientText blendGradientTextReverse blendGradientOutline blendGradientOutlineReverse outlineSize backgroundColor usePatternText patternText usePatternOutline patternOutline usePatternOverlay patternOverlay TRUE useShadow shadowOffsetX shadowOffsetY)))
-   ; (display "image=") (display image) (newline)
 
-   (set! layers (if (not (defined? 'gimp-image-get-active-layer))
+   (set! layers (if isGimp3
                     ; New GIMP 3.0 API:
-                    (set! layers (car (gimp-image-get-layers image)))
+                    (car (gimp-image-get-layers image))
                     ; Old GIMP 2.x API:
-                    (set! layers (car (cdr (gimp-image-get-layers image))))
+                    (car (cdr (gimp-image-get-layers image)))
                 ))
-   ; (display "layers=") (display layers) (newline)
    (set! num-layers (vector-length layers))
-   ; (display "num-layers=") (display num-layers) (newline)
    (set! bg-layer (vector-ref layers (- num-layers 1)))
-   ; (display "bg-layer=") (display bg-layer) (newline)
 
    (gimp-item-set-visible bg-layer FALSE)
    (gimp-displays-flush)
    (gimp-image-merge-visible-layers image EXPAND-AS-NECESSARY)
 
-   (set! layer (if (not (defined? 'gimp-image-get-active-layer))
+   (set! layer (if isGimp3
                    ; New GIMP 3.0 API:
                    (car (list (vector-ref (car (gimp-image-get-selected-layers image)) 0)))
                    ; Old GIMP 2.x API:
-                   (car (gimp-image-get-active-layer image)))
-                  )
+                   (car (gimp-image-get-active-layer image))
+               ))
 
    ; ------ Save result -----------------------------------------------------
    (if (defined? 'gimp-drawable-merge-new-filter)
@@ -870,7 +1025,7 @@ rm -f "${OUTPUT_FILENAME}"
       )
       (begin  ; Old GIMP < 3.0 API:
          (file-png-save2 RUN-NONINTERACTIVE image
-            (car (gimp-image-get-active-layer image))
+            layer
             outputFileName outputFileName
             TRUE 6 TRUE TRUE FALSE TRUE TRUE FALSE TRUE)
       )
@@ -881,18 +1036,21 @@ rm -f "${OUTPUT_FILENAME}"
 )
 (gimp-quit TRUE)
 EOF
-) | env LC_ALL=C.UTF-8 HOME=/tmp "${GIMP_CONSOLE}" ${GIMP_OPTIONS} 2>&1 | \
+) | env LC_ALL=C.UTF-8 HOME=/tmp "${GIMP_CONSOLE}" "${GIMP_OPTIONS[@]}" 2>&1 | \
 (
-   if [ ${VERBOSE} -ne 0 ] ; then
+   if [ "${VERBOSE}" -ne 0 ] ; then
       cat
    else
-      grep -vE "^ts>|(#t)|^Copyright|Welcome to (GIMP|TinyScheme)|^using gegl copy|^gimp_color_transform_new: using babl|scriptfu-WARNING|-WARNING|^Warning: Unknown input_id|^Failed to parse tag cache|^Please use named arguments:|^script quit with code:|^GIMP is started|^$" || true
+      grep -vE "^ts>|^\(#t\)$|^#t$|^Copyright|Welcome to (GIMP|TinyScheme)|^using gegl copy|^gimp_color_transform_new: using babl|-WARNING|^Warning: Unknown input_id|^Failed to parse tag cache|^Please use named arguments:|^script quit with code:|^GIMP is started|^$" || true
    fi
 )
 
 
 # ====== Check result =======================================================
 if [ ! -e "${OUTPUT_FILENAME}" ] ; then
-   echo >&2 "ERROR: ${OUTPUT_FILENAME} has not been produced. Something went wrong!"
+   # TRANSLATORS: Error message when GIMP did not produce the expected output file:
+   # ${OUTPUT_FILENAME} = output file path
+   eval_gettext >&2 "ERROR: \${OUTPUT_FILENAME} has not been produced. Something went wrong!"
+   echo >&2
    exit 1
 fi

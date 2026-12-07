@@ -1,6 +1,6 @@
 <h1 align="center">
  System-Tools<br />
- <span style="font-size: 75%">Tools for Basic System Management</span><br />
+ <span style="font-size: 75%;">Tools for Basic System Management</span><br />
  <a href="https://www.nntb.no/~dreibh/system-tools/">
   <img alt="" src="src/System-Info/figures/screenshot.webp" width="60%" /><br />
   <span style="font-size: 75%;">https://www.nntb.no/~dreibh/system-tools</span>
@@ -19,10 +19,10 @@ System-Tools is a collection of helpful tools for basic system management of Lin
 - [Configure-GRUB](#-configure-grub): Configures options for the GRUB boot loader.
 - [Print-UTF8](#-print-utf8): Prints UTF-8 text with options for centering, adjusting, etc.
 - [Text-Block](#-text-block): Edits files or streams by inserting, replacing, or removing text blocks.
-- [Unix-Timestamp-Tools](#-unix-timestamp-tools): Convert Unix timestamps (s, ms, us, ns) to and from date/time strings.
+- [Unix-Timestamp-Tools](#-unix-timestamp-tools): Converts Unix timestamps (s, ms, us, ns) to and from date/time strings.
 - [Try-Hard](#-try-hard): Retries commands with a configurable backoff.
 - [Random-Sleep](#-random-sleep): Waits for a random time span, with support for fractional seconds.
-- [X.509-Tools](#-x.509-tools): Provide utilities for viewing, verifying, and converting X.509 certificates, and testing TLS connections.
+- [X.509-Tools](#-x.509-tools): Provides utilities for viewing, verifying, and converting X.509 certificates, and testing TLS connections.
 - [GIMP-Scripts](#-gimp-scripts): Contains a collection of scripts for graphics processing using GIMP and GraphicsMagick.
 
 System-Tools provides internationalisation&nbsp;(i18n) support using [GNU gettext](https://www.gnu.org/software/gettext/). That is, translation files for the output of the programs are supported. You can support the project by contributing translations for your language. See [Internationalisation&nbsp;(I18N)](#internationalisation) for details!
@@ -32,7 +32,7 @@ System-Tools provides internationalisation&nbsp;(i18n) support using [GNU gettex
 
 System-Info displays basic status information about the system: hostname, uptime, CPU, memory statistics, disk space statistics, SSH public key hashes, and networking information. Furthermore, it can be configured to show one or more banners (for example, a project name). System-Info can be configured to be automatically run when logging in, providing the user with an up-to-date overview of the system.
 
-One main purpose of System-Info is to run on login, to particularly show a nice login banner (for example, a project or company logo) and then present the basic system information. For this purpose, System-Info can be configured with banner scripts (by default looked up in `/etc/system-info.d` or `/usr/local/etc/system-info.d`), which are processed in alphabetically descending order by file name, like:
+One main purpose of System-Info is to run on login, specifically to show a nice login banner (e.g., a project or company logo) and then present the basic system information. For this purpose, System-Info can be configured with banner scripts (by default looked up in `/etc/system-info.d` or `/usr/local/etc/system-info.d`), which are processed in descending alphabetical order by filename, like:
 
 * `95-application-logo`,
 * `90-project-logo`,
@@ -101,7 +101,7 @@ Some examples, using the [`banner-helper`](src/System-Info/system-info.d/banner-
         <img alt="System-Info Banner Example 6" src="src/System-Info/figures/30-rsplib.webp" width="100%" height="100%" />
       </a><br />
       <tt><a href="src/System-Info/system-info.d/30-rsplib">30-rsplib</a></tt><br />
-      A <a href="https://www.nntb.no/~dreibh/rserpool/">RSPLIB</a> project branding.
+      An <a href="https://www.nntb.no/~dreibh/rserpool/">RSPLIB</a> project branding.
      </p>
     </td>
   </tr>
@@ -140,21 +140,21 @@ man System-Maintenance
 
 Reset-Machine-ID resets the machine identity state, particularly for a cloned VM, to make it appear as a new machine. It performs the following tasks:
 
-* Reset `/etc/machine-id`.
-* Reset `/var/lib/dbus/machine-id` (symlink to `/etc/machine-id`).
-* Change the hostname if a new one is provided.
-* Provide hardened settings for SSH client and server.
-* Create new SSH key pair.
+* Resets `/etc/machine-id`.
+* Resets `/var/lib/dbus/machine-id` (symlink to `/etc/machine-id`).
+* Changes the hostname if a new one is provided.
+* Provides hardened settings for SSH client and server.
+* Creates a new SSH key pair.
 
 The changes are made interactively on request only, unless the option `--yes-to-all-i-am-really-sure` is set.
 
-* Reset machine ID, without changing the hostname:
+* Reset machine ID without changing the hostname:
 
   ```bash
   sudo Reset-Machine-ID
   ```
 
-* Reset machine ID, and change the hostname to new-hostname.domain.example:
+* Reset machine ID and change the hostname to `new-hostname.domain.example`:
 
   ```bash
   sudo Reset-Machine-ID --hostname new-hostname.domain.example
@@ -184,7 +184,7 @@ man Fingerprint-SSH-Keys
 
 # 📚 Configure-GRUB
 
-Configure-GRUB adjusts a GRUB configuration file by applying a configuration from a template, and merging the existing configurations settings with additional customisations. It can for example be used to set a custom screen resolution (GRUB_GFXMODE option) or startup tune (GRUB_INIT_TUNE option). The [Virtual Machine Image Builder and System Installation Scripts](https://www.nntb.no/~dreibh/vmimage-builder-scripts/) use Configure-GRUB to configure the screen resolution and a boot splash image.
+Configure-GRUB adjusts a GRUB configuration file by applying a configuration from a template, and merging the existing configuration settings with additional customisations. It can for example be used to set a custom screen resolution (GRUB_GFXMODE option) or startup tune (GRUB_INIT_TUNE option). The [Virtual Machine Image Builder and System Installation Scripts](https://www.nntb.no/~dreibh/vmimage-builder-scripts/) use Configure-GRUB to configure the screen resolution and a boot splash image.
 
 The manpage of Configure-GRUB contains details and further examples:
 
@@ -195,7 +195,7 @@ man configure-grub
 
 # 📚 Print-UTF8
 
-Print-UTF8 is a simple program to print UTF-8 strings in the console with options for indentation, centering, separator as well as size/length/width information. It can e.g.&nbsp;be utilised for printing System-Info banners, or for displaying error messages like this classic Amiga [Guru Meditation](https://www.computerhope.com/jargon/g/gurumedi.htm) example:
+Print-UTF8 is a simple program to print UTF-8 strings in the console with options for indentation, centering, separator as well as size/length/width information. It can e.g., be utilised for printing System-Info banners, or for displaying error messages like this classic Amiga [Guru Meditation](https://www.computerhope.com/jargon/g/gurumedi.htm) example:
 
 ```bash
 print-utf8 -n -s "\e[1;31;40;5m█" "▀" "█\e[0m"
@@ -231,7 +231,7 @@ Text-Block is a flexible tool for automated editing operations of text blocks in
 
 The blocks to be modified can be selected by begin/end tags, or line numbers. The static pages of this website are generated by using Text-Block to insert contents like publications and project lists, add new software releases, etc.
 
-For example, the publications list in [`index.html`](https://www.nntb.no/~dreibh/index.html) is placed between the tags '&lt;!-- BEGIN-OF-PUBLICATIONS --&gt;' and '&lt;!-- END-OF-PUBLICATIONS --&gt;'. Text-Block can be used to manipulate this block:
+For example, the publications list in [`index.html`](https://www.nntb.no/~dreibh/index.html) is placed between the tags `<!-- BEGIN-OF-PUBLICATIONS -->` and `<!-- END-OF-PUBLICATIONS -->`. Text-Block can be used to manipulate this block:
 
 * To extract the publications list to standard output:
 
@@ -251,7 +251,7 @@ For example, the publications list in [`index.html`](https://www.nntb.no/~dreibh
      --delete
   ```
 
-* To replace the publications list by contents from update.block (e.g.&nbsp; generated by [BibTeXConv](https://www.nntb.no/~dreibh/bibtexconv/)), and write the page to output.html:
+* To replace the publications list with content from update.block (e.g., generated by [BibTeXConv](https://www.nntb.no/~dreibh/bibtexconv/)), and write the page to output.html:
 
   ```bash
   text-block -i index.html -o output.html \
@@ -269,7 +269,7 @@ For example, the publications list in [`index.html`](https://www.nntb.no/~dreibh
 
 # 📚 Unix-Timestamp-Tools
 
-The Unix-Timestamp-Tools are utilities for converting Unix timestamps (time since the [Unix Epoch](https://medium.com/@boutnaru/the-linux-concept-journey-unix-time-f1cdd7cd57b1), i.e.&nbsp;1970-01-01 00:00:00.000000000 UTC) to/from human-readable date and time strings. The tools support Unix timestamps in seconds, milliseconds, microseconds, as well as nanoseconds.
+The Unix-Timestamp-Tools are utilities for converting Unix timestamps (time since the [Unix Epoch](https://medium.com/@boutnaru/the-linux-concept-journey-unix-time-f1cdd7cd57b1), i.e., 1970-01-01 00:00:00.000000000 UTC) to/from human-readable date and time strings. The tools support Unix timestamps in seconds, milliseconds, microseconds, as well as nanoseconds.
 
 
 ## Time2UnixTS
@@ -278,13 +278,13 @@ Time2UnixTS converts a date/time string in UTC to the corresponding Unix timesta
 
 Example to convert "1976-09-29 12:12:03.123456789":
 
-* To integer seconds (i.e.&nbsp;ignoring the fractional seconds):
+* To integer seconds (i.e., ignoring the fractional seconds):
 
   ```bash
   time2unixts --seconds "1976-09-29 12:12:03.123456789"
   ```
 
-* To float seconds (i.e.&nbsp;keeping the fractional seconds):
+* To floating-point seconds (i.e., keeping the fractional seconds):
 
   ```bash
   time2unixts --float --seconds "1976-09-29 12:12:03.123456789"
@@ -314,7 +314,7 @@ man time2unixts
 
 ## UnixTS2Time
 
-UnixTS2Time converts a Unix timestamp to a date/time string. The Unix timestamp unit (seconds, milliseconds, microseconds, or nanoseconds) can in most cases be detected automatically by heuristic (see the manpage), if not specified explicitly.
+UnixTS2Time converts a Unix timestamp to a date/time string. The Unix timestamp unit (seconds, milliseconds, microseconds, or nanoseconds) can in most cases be detected automatically via heuristics (see the manpage), if not specified explicitly.
 
 Examples:
 
@@ -330,7 +330,7 @@ Examples:
   unixts2time --nanoseconds 212843523123456789
   ```
 
-* Convert 212843523 (in s)
+* Convert 212843523 (in s):
 
   ```bash
   unixts2time --seconds 212843523
@@ -357,7 +357,7 @@ man unixts2time
 
 # 📚 Try-Hard
 
-Try-Hard runs a command and retries for a given number of times in case of error, with a random or deterministic delay between the trials and possibility to automatically increase the delay. Furthermore, it allows automatically increasing the delay before a new trial, e.g.&nbsp;using a truncated binary exponential backoff.
+Try-Hard runs a command and retries it a given number of times in case of error, using a random or deterministic delay between attempts. Furthermore, it supports automatically increasing the delay before each new trial (e.g., using a truncated binary exponential backoff).
 
 Examples:
 
@@ -369,7 +369,7 @@ Examples:
         https://www.example.net/example.tar.gz
   ```
 
-* Try a file download up to 32&nbsp;times, with an initial random delay interval [1, 2]&nbsp;seconds, but increasing it multiplicatively by factor 2.0 for each new trial, with an upper delay bound of 512&nbsp;seconds (i.e.&nbsp;realising a truncated binary exponential backoff):
+* Try a file download up to 32&nbsp;times, with an initial random delay interval [1, 2]&nbsp;seconds, but increasing it multiplicatively by factor 2.0 for each new trial, with an upper delay bound of 512&nbsp;seconds (i.e., realising a truncated binary exponential backoff):
 
   ```bash
   try-hard 32 2 \
@@ -382,7 +382,7 @@ Examples:
        https://www.example.net/example.tar.gz
   ```
 
-* Try a file download up to 6&nbsp;times, with a fixed (i.e.&nbsp;deterministic) 10&nbsp;seconds delay between trials, without verbose status printing:
+* Try a file download up to 3&nbsp;times, with a fixed (i.e., deterministic) 10&nbsp;seconds delay between trials, without verbose status printing:
 
   ```bash
   try-hard 3 10 --deterministic -- \
@@ -475,7 +475,7 @@ man view-crl
 
 ## Check-Certificate
 
-Check-Certificate verifies a certificate, by verifying its chain from a given Root CA certificate, and optionally a Certificate Revocation List&nbsp;(CRL) for certificate revocations. The checks are made using [OpenSSL](https://www.openssl.org/). If [GnuTLS](https://gnutls.org/) and/or [Network Security Services&nbsp;(NSS)](https://firefox-source-docs.mozilla.org/security/nss/) are installed as well, the verification is also made by these implementations in addition. This ensures that – in case of success – the certificate and its chain work with all three major X.509 implementations. Examples:
+Check-Certificate verifies a certificate, by verifying its chain from a given Root CA certificate, and optionally a Certificate Revocation List&nbsp;(CRL) for certificate revocations. Checks are performed using [OpenSSL](https://www.openssl.org/). If [GnuTLS](https://gnutls.org/) and/or [Network Security Services&nbsp;(NSS)](https://firefox-source-docs.mozilla.org/security/nss/) are installed as well, the verification is also made by these implementations in addition. This ensures that – in case of success – the certificate and its chain work with all three major X.509 implementations. Examples:
 
 * Verify the server certificate in `My-Server-Certificate.crt` using the Root CA certificate in `My-CA-Certificate.crt`:
 
@@ -507,19 +507,19 @@ man check-certificate
 
 ## Extract-PEM
 
-Extract-PEM extracts an X.509 certificate bundle from a [Privacy-Enhanced Mail&nbsp;(PEM)](https://www.geeksforgeeks.org/cybersecurity/privacy-enhanced-mail-pem/) file into separate files for each entry. The output files are named using a given prefix, with extension according to the entry type (i.e.&nbsp;`.crt` for a certificate, `.key` for a key, `.crl` for a CRL). The first entry (usually: the server, client or user certificate) and/or last entry (usually: the Root CA) may be skipped. Examples:
+Extract-PEM extracts an X.509 certificate bundle from a [Privacy-Enhanced Mail&nbsp;(PEM)](https://www.geeksforgeeks.org/cybersecurity/privacy-enhanced-mail-pem/) file into separate files for each entry. The output files are named using a given prefix, with extension according to the entry type (i.e., `.crt` for a certificate, `.key` for a key, `.crl` for a CRL). The first entry (usually: the server, client or user certificate) and/or last entry (usually: the Root CA) may be skipped. Examples:
 
 * Extract the PEM file `My-Server-Certificate.crt`, into files `Certificate-<NUMBER>.<EXTENSION>`. The number is starting from&nbsp;1, and provides the position of an entry within the input file:
 
   ```bash
-   extract-pem My-Server-Certificate.crt --output-prefix Certificate-
+  extract-pem My-Server-Certificate.crt --output-prefix Certificate-
   ```
 
 * Extract the PEM file `My-Server-Certificate.crt`, into files `Intermediate-<NUMBER>.<EXTENSION>`, skipping the first and last entry. That is, only the intermediate certificates are extracted:
 
   ```bash
-   extract-pem My-Server-Certificate.crt \
-      --skip-first-entry --skip-last-entry --output-prefix Intermediate-
+  extract-pem My-Server-Certificate.crt \
+     --skip-first-entry --skip-last-entry --output-prefix Intermediate-
   ```
 
 Also see the manpage of Extract-PEM for further details and examples:
@@ -543,8 +543,8 @@ DER2PEM and PEM2DER are simple scripts to convert between ASCII-encoded [Privacy
 * Convert `My-Server-Certificate.crt` in PEM format to `My-Server-Certificate.der` in DER format:
 
   ```bash
-   pem2der My-Server-Certificate.crt My-Server-Certificate.der
-   ```
+  pem2der My-Server-Certificate.crt My-Server-Certificate.der
+  ```
 
 
 ## Test-TLS-Connection
@@ -575,9 +575,9 @@ man test-tls-connection
 
 # 📚 GIMP-Scripts
 
-The GIMP-Scripts are a collection of scripts using [GIMP](https://www.gimp.org/) and [GraphicsMagick](https://graphicsmagick.sourceforge.io/index.html) to render text as well as to apply effects on and resize images.
+The GIMP-Scripts are a collection of scripts using [GIMP](https://www.gimp.org/) and [GraphicsMagick](https://graphicsmagick.sourceforge.io/index.html) to render text as well as to apply effects to and resize images.
 
-Examples input images for the following non-rendering examples (click on image for full-size view):
+Example input images for the following non-rendering examples (click on image for full-size view):
 
 <table summary="Original Examples" style="table-layout: fixed; width: 100%;">
   <tr>
@@ -813,7 +813,7 @@ man gs-clothify
 ## GS-Mosaic
 
 GS-Mosaic runs GIMP to load an image, applies the <a href="https://gegl.org/operations/gegl-mosaic.html">GIMP GEGL "Mosaic" filter</a>, and stores the result into an output file.
-The tile type (triangles, squares, hexagons, octagons), tile size, tile height, tile neatness, tile surface (smooth or rough) tile spacing, coloring and lighting are configurable.
+The tile type (triangles, squares, hexagons, octagons), tile size, tile height, tile neatness, tile surface (smooth or rough), tile spacing, coloring and lighting are configurable.
 
 Examples (click on image for full-size view):
 
@@ -1123,7 +1123,7 @@ Examples (click on image for full-size view):
     <td style="vertical-align: middle;">
      <pre id="GlossyText2"><code class="language-bash"><span class="ex">gs-glossytext</span> GlossyText2.webp "Simula" <span class="dt">\</span>
    <span class="at">--font-name</span> <span class="st">"Open Sans Bold"</span> <span class="dt">\</span>
-   <span class="at">--font-size 64</span> <span class="dt">\</span>
+   <span class="at">--font-size</span> 64 <span class="dt">\</span>
    <span class="at">--outline-size</span> 12 <span class="dt">\</span>
    <span class="at">--blend-gradient-text</span> <span class="st">"Golden"</span> <span class="dt">\</span>
    <span class="at">--blend-gradient-outline</span> <span class="st">"Golden"</span></code></pre>
@@ -1144,9 +1144,9 @@ man gs-glossytext
 Also see [GS-List-Fonts](#gs-list-fonts), [GS-List-Gradients](#gs-list-gradients), and [GS-List-Patterns](#gs-list-patterns) for obtaining lists of available fonts, gradients, and patterns.
 
 
-## GS-Test-Gimp
+## GS-Test-GIMP
 
-GS-Test-Gimp runs a short test to verify that GIMP can run a GIMP script in non-GUI mode. If not already initialised, GIMP will create the GIMP directory with configuration files on first startup. The storage location of this directory is provided to GIMP by its environment variables GIMP3_DIRECTORY (Gimp 3.x) and GIMP2_DIRECTORY (Gimp 2.x).
+GS-Test-GIMP runs a short test to verify that GIMP can run a GIMP script in non-GUI mode. If not already initialised, GIMP will create the GIMP directory with configuration files on first startup. The storage location of this directory is provided to GIMP by its environment variables `GIMP3_DIRECTORY` (GIMP&nbsp;3.x) and `GIMP2_DIRECTORY` (GIMP&nbsp;2.x).
 
 Examples:
 
@@ -1164,7 +1164,7 @@ Examples:
      gs-test-gimp --verbose
   ```
 
-Also see the manpage of GS-Test-Gimp for further details and examples:
+Also see the manpage of GS-Test-GIMP for further details and examples:
 
 ```bash
 man gs-test-gimp
@@ -1175,7 +1175,7 @@ man gs-test-gimp
 
 ### GS-List-Fonts
 
-GS-List-Fonts lists the available GIMP fonts and their styles as combined strings. These font/style strings are e.g.&nbsp;valid settings for the `--font-name` parameter of [GS-Caption](#gs-caption) and [GS-GlossyText](#gs-glossytext).
+GS-List-Fonts lists the available GIMP fonts and their styles as combined strings. These font/style strings are e.g., valid settings for the `--font-name` parameter of [GS-Caption](#gs-caption) and [GS-GlossyText](#gs-glossytext).
 
 Usage:
 
@@ -1205,13 +1205,13 @@ Also see the manpage of GS-List-Gradients for further information:
 man gs-list-gradients
 ```
 
-These gradients are e.g.&nbsp;valid settings for the `--blend-gradient-*` parameters of [GS-GlossyText](#gs-glossytext).
+These gradients are e.g., valid settings for the `--blend-gradient-*` parameters of [GS-GlossyText](#gs-glossytext).
 
 
 
 ### GS-List-Patterns
 
-GS-List-Patterns lists the available GIMP patterns. These patterns are e.g.&nbsp;valid settings for the `--pattern-*` parameters of [GS-GlossyText](#gs-glossytext).
+GS-List-Patterns lists the available GIMP patterns. These patterns are e.g., valid settings for the `--pattern-*` parameters of [GS-GlossyText](#gs-glossytext).
 
 Usage:
 
@@ -1232,7 +1232,9 @@ Please use the issue tracker at [https://github.com/dreibh/system-tools/issues](
 
 ## Ubuntu Linux
 
-For ready-to-install Ubuntu Linux packages of System-Tools, see [Launchpad PPA for Thomas Dreibholz](https://launchpad.net/~dreibh/+archive/ubuntu/ppa/+packages?field.name_filter=td-system-tools&field.status_filter=published&field.series_filter=)!
+For ready-to-install [Ubuntu Linux](https://ubuntu.com/) packages of System-Tools, see the [Launchpad PPA for Thomas Dreibholz](https://launchpad.net/~dreibh/+archive/ubuntu/ppa/+packages?field.name_filter=td-system-tools&field.status_filter=published&field.series_filter=)!
+
+Add the PPA repository:
 
 ```bash
 sudo apt-add-repository -sy ppa:dreibh/ppa
@@ -1251,9 +1253,41 @@ For the complete System-Tools (including the GIMP-Scripts):
 sudo apt-get install td-system-tools-complete
 ```
 
+## Debian Linux
+
+For ready-to-install [Debian Linux](https://www.debian.org/) packages of System-Tools, see the [Open Build Service PPA for Thomas Dreibholz](https://build.opensuse.org/project/show/home:dreibh)!
+
+Add the PPA repository:
+
+```bash
+. /etc/os-release
+DISTRIBUTION="Debian_${VERSION_ID:-$([ "${VERSION_CODENAME:-}" = sid ] && echo Unstable || echo Testing)}"
+URL="https://download.opensuse.org/repositories/home:/dreibh/${DISTRIBUTION}"
+KEY="/etc/apt/keyrings/dreibh-obs.gpg"
+
+curl -fsSL "${URL}/Release.key" | sudo gpg --batch --yes --dearmor -o "${KEY}"
+printf "deb [signed-by=%s] %s/ /\ndeb-src [signed-by=%s] %s/ /\n" "${KEY}" "${URL}" "${KEY}" "${URL}" | \
+   sudo tee /etc/apt/sources.list.d/obs-dreibh.list
+sudo apt update
+```
+
+For the basic System-Tools (without the dependency-heavy GIMP-Scripts):
+
+```bash
+sudo apt-get install td-system-tools-basic
+```
+
+For the complete System-Tools (including the GIMP-Scripts):
+
+```bash
+sudo apt-get install td-system-tools-complete
+```
+
 ## Fedora Linux
 
-For ready-to-install Fedora Linux packages of System-Tools, see [COPR PPA for Thomas Dreibholz](https://copr.fedorainfracloud.org/coprs/dreibh/ppa/package/td-system-tools/)!
+For ready-to-install [Fedora Linux](https://fedoraproject.org/) packages of System-Tools, see the [COPR PPA for Thomas Dreibholz](https://copr.fedorainfracloud.org/coprs/dreibh/ppa/package/td-system-tools/)!
+
+Add the PPA repository:
 
 ```bash
 sudo dnf copr enable -y dreibh/ppa
@@ -1271,9 +1305,64 @@ For the complete System-Tools (including the GIMP-Scripts):
 sudo dnf install td-system-tools-complete
 ```
 
+## OpenSUSE Linux
+
+For ready-to-install [OpenSUSE Linux](https://www.opensuse.org/) packages of System-Tools, see the [Open Build Service PPA for Thomas Dreibholz](https://build.opensuse.org/project/show/home:dreibh)!
+
+Add the PPA repository:
+
+```bash
+. /etc/os-release
+[[ $VERSION_ID =~ ^[0-9]+\.[0-9]+$ ]] && DISTRIBUTION="${VERSION_ID}" || DISTRIBUTION="${NAME// /_}"
+URL="https://download.opensuse.org/repositories/home:/dreibh/${DISTRIBUTION}"
+rpm --import "${URL}/repodata/repomd.xml.key"
+zypper addrepo -f "${URL}/" dreibh-obs
+```
+
+For the basic System-Tools (without the dependency-heavy GIMP-Scripts):
+
+```bash
+sudo zypper install td-system-tools-basic
+```
+
+For the complete System-Tools (including the GIMP-Scripts):
+
+```bash
+sudo zypper install td-system-tools-complete
+```
+
+## Alpine Linux
+
+For ready-to-install [Alpine Linux](https://alpinelinux.org/) packages of System-Tools, see the [Open Build Service PPA for Thomas Dreibholz](https://build.opensuse.org/project/show/home:dreibh)!
+
+Add the PPA repository:
+
+```bash
+DISTRIBUTION="Alpine_Latest_community"
+URL="https://download.opensuse.org/repositories/home:/dreibh"
+wget -O \
+   /etc/apk/keys/home:dreibh@build.opensuse.org-527a4e72.rsa.pub \
+   "${URL}/${DISTRIBUTION}/x86_64/home:dreibh%40build.opensuse.org-527a4e72.rsa.pub"
+if ! grep -q "^${URL}/${DISTRIBUTION}" /etc/apk/repositories ; then
+   echo "${URL}/${DISTRIBUTION}" | sudo tee -a /etc/apk/repositories
+fi
+```
+
+For the basic System-Tools (without the dependency-heavy GIMP-Scripts):
+
+```bash
+sudo apk add td-system-tools-basic
+```
+
+For the complete System-Tools (including the GIMP-Scripts):
+
+```bash
+sudo apk add td-system-tools-complete
+```
+
 ## FreeBSD
 
-For ready-to-install FreeBSD packages of System-Tools, it is included in the ports collection; see [FreeBSD ports tree index of net/td-system-tools/](https://cgit.freebsd.org/ports/tree/net/td-system-tools/)!
+For ready-to-install [FreeBSD](https://www.freebsd.org/) packages of System-Tools, it is included in the ports collection; see [FreeBSD ports tree index of net/td-system-tools/](https://cgit.freebsd.org/ports/tree/net/td-system-tools/)!
 
 ```bash
 sudo pkg install td-system-tools
@@ -1290,6 +1379,39 @@ sudo make install
 ```
 
 Compiling from the port sources provides the optional installation of the GIMP-Scripts and/or Configure-GRUB.
+
+## NetBSD
+
+System-Tools supports [NetBSD](https://netbsd.org/). However, there is no NetBSD packaging yet. Just build from sources!
+
+## OpenBSD
+
+System-Tools supports [OpenBSD](https://www.openbsd.org/). However, there is no OpenBSD packaging yet. Just build from sources!
+
+## Solaris (OpenIndiana)
+
+System-Tools supports [Solaris (OpenIndiana)](https://www.openindiana.org/). However, there is no Solaris packaging yet. Just build from sources!
+
+## GNU Hurd
+
+System-Tools supports [GNU Hurd](https://www.gnu.org/software/hurd/) ([Debian GNU/Hurd](https://www.debian.org/ports/hurd/)). However, there is no Debian GNU/Hurd PPA on Open Build Service available yet. Just build from sources!
+
+## Homebrew (Apple, Linux)
+
+For the [Homebrew](https://brew.sh/) formula of System-Tools, see [Thomas Dreibholz's Homebrew Tap](https://github.com/dreibh/homebrew-tap)!
+
+Add tap:
+
+```bash
+brew tap dreibh/tap
+brew trust dreibh/tap
+```
+
+Install basic System-Tools (without the dependency-heavy GIMP-Scripts):
+
+```bash
+brew install td-system-tools
+```
 
 
 # 💾 Build from Sources
@@ -1316,7 +1438,13 @@ Optionally, for installation to the standard paths (usually under `/usr/local`):
 sudo make install
 ```
 
-Note: The script [`ci/get-dependencies`](https://github.com/dreibh/system-tools/blob/master/ci/get-dependencies) automatically installs the build dependencies under Debian/Ubuntu Linux, Fedora Linux, and FreeBSD. For manual handling of the build dependencies, see the packaging configuration in [`debian/control`](https://github.com/dreibh/system-tools/blob/master/debian/control) (Debian/Ubuntu Linux), [`td-system-tools.spec`](https://github.com/dreibh/system-tools/blob/master/rpm/td-system-tools.spec) (Fedora Linux), and [`Makefile`](https://github.com/dreibh/system-tools/blob/master/freebsd/td-system-tools/Makefile) for FreeBSD.
+Note: The script [`ci/get-dependencies`](https://github.com/dreibh/system-tools/blob/master/ci/get-dependencies) automatically installs the build dependencies under Debian/Ubuntu Linux, Fedora Linux, OpenSUSE Linux, Alpine Linux, FreeBSD, and Debian GNU/Hurd. For manual handling of the build dependencies, take a look at the packaging configuration files:
+
+* [`debian/control`](https://github.com/dreibh/system-tools/blob/master/debian/control) (Debian/Ubuntu Linux, Debian GNU/Hurd),
+* [`td-system-tools.spec`](https://github.com/dreibh/system-tools/blob/master/rpm/td-system-tools.spec) (Fedora Linux, OpenSUSE Linux),
+* [`APKBUILD`](https://github.com/dreibh/system-tools/blob/master/packaging/APKBUILD) (Alpine Linux),
+* [`Makefile`](https://github.com/dreibh/system-tools/blob/master/freebsd/td-system-tools/Makefile) (FreeBSD), and
+* [`td-system-tools.rb`](https://github.com/dreibh/system-tools/blob/master/packaging/td-system-tools.rb) (Homebrew).
 
 Contributions:
 
@@ -1337,16 +1465,16 @@ See [https://www.nntb.no/~dreibh/system-tools/#current-stable-release](https://w
 
 To provide a translation of one or more components of System-Tools into your language, apply the following steps:
 
-1. Build System-Tools from the Git sources (see [Development Version](#development-version)), i.e.&nbsp;use the "master" branch with the latest development version. The build will create `.pot` (translation template files) under [`po`](po).
+1. Build System-Tools from the Git sources (see [Development Version](#development-version)), i.e., use the "master" branch with the latest development version. The build will create `.pot` (translation template files) under [`po`](po).
 
-2. Create a new Git branch for your translations, e.g.&nbsp;`my_username/translations_language_XX` (with `XX` the language code for your language, e.g. `da` for Danish):
+2. Create a new Git branch for your translations, e.g., `my_username/translations_language_XX` (where `XX` is the language code for your language, e.g., `da` for Danish):
 
    ```bash
    git branch my_username/translations_language_XX
    git checkout my_username/translations_language_XX
    ```
 
-3. Take a look at the existing `.po` files (translations files) in [`po/de`](po/de) (German) and [`po/nb`](po/nb) (Bokmål) as examples, e.g.&nbsp;[`po/de/System-Info.po`](po/de/System-Info.po) or [`po/nb/System-Info.po`](po/nb/System-Info.po) for System-Info. Then, prepare a translation for program `PROGRAM` (e.g.&nbsp;System-Info; see the name of the  `.pot` translation template file) for your language `XX` under [`po`](po):
+3. Take a look at the existing `.po` files (translation files) in [`po/de`](po/de) (German) and [`po/nb`](po/nb) (Bokmål) as examples, e.g., [`po/de/System-Info.po`](po/de/System-Info.po) or [`po/nb/System-Info.po`](po/nb/System-Info.po) for System-Info. Then, prepare a translation for program `PROGRAM` (e.g., System-Info; see the name of the `.pot` translation template file) for your language `XX` under [`po`](po):
 
    ```bash
    mkdir -p XX

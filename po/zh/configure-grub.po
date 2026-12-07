@@ -1,0 +1,84 @@
+# Chinese (Simplified) translation for td-system-tools (configure-grub).
+# Copyright (C) 2013-2026 by Thomas Dreibholz
+# This file is distributed under the same license as the td-system-tools package.
+# AI Translation <ai@noreply.localhost>, 2026.
+#
+# NOTE: This catalog was automatically generated/translated with AI assistance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 16:48+0100\n"
+"Last-Translator: AI Translation <ai@noreply.localhost>\n"
+"Language-Team: Chinese (Simplified)\n"
+"Language: zh\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Language: zh\n"
+"X-Source-Language: en_GB\n"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Configure-GRUB/configure-grub:84
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Configure-GRUB/configure-grub:93
+msgid "Usage:"
+msgstr "用法："
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/Configure-GRUB/configure-grub:111
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "欲了解更多信息，请参阅 %s 的手册页 (man page)、阅读 %s 处的文档、查看 %s 处的源代码，或咨询您偏好的大语言模型 (LLM)。"
+
+#. TRANSLATORS: Error message when installed Bash version is older than 4.4.
+#: src/Configure-GRUB/configure-grub:137
+msgid "ERROR: Bash 4.4 or higher is required!"
+msgstr "错误：需要 Bash 4.4 或更高版本！"
+
+#. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+#. incompatible.
+#: src/Configure-GRUB/configure-grub:165
+msgid "ERROR: Enhanced/GNU getopt is required!"
+msgstr "错误：需要 Enhanced/GNU getopt！"
+
+#. TRANSLATORS: Error message when input GRUB configuration file cannot be found:
+#. ${INPUT_CONFIGURATION} = input file path
+#: src/Configure-GRUB/configure-grub:232
+#, sh-format
+msgid "ERROR: Unable to find input configuration file ${INPUT_CONFIGURATION}!"
+msgstr "错误：找不到输入配置文件 ${INPUT_CONFIGURATION}！"
+
+#. TRANSLATORS: Error message when GRUB template file cannot be found:
+#. ${TEMPLATE_CONFIGURATION} = template file path
+#: src/Configure-GRUB/configure-grub:239
+#, sh-format
+msgid "ERROR: Unable to find template configuration file ${TEMPLATE_CONFIGURATION}!"
+msgstr "错误：找不到模板配置文件 ${TEMPLATE_CONFIGURATION}！"
+
+#. TRANSLATORS: Error message when output directory cannot be found:
+#. ${OUTPUT_DIRECTORY} = output directory path
+#: src/Configure-GRUB/configure-grub:257
+#, sh-format
+msgid "ERROR: Unable to find output directory ${OUTPUT_DIRECTORY}!"
+msgstr "错误：找不到输出目录 ${OUTPUT_DIRECTORY}！"
+
+#. TRANSLATORS: Header for the summary of resolved GRUB configuration settings.
+#: src/Configure-GRUB/configure-grub:324
+msgid "Configuration:"
+msgstr "配置："
+
+#. TRANSLATORS: Header printed before showing the diff between old and new GRUB files:
+#. ${INPUT_CONFIGURATION} = input file path, ${OUTPUT_CONFIGURATION} = output file path
+#: src/Configure-GRUB/configure-grub:428
+#, sh-format
+msgid "Differences between ${INPUT_CONFIGURATION} and ${OUTPUT_CONFIGURATION}:"
+msgstr "${INPUT_CONFIGURATION} 与 ${OUTPUT_CONFIGURATION} 之间的差异："

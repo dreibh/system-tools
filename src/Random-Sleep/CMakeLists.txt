@@ -32,12 +32,25 @@
 #### PROGRAMS                                                            ####
 #############################################################################
 
-ADD_EXECUTABLE(random-sleep random-sleep.c)
-# SET_PROPERTY(TARGET random-sleep PROPERTY C_STANDARD 23)
+ADD_EXECUTABLE(random-sleep random-sleep.cc)
 TARGET_INCLUDE_DIRECTORIES(random-sleep PRIVATE ${Intl_INCLUDE_DIRS})
-TARGET_LINK_LIBRARIES(random-sleep ${Intl_LIBRARIES})
+TARGET_LINK_LIBRARIES(random-sleep ${Intl_LIBRARIES} ${GETOPT_LIBRARY})
+IF(NOT MSVC)
+   TARGET_COMPILE_OPTIONS(random-sleep PRIVATE -Wall -Wextra -Wpedantic -Wsign-conversion)
+ELSE()
+   TARGET_COMPILE_OPTIONS(random-sleep PRIVATE /W4)
+ENDIF()
 INSTALL(TARGETS     random-sleep   DESTINATION ${CMAKE_INSTALL_BINDIR})
 INSTALL(FILES       random-sleep.1 DESTINATION ${CMAKE_INSTALL_MANDIR}/man1)
 INSTALL(FILES       random-sleep.bash-completion
         DESTINATION ${CMAKE_INSTALL_DATADIR}/bash-completion/completions
         RENAME      random-sleep)
+
+
+#############################################################################
+#### TESTING                                                             ####
+#############################################################################
+
+IF (BUILD_TESTING)
+   ADD_SUBDIRECTORY(tests)
+ENDIF()

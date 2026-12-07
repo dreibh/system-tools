@@ -1,4 +1,5 @@
 # shellcheck shell=bash
+# kate: syntax Bash;
 # ==========================================================================
 #         ____            _                     _____           _
 #        / ___| _   _ ___| |_ ___ _ __ ___     |_   _|__   ___ | |___
@@ -32,63 +33,158 @@
 # ###### Bash completion for gs-mosaic ######################################
 _gs_mosaic()
 {
-   # Based on: https://www.benningtons.net/index.php/bash-completion/
-   local cur prev words cword
-   if type -t _comp_initialize >/dev/null; then
-      _comp_initialize || return
-   elif type -t _init_completion >/dev/null; then
-      _init_completion || return
+   # shellcheck disable=SC2034
+   local cur prev words cword split=false comp_args
+   if type -t _comp_initialize >/dev/null ; then
+      _comp_initialize -s -- "$@" || return
+   elif type -t _init_completion >/dev/null ; then
+      _init_completion -s || return
    else
-      # Manual initialization for older bash completion versions:
       COMPREPLY=()
       cur="${COMP_WORDS[COMP_CWORD]}"
-      # shellcheck disable=SC2034
       prev="${COMP_WORDS[COMP_CWORD-1]}"
-      # shellcheck disable=SC2034,SC2124
-      words="${COMP_WORDS[@]}"
-      # shellcheck disable=SC2034
+      words=("${COMP_WORDS[@]}")
       cword="${COMP_CWORD}"
    fi
 
-   if [ "${cword}" -eq 1 ] ; then
-      _filedir '@(jpeg|jpg|JPG|png|PNG|dng|DNG|cr2|CR2|gif|GIF|webp|pdf)'
-      return
-   elif [ "${cword}" -eq 2 ] ; then
-      _filedir
-      return
-   else
-      case "${prev}" in
-         #  ====== Special value: tile-type =================================
+   # ====== Track options and positional arguments across prior words =======
+   local i afterDashDash=0 activeOpt="" positionalCount=0
+   for (( i = 1; i < cword; i++ )) ; do
+      if (( afterDashDash )) ; then
+         positionalCount=$((positionalCount + 1))
+         continue
+      fi
+      if [[ -n "${activeOpt}" ]] ; then
+         activeOpt=""
+         continue
+      fi
+      case "${words[i]}" in
+         --)
+            afterDashDash=1
+            ;;
+         -h | --help | -v | --version)
+            return 0
+            ;;
          -T | --tile-type)
-            mapfile -t COMPREPLY < <(compgen -W "triangles squares hexagons octagons" --  "${cur}")
-            return
+            activeOpt="tile-type"
             ;;
-         #  ====== Special value: tile-surface ==============================
          -F | --tile-surface)
-            mapfile -t COMPREPLY < <(compgen -W "smooth rough" --  "${cur}")
-            return
+            activeOpt="tile-surface"
             ;;
-         #  ====== On or off ================================================
-         -G | --color-averaging | \
-         -A | --antialiasing    | \
-         -I | --tile-allow-split)
-            mapfile -t COMPREPLY < <(compgen -W "on off" --  "${cur}")
-            return
+         -I | --tile-allow-split | -G | --color-averaging | -A | --antialiasing)
+            activeOpt="bool"
             ;;
-         #  ====== Generic value ============================================
-         -S | --tile-size       | \
-         -H | --tile-height     | \
-         -N | --tile-neatness   | \
-         -X | --tile-spacing    | \
-         -C | --color-variation | \
+         -S | --tile-size)
+            activeOpt="tile-size"
+            ;;
+         -H | --tile-height)
+            activeOpt="tile-height"
+            ;;
+         -N | --tile-neatness)
+            activeOpt="tile-neatness"
+            ;;
+         -X | --tile-spacing)
+            activeOpt="tile-spacing"
+            ;;
+         -C | --color-variation)
+            activeOpt="color-variation"
+            ;;
          -L | --light-direction)
-            return
+            activeOpt="light-direction"
             ;;
+         --tile-type=* | --tile-surface=* | --tile-allow-split=* | \
+         --color-averaging=* | --antialiasing=* | --tile-size=* | \
+         --tile-height=* | --tile-neatness=* | --tile-spacing=* | \
+         --color-variation=* | --light-direction=*)
+            ;;
+         -[qw]*[TFSHNXICGAL])
+            case "${words[i]: -1}" in
+               T) activeOpt="tile-type"       ;;
+               F) activeOpt="tile-surface"    ;;
+               S) activeOpt="tile-size"       ;;
+               H) activeOpt="tile-height"     ;;
+               N) activeOpt="tile-neatness"   ;;
+               X) activeOpt="tile-spacing"    ;;
+               C) activeOpt="color-variation" ;;
+               L) activeOpt="light-direction" ;;
+               *) activeOpt="bool"            ;;
+            esac
+            ;;
+         -*)
+            ;;
+         *)
+            positionalCount=$((positionalCount + 1))
+            ;;
+      esac
+   done
+
+   if [[ "${split}" == "true" ]] && [[ -z "${activeOpt}" ]] ; then
+      case "${prev}" in
+         --tile-type)                                             activeOpt="tile-type"       ;;
+         --tile-surface)                                          activeOpt="tile-surface"    ;;
+         --tile-allow-split | --color-averaging | --antialiasing) activeOpt="bool"            ;;
+         --tile-size)                                             activeOpt="tile-size"       ;;
+         --tile-height)                                           activeOpt="tile-height"     ;;
+         --tile-neatness)                                         activeOpt="tile-neatness"   ;;
+         --tile-spacing)                                          activeOpt="tile-spacing"    ;;
+         --color-variation)                                       activeOpt="color-variation" ;;
+         --light-direction)                                       activeOpt="light-direction" ;;
       esac
    fi
 
-   # ====== All options =====================================================
-   local opts="
+   case "${activeOpt}" in
+      tile-type)
+         compopt -o nosort 2>/dev/null || true
+         mapfile -t COMPREPLY < <(compgen -W "triangles squares hexagons octagons" -- "${cur}")
+         return 0
+         ;;
+      tile-surface)
+         compopt -o nosort 2>/dev/null || true
+         mapfile -t COMPREPLY < <(compgen -W "rough smooth" -- "${cur}")
+         return 0
+         ;;
+      bool)
+         compopt -o nosort 2>/dev/null || true
+         mapfile -t COMPREPLY < <(compgen -W "on off" -- "${cur}")
+         return 0
+         ;;
+      tile-size)
+         compopt -o nosort 2>/dev/null || true
+         mapfile -t COMPREPLY < <(compgen -W "5 10 15 20 24 32 48 64 100" -- "${cur}")
+         return 0
+         ;;
+      tile-height)
+         compopt -o nosort 2>/dev/null || true
+         mapfile -t COMPREPLY < <(compgen -W "1 2 4 6 8 10 16" -- "${cur}")
+         return 0
+         ;;
+      tile-neatness)
+         compopt -o nosort 2>/dev/null || true
+         mapfile -t COMPREPLY < <(compgen -W "0.0 0.25 0.5 0.65 0.75 0.9 1.0" -- "${cur}")
+         return 0
+         ;;
+      tile-spacing)
+         compopt -o nosort 2>/dev/null || true
+         mapfile -t COMPREPLY < <(compgen -W "0 1 2 4 6 8 10" -- "${cur}")
+         return 0
+         ;;
+      color-variation)
+         compopt -o nosort 2>/dev/null || true
+         mapfile -t COMPREPLY < <(compgen -W "0.0 0.1 0.2 0.3 0.5 0.8 1.0" -- "${cur}")
+         return 0
+         ;;
+      light-direction)
+         compopt -o nosort 2>/dev/null || true
+         mapfile -t COMPREPLY < <(compgen -W "0 45 90 135 180 225 270 315" -- "${cur}")
+         return 0
+         ;;
+   esac
+
+   [[ "${split}" == "true" ]] && return 0
+
+   # ====== Options vs. positional file arguments ===========================
+   if (( ! afterDashDash )) && [[ "${cur}" == -* ]] ; then
+      local opts="
 -T
 --tile-type
 -S
@@ -119,8 +215,55 @@ _gs_mosaic()
 --help
 -v
 --version
+--
 "
-   mapfile -t COMPREPLY < <(compgen -W "${opts}" -- "${cur}" )
+      mapfile -t COMPREPLY < <(compgen -W "${opts}" -- "${cur}")
+      return 0
+   fi
+
+   if (( positionalCount == 0 )) ; then
+      if type -t _filedir >/dev/null ; then
+         _filedir '@(jpeg|JPEG|jpg|JPG|png|PNG|dng|DNG|cr2|CR2|gif|GIF|webp|WEBP|tif|TIF|tiff|TIFF|bmp|BMP|pdf|PDF|xcf|XCF)'
+      else
+         mapfile -t COMPREPLY < <(compgen -f -- "${cur}")
+      fi
+   elif (( positionalCount == 1 )) ; then
+      if type -t _filedir >/dev/null ; then
+         _filedir
+      else
+         mapfile -t COMPREPLY < <(compgen -f -- "${cur}")
+      fi
+   elif (( ! afterDashDash )) ; then
+      local opts="
+-T
+--tile-type
+-S
+--tile-size
+-H
+--tile-height
+-N
+--tile-neatness
+-F
+--tile-surface
+-X
+--tile-spacing
+-I
+--tile-allow-split
+-C
+--color-variation
+-G
+--color-averaging
+-A
+--antialiasing
+-L
+--light-direction
+-q
+--quiet
+-w
+--verbose
+"
+      mapfile -t COMPREPLY < <(compgen -W "${opts}" -- "${cur}")
+   fi
    return 0
 }
 

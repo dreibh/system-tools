@@ -1,7 +1,7 @@
 # Maintainer: Thomas Dreibholz <thomas.dreibholz@gmail.com>
 pkgname=td-system-tools
-pkgver=2.7.10
-pkgrel=1
+pkgver=3.0.0
+pkgrel=0
 pkgdesc="Tools for basic system management"
 url="https://www.nntb.no/~dreibh/system-tools/"
 arch="all"
@@ -9,13 +9,26 @@ license="GPL-3.0-or-later"
 depends=""
 makedepends="
 	cmake
+	g++
 	gcc
+	gettext
 	gettext-dev
 	linux-headers
 	ninja
+	openssl-dev
+"
+checkdepends="
+	bash
+	openssh-keygen
+	openssl
+	util-linux-misc
 "
 subpackages="
-	$pkgname-system-info:_system_info:noarch
+	libdisplaywidth:_libdisplaywidth
+	libpropertyformatter:_libpropertyformatter
+	libsysteminfo:_libsysteminfo
+	$pkgname-dev
+	$pkgname-system-info:_system_info
 	$pkgname-get-system-info:_get_system_info
 	$pkgname-system-maintenance:_system_maintenance:noarch
 	$pkgname-reset-machine-id:_reset_machine_id:noarch
@@ -26,7 +39,7 @@ subpackages="
 	$pkgname-unixtimestamp-tools:_unixtimestamp_tools
 	$pkgname-try-hard:_try_hard:noarch
 	$pkgname-random-sleep:_random_sleep
-	$pkgname-x509-tools:_x509_tools:noarch
+	$pkgname-x509-tools:_x509_tools
 	$pkgname-gimp-scripts:_gimp_scripts:noarch
 	$pkgname-gimp-scripts-examples:_gimp_scripts_examples:noarch
 	$pkgname-basic:_basic:noarch
@@ -47,34 +60,67 @@ build() {
 	cmake --build build
 }
 
+check() {
+	cd "$builddir"
+	ctest --test-dir build --output-on-failure -LE network
+}
+
 package() {
 	cd "$builddir"
 	DESTDIR="$pkgdir" cmake --install build
 
-	# Apply shebang fix for scripts matching Alpine's environment paths
+	# Apply shebang fix for scripts matching Alpine's environment paths (skip ELF binaries)
 	for directory in usr/bin \
 	                 usr/share/System-Info \
 	                 usr/share/system-tools \
 	                 etc/system-info.d \
 	                 etc/system-maintenance.d ; do
 		if [ -d "$pkgdir/$directory" ]; then
-			find "$pkgdir/$directory" -type f -exec sed -i \
-				-e 's|^#!/usr/bin/env bash|#!/bin/bash|' \
-				-e 's|^#!/usr/bin/env python3|#!/bin/python3|' \
-				-e 's|^#!/usr/bin/env Rscript|#!/usr/bin/Rscript|' \
-				{} +
+			find "$pkgdir/$directory" -type f -exec sh -c '
+				for f in "$@" ; do
+					if [ "$(head -c 2 "$f" 2>/dev/null | tr -d "\0")" = "#!" ] ; then
+						sed -i \
+							-e "s|^#!/usr/bin/env bash|#!/bin/bash|" \
+							-e "s|^#!/usr/bin/env python3|#!/usr/bin/python3|" \
+							-e "s|^#!/usr/bin/env Rscript|#!/usr/bin/Rscript|" \
+							"$f"
+					fi
+				done
+			' _ {} +
 		fi
 	done
 }
 
+_libdisplaywidth() {
+	pkgdesc="UTF-8 and ANSI terminal display width calculation library"
+
+	mkdir -p "$subpkgdir"/usr/lib
+	mv "$pkgdir"/usr/lib/libdisplaywidth.so.* "$subpkgdir"/usr/lib/
+}
+
+_libpropertyformatter() {
+	pkgdesc="Terminal key-value property formatting library"
+
+	mkdir -p "$subpkgdir"/usr/lib
+	mv "$pkgdir"/usr/lib/libpropertyformatter.so.* "$subpkgdir"/usr/lib/
+}
+
+_libsysteminfo() {
+	pkgdesc="System information helper library for System-Info"
+
+	mkdir -p "$subpkgdir"/usr/lib
+	mv "$pkgdir"/usr/lib/libsysteminfo.so.* "$subpkgdir"/usr/lib/
+}
+
 _system_info() {
 	pkgdesc="Print basic system information and banners"
-	depends="$pkgname-get-system-info=$pkgver-r$pkgrel $pkgname-print-utf8=$pkgver-r$pkgrel figlet gettext mbuffer"
+	depends="$pkgname-print-utf8=$pkgver-r$pkgrel bash figlet gettext"
 
 	mkdir -p "$subpkgdir"/usr/bin "$subpkgdir"/usr/share "$subpkgdir"/etc
 	mv "$pkgdir"/usr/bin/System-Info "$subpkgdir"/usr/bin/
 	mv "$pkgdir"/usr/share/System-Info "$subpkgdir"/usr/share/
 	mv "$pkgdir"/etc/profile.d "$subpkgdir"/etc/
+	mv "$pkgdir"/etc/system-info.conf "$subpkgdir"/etc/
 	mv "$pkgdir"/etc/system-info.d "$subpkgdir"/etc/
 }
 
@@ -87,7 +133,7 @@ _get_system_info() {
 
 _system_maintenance() {
 	pkgdesc="Perform basic system maintenance"
-	depends="gettext sudo"
+	depends="bash findutils gettext sudo util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin "$subpkgdir"/etc
 	mv "$pkgdir"/usr/bin/System-Maintenance "$subpkgdir"/usr/bin/
@@ -96,7 +142,7 @@ _system_maintenance() {
 
 _reset_machine_id() {
 	pkgdesc="Reset machine identity state"
-	depends="gettext sudo util-linux"
+	depends="bash findutils gettext sudo util-linux"
 
 	mkdir -p "$subpkgdir"/usr/bin
 	mv "$pkgdir"/usr/bin/Reset-Machine-ID "$subpkgdir"/usr/bin/
@@ -104,7 +150,7 @@ _reset_machine_id() {
 
 _fingerprint_ssh_keys() {
 	pkgdesc="Print SSH key fingerprints"
-	depends="gettext"
+	depends="bash findutils gettext openssh-keygen util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin
 	mv "$pkgdir"/usr/bin/Fingerprint-SSH-Keys "$subpkgdir"/usr/bin/
@@ -112,7 +158,7 @@ _fingerprint_ssh_keys() {
 
 _configure_grub() {
 	pkgdesc="Helper tool to adjust GRUB configuration"
-	depends="gettext"
+	depends="bash gettext util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin "$subpkgdir"/usr/share
 	mv "$pkgdir"/usr/bin/configure-grub "$subpkgdir"/usr/bin/
@@ -144,7 +190,7 @@ _unixtimestamp_tools() {
 
 _try_hard() {
 	pkgdesc="Make multiple trials to successfully run a command"
-	depends="gettext"
+	depends="$pkgname-random-sleep=$pkgver-r$pkgrel bash gettext util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin
 	mv "$pkgdir"/usr/bin/try-hard "$subpkgdir"/usr/bin/
@@ -159,8 +205,7 @@ _random_sleep() {
 
 _x509_tools() {
 	pkgdesc="X.509 certificate handling tools"
-	# NOTE: GNU date from coreutils is needed.
-	depends="$pkgname-print-utf8=$pkgver-r$pkgrel $pkgname-text-block=$pkgver-r$pkgrel $pkgname-unixtimestamp-tools=$pkgver-r$pkgrel coreutils gettext mbuffer openssl"
+	depends="$pkgname-print-utf8=$pkgver-r$pkgrel $pkgname-text-block=$pkgver-r$pkgrel bash gettext openssl util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin "$subpkgdir"/usr/share/system-tools
 	mv "$pkgdir"/usr/bin/check-certificate "$subpkgdir"/usr/bin/
@@ -178,7 +223,7 @@ _x509_tools() {
 
 _gimp_scripts() {
 	pkgdesc="GIMP image processing scripts"
-	depends="fontconfig gimp graphicsmagick util-linux"
+	depends="bash findutils fontconfig gettext gimp graphicsmagick util-linux-misc"
 
 	mkdir -p "$subpkgdir"/usr/bin
 	mv "$pkgdir"/usr/bin/gs-* "$subpkgdir"/usr/bin/
@@ -192,12 +237,14 @@ _gimp_scripts_examples() {
 }
 
 _basic() {
-	pkgdesc="Metapackage for basic system tools sub-packages"
+	pkgdesc="Metapackage for basic System-Tools sub-packages"
 
 	install_if="$pkgname=$pkgver-r$pkgrel"
 
 	depends="
 		$pkgname-fingerprint-ssh-keys=$pkgver-r$pkgrel
+		$pkgname-get-system-info=$pkgver-r$pkgrel
+		$pkgname-print-utf8=$pkgver-r$pkgrel
 		$pkgname-random-sleep=$pkgver-r$pkgrel
 		$pkgname-reset-machine-id=$pkgver-r$pkgrel
 		$pkgname-system-info=$pkgver-r$pkgrel
@@ -211,7 +258,7 @@ _basic() {
 }
 
 _complete() {
-	pkgdesc="Metapackage for complete system tools sub-packages"
+	pkgdesc="Metapackage for all System-Tools sub-packages"
 	depends="
 		$pkgname-basic=$pkgver-r$pkgrel
 		$pkgname-gimp-scripts=$pkgver-r$pkgrel
@@ -221,5 +268,5 @@ _complete() {
 }
 
 sha512sums="
-de73e8b9601f8fdcbb90c9cb76dcb07210f3e10d6267750a4fefb5b71e779da5d5b3691b3dc98a9cef01bbcdda553a3372c9aee632755ed337e324138cb15d8f  td-system-tools-2.7.10.tar.xz
+dbe22579a00f8b8d5e405eafdb8da27a932255547623e476fe5f24325053322357f7e8cc862005a9fdf1a2fe83f41c88a12220022e3c701995ee60d240663cf0  td-system-tools-3.0.0.tar.xz
 "

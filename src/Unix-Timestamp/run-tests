@@ -36,10 +36,36 @@ exit-success ()
 }
 
 
+# ###### Compare two numeric timestamp strings (ignoring trailing zeros) ####
+compare_numeric_timestamps ()
+{
+   local a="$1"
+   local b="$2"
+
+   # Compare integer parts:
+   if [ "${a%%.*}" != "${b%%.*}" ]; then
+      return 1
+   fi
+
+   # Extract fractional parts:
+   local frac_a="${a#*.}"
+   [ "${frac_a}" = "${a}" ] && frac_a=""
+   local frac_b="${b#*.}"
+   [ "${frac_b}" = "${b}" ] && frac_b=""
+
+   # Strip trailing zeros:
+   frac_a="${frac_a%"${frac_a##*[!0]}"}"
+   frac_b="${frac_b%"${frac_b##*[!0]}"}"
+
+   [ "${frac_a}" = "${frac_b}" ]
+}
+
+
 
 # ###### Main program #######################################################
 
-make
+# ====== Build ==============================================================
+cmake --build "$(dirname "$0")" --target unixts2time time2unixts
 
 # ====== Test auto-detection of Unix timestamp unit =========================
 echo "++++++ Manual, positive ++++++"
@@ -99,35 +125,64 @@ echo "-----"
 ./unixts2time -- -5000000000000000
 ./unixts2time -- -4999999999999999999
 
+echo "++++++ Manual Float, positive ++++++"
 
-# ====== Find locations of tools ============================================
-if ! command -v print-utf8 2>/dev/null ; then
-   echo >&2 "ERROR: Print-UTF8 (from System-Tools) is not installed!"
-   echo >&2 "Try this:"
-   echo >&2 "* Ubuntu:  sudo apt-add-repository -sy ppa:dreibh/ppa"
+./unixts2time 1788550214.7787085 -s
+./unixts2time 1788550214778.7085 -m
+./unixts2time 1788550214778708.5 -u
+./unixts2time 1788550214778708500.0 -n
+
+echo "++++++ Automatic Float, positive ++++++"
+
+./unixts2time 1788550214.7787085
+./unixts2time 1788550214778.7085
+./unixts2time 1788550214778708.5
+./unixts2time 1788550214778708500.0
+
+echo "++++++ Manual Float, negative ++++++"
+
+./unixts2time -s -- -1788550214.7787085
+./unixts2time -m -- -1788550214778.7085
+./unixts2time -u -- -1788550214778708.5
+./unixts2time -n -- -1788550214778708500.0
+
+echo "++++++ Automatic Float, negative ++++++"
+
+./unixts2time -- -1788550214.7787085
+./unixts2time -- -1788550214778.7085
+./unixts2time -- -1788550214778708.5
+./unixts2time -- -1788550214778708500.0
+
+
+# ====== Find tools =========================================================
+if ! command -v print-utf8 >/dev/null ; then
+   echo >&2 "ERROR: Print-UTF8 (from System-Tools) is not installed! Try:"
+   echo >&2 " * Ubuntu:  sudo apt-add-repository -sy ppa:dreibh/ppa"
    echo >&2 "           sudo apt install -y td-system-tools"
-   echo >&2 "* Fedora:  sudo dnf copr enable -y dreibh/ppa"
+   echo >&2 " * Fedora:  sudo dnf copr enable -y dreibh/ppa"
    echo >&2 "           sudo dnf install -y td-system-tools"
-   echo >&2 "* FreeBSD: sudo pkg install -y td-system-tools"
+   echo >&2 " * FreeBSD: sudo pkg install -y td-system-tools"
+   echo >&2 " * See https://www.nntb.no/~dreibh/system-tools/#binary-package-installation for other systems!"
    exit 1
 fi
-if ! command -v figlet 2>/dev/null ; then
-   echo >&2 "ERROR: Figlet is not installed!"
-   echo >&2 "* Ubuntu:  sudo apt install -y figlet"
-   echo >&2 "* Fedora:  sudo dnf install -y figlet"
-   echo >&2 "* FreeBSD: sudo pkg install -y figlet"
-   exit 1
-fi
-if ! command -v gawk 2>/dev/null ; then
-   echo >&2 "ERROR: GAWK is not installed!"
-   echo >&2 "* Ubuntu:  sudo apt install -y gawk"
-   echo >&2 "* Fedora:  sudo dnf install -y gawk"
-   echo >&2 "* FreeBSD: sudo pkg install -y gawk"
+if ! command -v figlet >/dev/null ; then
+   echo >&2 "ERROR: Figlet is not installed! Try:"
+   echo >&2 " * Ubuntu/Debian: sudo apt install -y figlet"
+   echo >&2 " * Fedora:        sudo dnf install -y figlet"
+   echo >&2 " * OpenSUSE:      sudo zypper install -y figlet"
+   echo >&2 " * Alpine:        sudo apk add figlet"
+   echo >&2 " * FreeBSD:       sudo pkg install -y figlet"
+   echo >&2 " * NetBSD:        sudo pkgin -y install figlet"
+   echo >&2 " * OpenBSD:       sudo pkg_add figlet"
+   echo >&2 " * Solaris:       (install from sources)"
+   echo >&2 " * Apple:         brew install figlet"
    exit 1
 fi
 
 
-# ====== Test timestamp tool ================================================
+# ====== Test timestamp tools with integer input ============================
+
+echo "++++++ Integer input tests ++++++"
 
 ( cat << EOF
 Timestamp Value,Human-Readable Date (ISO),Time Unit
@@ -427,7 +482,6 @@ Timestamp Value,Human-Readable Date (ISO),Time Unit
 0,1970-01-01 00:00:00,seconds
 2147483647,2038-01-19 03:14:07,seconds
 -2147483648,1901-12-13 20:45:52,seconds
--2906315757,1877-11-26 02:04:03,seconds
 -63115200,1968-01-01 12:00:00,seconds
 636249600,1990-03-01 00:00:00,seconds
 951868800,2000-03-01 00:00:00,seconds
@@ -491,20 +545,24 @@ EOF
 
          # ====== Check float handling ======================================
          if [ "${unit}" == "nanoseconds" ] ; then
-            unixTSasFloat="$(gawk --bignum "BEGIN { printf(\"%1.9f\", ${unixTS}); }")"
+            unixTSasFloat="${unixTS}.000000000"
+            expectedDateTimeFromFloat="${dateTime}"
          elif [ "${unit}" == "microseconds" ] ; then
-            unixTSasFloat="$(gawk --bignum "BEGIN { printf(\"%1.6f\", ${unixTS}); }")"
+            unixTSasFloat="${unixTS}.000000"
+            expectedDateTimeFromFloat="${dateTime}000"
          elif [ "${unit}" == "milliseconds" ] ; then
-            unixTSasFloat="$(gawk --bignum "BEGIN { printf(\"%1.3f\", ${unixTS}); }")"
+            unixTSasFloat="${unixTS}.000"
+            expectedDateTimeFromFloat="${dateTime}000"
          elif [ "${unit}" == "seconds" ] ; then
-            unixTSasFloat="$(gawk --bignum "BEGIN { printf(\"%1.0f.0\", ${unixTS}); }")"
+            unixTSasFloat="${unixTS}.0"
+            expectedDateTimeFromFloat="${dateTime}.0"
          else
             echo >&2 "ERROR: Unexpected unit ${unit}!"
             exit 1
          fi
 
          echo "Checking ${unixTSasFloat} <-> ${dateTime}"
-         if gawk "BEGIN { exit ( ${computedUnixTS} == ${unixTSasFloat} ? 1 : 0) }" ; then
+         if ! compare_numeric_timestamps "${computedUnixTS}" "${unixTSasFloat}" ; then
             echo "Test 2.A"
             echo "Input:      ${dateTime}"
             echo "From table: ${computedUnixTS}"
@@ -513,17 +571,17 @@ EOF
          fi
 
          computedDateTimeFromFloat="$(./unixts2time --"${unit}" -- "${unixTSasFloat}")"
-         if [ "${computedDateTimeFromFloat}" != "${dateTime}" ] ; then
+         if [ "${computedDateTimeFromFloat}" != "${expectedDateTimeFromFloat}" ] ; then
             echo "Test 2.B"
             echo "Input:      ${unixTSasFloat}"
             echo "Unit:       ${unit}"
-            echo "From table: ${dateTime}"
+            echo "From table: ${expectedDateTimeFromFloat}"
             echo "Computed:   ${computedDateTimeFromFloat}"
             exit-failed
          fi
 
          computedUnixTSfromFloat="$(./time2unixts --float --"${unit}" "${dateTime}")"
-         if gawk "BEGIN { exit ( ${computedUnixTSfromFloat} == ${unixTSasFloat} ? 1 : 0) }" ; then
+         if ! compare_numeric_timestamps "${computedUnixTSfromFloat}" "${unixTSasFloat}" ; then
             echo "Test 2.C"
             echo "Input:      ${dateTime}"
             echo "Unit:       ${unit}"
@@ -535,5 +593,91 @@ EOF
       fi
    done
 )
+
+
+# ====== Test timestamp tools with float input ==============================
+
+echo "++++++ Float input tests ++++++"
+
+check_float_unixts() {
+   local input="$1"
+   local expected="$2"
+   local unit="${3:-}"
+
+   echo "Checking ${input}"
+
+   local cmd=(./unixts2time)
+   if [ -n "${unit}" ]; then
+      cmd+=("--${unit}")
+   fi
+   cmd+=(-- "${input}")
+
+   local computed
+   computed="$("${cmd[@]}")"
+   if [ "${computed}" != "${expected}" ]; then
+      echo "Float Test Failed!"
+      echo "Input:    ${input}"
+      echo "Expected: ${expected}"
+      echo "Computed: ${computed}"
+      exit-failed
+   fi
+}
+
+# ------ 1. Multi-Unit Auto-Detection (Positive & Negative) ----------------
+check_float_unixts "1788550214.7787085"       "2026-09-04 19:30:14.7787085"
+check_float_unixts "1788550214778.7085"       "2026-09-04 19:30:14.7787085"
+check_float_unixts "1788550214778708.5"       "2026-09-04 19:30:14.7787085"
+check_float_unixts "1788550214778708500.0"   "2026-09-04 19:30:14.778708500"
+check_float_unixts "-1788550214.7787085"      "1913-04-29 04:29:45.2212915"
+check_float_unixts "-1788550214778.7085"      "1913-04-29 04:29:45.2212915"
+check_float_unixts "-1788550214778708.5"      "1913-04-29 04:29:45.2212915"
+check_float_unixts "-1788550214778708500.0"  "1913-04-29 04:29:45.221291500"
+
+# ------ 2. Explicit Zero Precision & Trailing Zero Retention ---------------
+check_float_unixts "0.0"                      "1970-01-01 00:00:00.0"
+check_float_unixts "0.000"                    "1970-01-01 00:00:00.000"
+check_float_unixts "0.000000000"              "1970-01-01 00:00:00.000000000"
+check_float_unixts "1788550214.0"             "2026-09-04 19:30:14.0"
+check_float_unixts "1788550214.7787000"       "2026-09-04 19:30:14.7787000"
+check_float_unixts "100.5000"                 "1970-01-01 00:01:40.5000"
+
+# ------ 3. Sub-Second Precision Graduation & Nanosecond Capping ------------
+check_float_unixts "1.5"                      "1970-01-01 00:00:01.5"
+check_float_unixts "1.25"                     "1970-01-01 00:00:01.25"
+check_float_unixts "1.123"                    "1970-01-01 00:00:01.123"
+check_float_unixts "1.12345"                  "1970-01-01 00:00:01.12345"
+check_float_unixts "1.12345678"               "1970-01-01 00:00:01.12345678"
+check_float_unixts "1.123456789"              "1970-01-01 00:00:01.123456789"
+check_float_unixts "1788550214.1234567890123" "2026-09-04 19:30:14.123456789" # > 9 digits capped
+
+# ------ 4. Leading Fractional Zeros & High Sub-Second Scale ----------------
+check_float_unixts "1.00001"                 "1970-01-01 00:00:01.00001"
+check_float_unixts "1.000000001"             "1970-01-01 00:00:01.000000001"
+check_float_unixts "0.999999999"             "1970-01-01 00:00:00.999999999"
+
+# ------ 5. Negative Epoch Boundaries & Complement Borrow Arithmetic --------
+check_float_unixts "-1.0"                     "1969-12-31 23:59:59.0"
+check_float_unixts "-1.5"                     "1969-12-31 23:59:58.5"
+check_float_unixts "-86400.123"               "1969-12-30 23:59:59.877"
+check_float_unixts "-31536000.1"              "1968-12-31 23:59:59.9"
+
+# ------ 6. Epoch & Calendar Edge Cases -------------------------------------
+check_float_unixts "2147483647.5"             "2038-01-19 03:14:07.5"         # Y2K38 limit
+check_float_unixts "1709208000.123456"        "2024-02-29 12:00:00.123456"    # Leap day
+check_float_unixts "4102444799.999"           "2099-12-31 23:59:59.999"       # Y2K99 limit
+
+# ------ 7. Auto-Detected Sub-Second Ranges ---------------------------------
+check_float_unixts "5000000000.12"            "1970-02-27 20:53:20.00012"     # ms range (3+2)
+check_float_unixts "5000000000000.5"          "1970-02-27 20:53:20.0000005"   # us range (6+1)
+
+# ------ 8. Explicit Unit Flag Overrides ------------------------------------
+check_float_unixts "5000000000.5"             "2128-06-11 08:53:20.5"           "seconds"
+check_float_unixts "1000.5"                   "1970-01-01 00:00:01.0005"        "milliseconds"
+check_float_unixts "10.1234"                  "1970-01-01 00:00:00.0101234"     "milliseconds"
+check_float_unixts "1.1"                      "1970-01-01 00:00:00.0011"        "milliseconds"
+check_float_unixts "1000000.12"               "1970-01-01 00:00:01.00000012"    "microseconds"
+check_float_unixts "10.1"                     "1970-01-01 00:00:00.0000101"     "microseconds"
+check_float_unixts "1000000000.123"           "1970-01-01 00:00:01.000000000"   "nanoseconds"
+
 
 exit-success

@@ -1,5 +1,5 @@
 Name: td-system-tools
-Version: 2.7.10
+Version: 3.0.0~alpha0
 Release: 1
 Summary: Tools for basic system management
 License: GPL-3.0-or-later
@@ -10,6 +10,7 @@ BuildRequires: cmake
 BuildRequires: gcc
 BuildRequires: gcc-c++
 BuildRequires: gettext
+BuildRequires: openssl-devel
 BuildRequires: systemd-devel
 
 Requires: %{name}-basic = %{version}-%{release}
@@ -19,9 +20,11 @@ Requires: %{name}-basic = %{version}-%{release}
 System-Tools is a collection of utilities for system management and
 maintenance.
 
-The package includes:
+The basic suite includes:
 - System-Info: Displays system status (CPU, memory, storage, network)
   and configurable login banners.
+- Get-System-Info: Prints machine-readable system status information
+  for use in shell scripts.
 - System-Maintenance: Automates package updates, old kernel removal,
   and storage cleanup (e.g., SSD trimming).
 - Reset-Machine-ID: Resets machine IDs, hostnames, and SSH keys for
@@ -30,7 +33,7 @@ The package includes:
   in different formats.
 - Configure-GRUB: Configures options for the GRUB boot loader.
 - Print-UTF8: Prints UTF-8 text with options for centering,
-  adjusting, etc.
+  indentation, and display width measurement.
 - Text-Block: Edits files or streams by inserting, replacing, or
   removing text blocks.
 - Unix-Timestamp-Tools: Convert Unix timestamps (s, ms, us, ns) to
@@ -43,6 +46,8 @@ The package includes:
 
 The utilities are suitable for non-interactive use in shell scripts and
 feature native internationalization support via GNU gettext.
+This package pulls in %{name}-basic; install %{name}-complete
+to also include the GIMP image processing scripts and example files.
 
 %prep
 %setup -q
@@ -58,7 +63,12 @@ feature native internationalization support via GNU gettext.
 %find_lang System-Info
 %find_lang System-Maintenance
 %find_lang check-certificate
+%find_lang configure-grub
+%find_lang der2pem
 %find_lang extract-pem
+%find_lang get-system-info
+%find_lang gimp-scripts
+%find_lang pem2der
 %find_lang print-utf8
 %find_lang random-sleep
 %find_lang test-tls-connection
@@ -69,32 +79,162 @@ feature native internationalization support via GNU gettext.
 %find_lang view-certificate
 %find_lang view-crl
 
-# ====== Apply shebang fix for scripts ======================================
+# ====== Apply shebang fix for scripts (skip ELF binaries) ==================
 for directory in %{_bindir} \
                  %{_datadir}/System-Info/ \
                  %{_datadir}/system-tools/ \
                  %{_sysconfdir}/system-info.d/ \
                  %{_sysconfdir}/system-maintenance.d/ \
                  ; do
-   find "%{buildroot}/$directory" -type f -exec sed -i \
-      -e 's|^#!/usr/bin/env bash|#!/usr/bin/bash|' \
-      -e 's|^#!/usr/bin/env python3|#!/usr/bin/python3|' \
-      -e 's|^#!/usr/bin/env Rscript|#!/usr/bin/Rscript|' \
-      {} +
+   [ -d "%{buildroot}${directory}" ] || continue
+   find "%{buildroot}${directory}" -type f -exec sh -c '
+      for f in "$@" ; do
+         if [ "$(head -c 2 "$f" 2>/dev/null | tr -d "\0")" = "#!" ] ; then
+            sed -i \
+               -e "s|^#!/usr/bin/env bash|#!/usr/bin/bash|" \
+               -e "s|^#!/usr/bin/env python3|#!/usr/bin/python3|" \
+               -e "s|^#!/usr/bin/env Rscript|#!/usr/bin/Rscript|" \
+               "$f"
+         fi
+      done
+   ' _ {} +
 done
 # ===========================================================================
+
+%check
+%ctest --label-exclude network
 
 %files
 
 
+%package -n libdisplaywidth3
+Summary: UTF-8 and ANSI terminal display width calculation library
+Group: System/Libraries
+Provides: %{name}-libdisplaywidth = %{version}-%{release}
+
+%description -n libdisplaywidth3
+libdisplaywidth computes terminal column widths for UTF-8 strings,
+handling ANSI escape sequences, zero-width combining marks, bidirectional
+control characters, and wide CJK/Emoji glyphs.
+This package contains the shared runtime library.
+
+%post -n libdisplaywidth3 -p /sbin/ldconfig
+%postun -n libdisplaywidth3 -p /sbin/ldconfig
+
+%files -n libdisplaywidth3
+%{_libdir}/libdisplaywidth.so.*
+
+
+%package -n libdisplaywidth-devel
+Summary: UTF-8 and ANSI terminal display width calculation library (development files)
+Group: Development/Libraries/C and C++
+Requires: libdisplaywidth3 = %{version}-%{release}
+Provides: %{name}-libdisplaywidth-devel = %{version}-%{release}
+
+%description -n libdisplaywidth-devel
+libdisplaywidth computes terminal column widths for UTF-8 strings,
+handling ANSI escape sequences, zero-width combining marks, bidirectional
+control characters, and wide CJK/Emoji glyphs.
+This package contains development headers and library symlinks.
+
+%files -n libdisplaywidth-devel
+%{_includedir}/displaywidth.h
+%{_libdir}/libdisplaywidth*.so
+%{_libdir}/libdisplaywidth.a
+%{_libdir}/pkgconfig/libdisplaywidth.pc
+
+
+%package -n libpropertyformatter3
+Summary: Terminal key-value property formatting library
+Group: System/Libraries
+Requires: libdisplaywidth3 = %{version}-%{release}
+Provides: %{name}-libpropertyformatter = %{version}-%{release}
+
+%description -n libpropertyformatter3
+libpropertyformatter formats aligned, multi-level key-value properties
+and section headers for terminal output with support for ANSI color
+sequences, multi-line values, and bidirectional (LTR/RTL) text.
+This package contains the shared runtime library.
+
+%post -n libpropertyformatter3 -p /sbin/ldconfig
+%postun -n libpropertyformatter3 -p /sbin/ldconfig
+
+%files -n libpropertyformatter3
+%{_libdir}/libpropertyformatter.so.*
+
+
+%package -n libpropertyformatter-devel
+Summary: Terminal key-value property formatting library (development files)
+Group: Development/Libraries/C and C++
+Requires: libdisplaywidth-devel = %{version}-%{release}
+Requires: libpropertyformatter3 = %{version}-%{release}
+Provides: %{name}-libpropertyformatter-devel = %{version}-%{release}
+
+%description -n libpropertyformatter-devel
+libpropertyformatter formats aligned, multi-level key-value properties
+and section headers for terminal output with support for ANSI color
+sequences, multi-line values, and bidirectional (LTR/RTL) text.
+This package contains development headers and library symlinks.
+
+%files -n libpropertyformatter-devel
+%{_includedir}/propertyformatter.h
+%{_libdir}/libpropertyformatter*.so
+%{_libdir}/libpropertyformatter.a
+%{_libdir}/pkgconfig/libpropertyformatter.pc
+
+
+%package -n libsysteminfo3
+Summary: System information helper library for System-Info
+Group: System/Libraries
+Provides: %{name}-libsysteminfo = %{version}-%{release}
+
+%description -n libsysteminfo3
+libsysteminfo obtains information about the system, including:
+* CPU and load,
+* Operating system and kernel,
+* Network interface and status,
+* Memory and swap status,
+* Disk space on /, /home, and /tmp.
+The obtained information can be queried by the API.
+This package contains the shared runtime library.
+
+%post -n libsysteminfo3 -p /sbin/ldconfig
+%postun -n libsysteminfo3 -p /sbin/ldconfig
+
+%files -n libsysteminfo3
+%{_libdir}/libsysteminfo.so.*
+
+
+%package -n libsysteminfo-devel
+Summary: System information helper library for System-Info (development files)
+Group: Development/Libraries/C and C++
+Requires: libsysteminfo3 = %{version}-%{release}
+Provides: %{name}-libsysteminfo-devel = %{version}-%{release}
+
+%description -n libsysteminfo-devel
+libsysteminfo obtains information about the system, including:
+* CPU and load,
+* Operating system and kernel,
+* Network interface and status,
+* Memory and swap status,
+* Disk space on /, /home, and /tmp.
+The obtained information can be queried by the API.
+This package contains development headers and library symlinks.
+
+%files -n libsysteminfo-devel
+%{_includedir}/libsysteminfo.h
+%{_libdir}/libsysteminfo*.so
+%{_libdir}/libsysteminfo.a
+%{_libdir}/pkgconfig/libsysteminfo.pc
+
+
 %package system-info
 Summary: Print basic system information and banners
-BuildArch: noarch
-Requires: %{name}-get-system-info = %{version}-%{release}
 Requires: %{name}-print-utf8 = %{version}-%{release}
+Requires: libpropertyformatter3 = %{version}-%{release}
+Requires: libsysteminfo3 = %{version}-%{release}
 Requires: (figlet or toilet)
-Requires: gettext-runtime
-Requires: (mbuffer or buffer)
+Requires: util-linux
 Recommends: subnetcalc
 
 %description system-info
@@ -114,20 +254,18 @@ in, providing the user an up-to-date overview of the system.
 %{_datadir}/System-Info/09-hostname-example
 %{_datadir}/System-Info/10-company-logo-example
 %{_datadir}/System-Info/banner-helper
-%{_mandir}/man1/System-Info.1.gz
+%{_mandir}/man1/System-Info.1*
+%config(noreplace) %{_sysconfdir}/system-info.conf
 %config(noreplace) %{_sysconfdir}/profile.d/system-info.sh
-%{_sysconfdir}/profile.d/system-info.sh
 %config(noreplace) %{_sysconfdir}/profile.d/system-info.csh
-%{_sysconfdir}/profile.d/system-info.csh
 %dir %attr(0755, root, root) %{_sysconfdir}/system-info.d
 %config(noreplace) %{_sysconfdir}/system-info.d/banner-helper
-%{_sysconfdir}/system-info.d/banner-helper
 %config(noreplace) %{_sysconfdir}/system-info.d/01-example
-%{_sysconfdir}/system-info.d/01-example
 
 
 %package get-system-info
 Summary: Obtain basic system information
+Requires: libsysteminfo3 = %{version}-%{release}
 
 %description get-system-info
 This small program obtains basic status information about the system:
@@ -135,17 +273,19 @@ hostname, uptime, CPU, memory statistics, and networking information.
 The output is printed in machine-readable form, which can be evaluated
 in shell scripts for further processing.
 
-%files get-system-info
+%files get-system-info -f get-system-info.lang
 %{_bindir}/get-system-info
 %{_datadir}/bash-completion/completions/get-system-info
-%{_mandir}/man1/get-system-info.1.gz
+%{_mandir}/man1/get-system-info.1*
 
 
 %package system-maintenance
 Summary: Perform basic system maintenance
 BuildArch: noarch
+Requires: findutils
 Requires: gettext-runtime
 Requires: sudo
+Requires: util-linux
 Recommends: %{name}-system-info
 
 %description system-maintenance
@@ -158,17 +298,18 @@ unused storage.
 %files system-maintenance -f System-Maintenance.lang
 %{_bindir}/System-Maintenance
 %{_datadir}/bash-completion/completions/System-Maintenance
-%{_mandir}/man1/System-Maintenance.1.gz
+%{_mandir}/man1/System-Maintenance.1*
 %dir %attr(0755, root, root) %{_sysconfdir}/system-maintenance.d
 %config(noreplace) %{_sysconfdir}/system-maintenance.d/XX-example
-%{_sysconfdir}/system-maintenance.d/XX-example
 
 
 %package reset-machine-id
 Summary: Reset machine identity state
 BuildArch: noarch
+Requires: findutils
 Requires: gettext-runtime
 Requires: sudo
+Requires: util-linux
 Requires: uuid
 Recommends: %{name}-system-info
 Recommends: %{name}-system-maintenance
@@ -181,13 +322,15 @@ hardened SSH client and server settings.
 %files reset-machine-id -f Reset-Machine-ID.lang
 %{_bindir}/Reset-Machine-ID
 %{_datadir}/bash-completion/completions/Reset-Machine-ID
-%{_mandir}/man1/Reset-Machine-ID.1.gz
+%{_mandir}/man1/Reset-Machine-ID.1*
 
 
 %package fingerprint-ssh-keys
 Summary: Print SSH key fingerprints
 BuildArch: noarch
+Requires: findutils
 Requires: gettext-runtime
+Requires: util-linux
 Recommends: %{name}-system-info
 
 %description fingerprint-ssh-keys
@@ -197,13 +340,14 @@ in different formats: SSH hash, DNS SSHFP RR.
 %files fingerprint-ssh-keys -f Fingerprint-SSH-Keys.lang
 %{_bindir}/Fingerprint-SSH-Keys
 %{_datadir}/bash-completion/completions/Fingerprint-SSH-Keys
-%{_mandir}/man1/Fingerprint-SSH-Keys.1.gz
+%{_mandir}/man1/Fingerprint-SSH-Keys.1*
 
 
 %package configure-grub
 Summary: Helper tool to adjust GRUB configuration
 BuildArch: noarch
 Requires: gettext-runtime
+Requires: util-linux
 Recommends: %{name}-system-maintenance
 
 %description configure-grub
@@ -216,17 +360,18 @@ Warning: This program is meant to be used by expert users! Do not modify
 a working GRUB configuration without knowing how to boot the system from
 a rescue medium to fix a broken configuration!
 
-%files configure-grub
+%files configure-grub -f configure-grub.lang
 %{_bindir}/configure-grub
 %{_datadir}/bash-completion/completions/configure-grub
 %dir %attr(0755, root, root) %{_datadir}/configure-grub
 %{_datadir}/configure-grub/grub-defaults-nornet
 %{_datadir}/configure-grub/grub-defaults-standard
-%{_mandir}/man1/configure-grub.1.gz
+%{_mandir}/man1/configure-grub.1*
 
 
 %package print-utf8
 Summary: Print UTF-8 strings and obtain size/length/width information
+Requires: libdisplaywidth3 = %{version}-%{release}
 
 %description print-utf8
 The print-utf8 tool is a simple program to print UTF-8 strings in the
@@ -235,7 +380,7 @@ as size/length/width information.
 
 %files print-utf8 -f print-utf8.lang
 %{_bindir}/print-utf8
-%{_mandir}/man1/print-utf8.1.gz
+%{_mandir}/man1/print-utf8.1*
 %{_datadir}/bash-completion/completions/print-utf8
 
 
@@ -249,7 +394,7 @@ be applied to the text depending on the operation mode.
 
 %files text-block -f text-block.lang
 %{_bindir}/text-block
-%{_mandir}/man1/text-block.1.gz
+%{_mandir}/man1/text-block.1*
 %{_datadir}/bash-completion/completions/text-block
 %dir %attr(0755, root, root) %{_datadir}/text-block
 %{_datadir}/text-block/example1.txt
@@ -275,15 +420,18 @@ milliseconds, microseconds, and nanoseconds.
 %{_bindir}/unixts2time
 %{_datadir}/bash-completion/completions/time2unixts
 %{_datadir}/bash-completion/completions/unixts2time
-%{_mandir}/man1/time2unixts.1.gz
-%{_mandir}/man1/unixts2time.1.gz
+%{_mandir}/man1/time2unixts.1*
+%{_mandir}/man1/unixts2time.1*
 
 
 %package try-hard
 Summary: Make multiple trials to successfully run a command
 BuildArch: noarch
-Conflicts: %{name}-misc
+Provides: %{name}-misc = %{version}-%{release}
+Obsoletes: %{name}-misc < 2.4.1
+Requires: %{name}-random-sleep = %{version}-%{release}
 Requires: gettext-runtime
+Requires: util-linux
 
 %description try-hard
 Try-hard runs a command and retries for a given number of times in case
@@ -292,12 +440,12 @@ of error, with a delay between the trials.
 %files try-hard -f try-hard.lang
 %{_bindir}/try-hard
 %{_datadir}/bash-completion/completions/try-hard
-%{_mandir}/man1/try-hard.1.gz
+%{_mandir}/man1/try-hard.1*
 
 
 %package random-sleep
 Summary: Wait for a random time span
-Conflicts: %{name}-misc
+Obsoletes: %{name}-misc < 2.4.1
 
 %description random-sleep
 Random-sleep waits for a random time span, selected from a given
@@ -306,23 +454,22 @@ interval, with support for fractional seconds.
 %files random-sleep -f random-sleep.lang
 %{_bindir}/random-sleep
 %{_datadir}/bash-completion/completions/random-sleep
-%{_mandir}/man1/random-sleep.1.gz
+%{_mandir}/man1/random-sleep.1*
 
 
 %package x509-tools
 Summary: X.509 certificate handling tools
-BuildArch: noarch
 Requires: %{name}-print-utf8 = %{version}-%{release}
 Requires: %{name}-text-block = %{version}-%{release}
-Requires: %{name}-unixtimestamp-tools = %{version}-%{release}
+Requires: libpropertyformatter3 = %{version}-%{release}
 Requires: gettext-runtime
-Requires: (mbuffer or buffer)
 Requires: openssl
+Requires: util-linux
 # Fedora has the GnuTLS tools in a separate package:
 Recommends: gnutls-utils
 # OpenSUSE has the GnuTLS tools in one package:
 Recommends: gnutls
-# Fedora and OpenSuSE use different package names:
+# Fedora and OpenSUSE use different package names:
 Recommends: (nss-tools or mozilla-nss-tools)
 Suggests: pwgen
 Suggests: python3
@@ -335,11 +482,13 @@ This package contains X.509 certificate handling tools:
 * The check-certificate tool verifies an X.509 certificate using a CA
   certificate and optionally a revocation list.
 * The extract-pem tool extracts a PEM file.
-* The der2pem tool converts a certificate or CRL in DER format to PEM format.
-* The pem2der tool converts a certificate or CRL in PEM format to DER format.
+* The der2pem tool converts a certificate, CRL, or CSR in DER format to PEM
+  format.
+* The pem2der tool converts a certificate, CRL, or CSR in PEM format to DER
+  format.
 * The test-tls-connection tool tests a TCP TLS connection to a remote endpoint.
 
-%files x509-tools -f check-certificate.lang -f extract-pem.lang -f test-tls-connection.lang -f view-certificate.lang -f view-crl.lang
+%files x509-tools -f check-certificate.lang -f der2pem.lang -f extract-pem.lang -f pem2der.lang -f test-tls-connection.lang -f view-certificate.lang -f view-crl.lang
 %{_bindir}/check-certificate
 %{_bindir}/der2pem
 %{_bindir}/extract-pem
@@ -358,20 +507,22 @@ This package contains X.509 certificate handling tools:
 %{_datadir}/system-tools/CertificateHelper.py
 %{_datadir}/system-tools/generate-test-certificates
 %{_datadir}/system-tools/make-test-certificates
-%{_mandir}/man1/check-certificate.1.gz
-%{_mandir}/man1/der2pem.1.gz
-%{_mandir}/man1/extract-pem.1.gz
-%{_mandir}/man1/pem2der.1.gz
-%{_mandir}/man1/test-tls-connection.1.gz
-%{_mandir}/man1/view-certificate.1.gz
-%{_mandir}/man1/view-crl.1.gz
+%{_mandir}/man1/check-certificate.1*
+%{_mandir}/man1/der2pem.1*
+%{_mandir}/man1/extract-pem.1*
+%{_mandir}/man1/pem2der.1*
+%{_mandir}/man1/test-tls-connection.1*
+%{_mandir}/man1/view-certificate.1*
+%{_mandir}/man1/view-crl.1*
 
 
 %package gimp-scripts
 Summary: GIMP image processing scripts
 Group: Applications/System
 BuildArch: noarch
+Requires: findutils
 Requires: fontconfig
+Requires: gettext-runtime
 Requires: gimp
 Requires: GraphicsMagick
 Requires: util-linux
@@ -381,11 +532,11 @@ Recommends: urw-base35-fonts
 Suggests: %{name}-gimp-scripts-examples
 
 %description gimp-scripts
- This package contains some GIMP scripts for automated image processing.
- The main purpose of this script is to generate background images for
- desktops, boot splashes, etc. with some branding.
+This package contains some GIMP scripts for automated image processing.
+The main purpose of these scripts is to generate background images for
+desktops, boot splashes, etc. with some branding.
 
-%files gimp-scripts
+%files gimp-scripts -f gimp-scripts.lang
 %{_bindir}/gs-bumpmap
 %{_bindir}/gs-caption
 %{_bindir}/gs-clothify
@@ -407,18 +558,18 @@ Suggests: %{name}-gimp-scripts-examples
 %{_datadir}/bash-completion/completions/gs-oldphoto
 %{_datadir}/bash-completion/completions/gs-resize-with-cropping
 %{_datadir}/bash-completion/completions/gs-test-gimp
-%{_mandir}/man1/gs-bumpmap.1.gz
-%{_mandir}/man1/gs-caption.1.gz
-%{_mandir}/man1/gs-clothify.1.gz
-%{_mandir}/man1/gs-glossytext.1.gz
-%{_mandir}/man1/gs-list-fonts.1.gz
-%{_mandir}/man1/gs-list-gradients.1.gz
-%{_mandir}/man1/gs-list-patterns.1.gz
-%{_mandir}/man1/gs-mosaic.1.gz
-%{_mandir}/man1/gs-oilify.1.gz
-%{_mandir}/man1/gs-oldphoto.1.gz
-%{_mandir}/man1/gs-resize-with-cropping.1.gz
-%{_mandir}/man1/gs-test-gimp.1.gz
+%{_mandir}/man1/gs-bumpmap.1*
+%{_mandir}/man1/gs-caption.1*
+%{_mandir}/man1/gs-clothify.1*
+%{_mandir}/man1/gs-glossytext.1*
+%{_mandir}/man1/gs-list-fonts.1*
+%{_mandir}/man1/gs-list-gradients.1*
+%{_mandir}/man1/gs-list-patterns.1*
+%{_mandir}/man1/gs-mosaic.1*
+%{_mandir}/man1/gs-oilify.1*
+%{_mandir}/man1/gs-oldphoto.1*
+%{_mandir}/man1/gs-resize-with-cropping.1*
+%{_mandir}/man1/gs-test-gimp.1*
 
 
 %package gimp-scripts-examples
@@ -428,12 +579,13 @@ BuildArch: noarch
 
 %description gimp-scripts-examples
 The GIMP scripts are scripts for automated image processing.
-The main purpose of this script is to generate background images for
+The main purpose of these scripts is to generate background images for
 desktops, boot splashes, etc. with some branding.
-This package contains some example input files for the testing the
-GIMP scripts.
+This package contains some example input files for testing the GIMP
+scripts.
 
 %files gimp-scripts-examples
+%dir %attr(0755, root, root) %{_datadir}/system-tools
 %dir %attr(0755, root, root) %{_datadir}/system-tools/gimp-scripts-examples
 %{_datadir}/system-tools/gimp-scripts-examples/Bergen.webp
 %{_datadir}/system-tools/gimp-scripts-examples/Fractal.fsf
@@ -441,9 +593,11 @@ GIMP scripts.
 
 
 %package basic
-Summary: Metapackage for basic system tools sub-packages
+Summary: Metapackage for basic System-Tools sub-packages
 BuildArch: noarch
 Requires: %{name}-fingerprint-ssh-keys = %{version}-%{release}
+Requires: %{name}-get-system-info = %{version}-%{release}
+Requires: %{name}-print-utf8 = %{version}-%{release}
 Requires: %{name}-random-sleep = %{version}-%{release}
 Requires: %{name}-reset-machine-id = %{version}-%{release}
 Requires: %{name}-system-info = %{version}-%{release}
@@ -455,29 +609,44 @@ Requires: %{name}-x509-tools = %{version}-%{release}
 Recommends: %{name}-configure-grub = %{version}-%{release}
 
 %description basic
-This package is a metapackage for the system information and maintenance
-tools. It installs the basic sub-packages.
-Note that td-system-configure-grub is only added as weak dependency
-("recommends"),  since it is only available on selected architectures.
+This metapackage installs the basic System-Tools utilities:
+System-Info, Get-System-Info, System-Maintenance, Reset-Machine-ID,
+Fingerprint-SSH-Keys, Print-UTF8, Text-Block, Unix-Timestamp-Tools,
+Try-Hard, Random-Sleep, and X.509-Tools.
+
+Note that %{name}-configure-grub is only added as a weak dependency
+("recommends"), since GRUB is only available on selected architectures.
 
 %files basic
 
 
 %package complete
-Summary: Metapackage for complete system tools sub-packages
+Summary: Metapackage for all System-Tools sub-packages
 BuildArch: noarch
 Requires: %{name}-basic = %{version}-%{release}
 Requires: %{name}-gimp-scripts = %{version}-%{release}
 Requires: %{name}-gimp-scripts-examples = %{version}-%{release}
 
 %description complete
-This package is a metapackage for the system information and maintenance
-tools. It installs all sub-packages.
+This metapackage installs all System-Tools sub-packages, combining
+%{name}-basic with the automated GIMP image processing scripts
+(%{name}-gimp-scripts) and their example input files
+(%{name}-gimp-scripts-examples).
 
 %files complete
 
 
 %changelog
+* Fri Oct 02 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 2.7.15-1
+- New upstream release.
+* Tue Sep 08 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 2.7.14-1
+- New upstream release.
+* Fri Sep 04 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 2.7.13-1
+- New upstream release.
+* Mon Aug 31 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 2.7.12-1
+- New upstream release.
+* Fri Jul 31 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 2.7.11-1
+- New upstream release.
 * Thu Jul 16 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 2.7.10-1
 - New upstream release.
 * Wed Jul 15 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 2.7.9-1

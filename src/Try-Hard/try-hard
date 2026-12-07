@@ -33,32 +33,103 @@ set -euo pipefail
 
 # gettext options:
 export TEXTDOMAIN="try-hard"
-[[ "@CMAKE_INSTALL_FULL_DATADIR@" != @* ]] && export TEXTDOMAINDIR="@CMAKE_INSTALL_FULL_DATADIR@/locale"
-
-# shellcheck disable=SC1091
-. gettext.sh
-
-
-# ###### Usage ##############################################################
-usage () {
-   local exitCode="$1"
-   echo >&2 "$(gettext "Usage:") $0 max_trials max_delay [-m|--min-delay min_delay] [-A|--additive-increase delay_increment] [-M|--multiplicative-increase delay_factor] [-T|--truncate-delay truncated_max_delay] [-D|--deterministic] [-q|--quiet] [-w|--verbose] [-h|--help] [-v|--version] -- command ..."
-   exit "${exitCode}"
-}
+if [ -z "${TEXTDOMAINDIR:-}" ] && [[ "@CMAKE_INSTALL_FULL_DATADIR@" != @* ]] ; then
+   export TEXTDOMAINDIR="@CMAKE_INSTALL_FULL_DATADIR@/locale"
+fi
+if command -v gettext.sh >/dev/null 2>&1 ; then
+   # shellcheck disable=SC1091
+   . gettext.sh
+else
+   gettext () { printf "%s" "$1"; }
+   ngettext () { if [ "$3" -eq 1 ] ; then printf "%s" "$1" ; else printf "%s" "$2" ; fi ; }
+   eval_gettext () { eval "printf '%s' \"$1\""; }
+   eval_ngettext () { if [ "$3" -eq 1 ] ; then eval "printf '%s' \"$1\"" ; else eval "printf '%s' \"$2\"" ; fi ; }
+fi
 
 
 # ###### Version ############################################################
 version () {
-   echo "try-hard @BUILD_MAJOR@.@BUILD_MINOR@.@BUILD_PATCH@"
+   echo "try-hard @PROJECT_VERSION_MAJOR@.@PROJECT_VERSION_MINOR@.@PROJECT_VERSION_PATCH@"
    exit 0
 }
 
+
+# ------ BEGIN-OF-USAGE-BLOCK ------
+# ###### Usage ##############################################################
+usage () {
+   local program="$1"
+   local exitCode="$2"
+   local header=$'\x1b[4m'
+   local cmd=$'\x1b[1m'
+   local opt=$'\x1b[1m'
+   local arg=$'\x1b[4m'
+   local syn=$'\x1b[1m'
+   local reset=$'\x1b[0m'
+   local progname="${program##*/}"
+   local manpage="${cmd}${progname%.*}${reset}"
+   local lrm=""
+   local rlm=""
+   # TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+   if [ "$(gettext "LTR")" = "RTL" ] ; then
+      lrm=$'\xe2\x80\x8e'
+      rlm=$'\xe2\x80\x8f'
+   fi
+   local homepage="${lrm}"$'[\x1b[1m\x1b]8;;@PROJECT_HOMEPAGE_URL@\a@PROJECT_HOMEPAGE_URL@\a\x1b]8;;\a\x1b[0m]'"${rlm}"
+   local repository="${lrm}"$'[\x1b[1m\x1b]8;;@PROJECT_SOURCE_URL@\a@PROJECT_SOURCE_URL@\a\x1b]8;;\a\x1b[0m]'"${rlm}"
+   local usageHeader
+   # TRANSLATORS: Command-line syntax message prefix:
+   # "Usage: <program> [options]".
+   usageHeader="$(gettext "Usage:")"
+   cat >&2 <<EOF
+${header}${usageHeader}${reset}
+${cmd}${program}${reset} ${arg}max_trials${reset} ${arg}max_delay${reset}
+	${syn}[${reset}${opt}-m${reset} ${arg}min_delay${reset} ${syn}|${reset} ${opt}--min-delay${reset} ${arg}min_delay${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-A${reset} ${arg}delay_increment${reset} ${syn}|${reset} ${opt}--additive-increase${reset} ${arg}delay_increment${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-M${reset} ${arg}delay_factor${reset} ${syn}|${reset} ${opt}--multiplicative-increase${reset} ${arg}delay_factor${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-T${reset} ${arg}max_delay${reset} ${syn}|${reset} ${opt}--truncate-delay${reset} ${arg}truncated_max_delay${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-D${reset} ${syn}|${reset} ${opt}--deterministic${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-q${reset} ${syn}|${reset} ${opt}--quiet${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-w${reset} ${syn}|${reset} ${opt}--verbose${reset}${syn}]${reset}
+	${syn}--${reset} ${arg}command${reset} ${syn}[${reset}${arg}argument${reset} ...${syn}]${reset}
+${cmd}${program}${reset}
+	${syn}[${reset}${opt}-h${reset} ${syn}|${reset} ${opt}--help${reset}${syn}]${reset}
+${cmd}${program}${reset}
+	${syn}[${reset}${opt}-v${reset} ${syn}|${reset} ${opt}--version${reset}${syn}]${reset}
+
+EOF
+   # shellcheck disable=SC2059
+   # xgettext:c-format
+   # TRANSLATORS: Informational message at the end of usage:
+   # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+   printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \
+      "${manpage}" "${homepage}" "${repository}"
+   exit "${exitCode}"
+}
+# ------ END-OF-USAGE-BLOCK ------
+
+
+
+# ###### Validate non-negative floating-point delay parameter ###############
+validate_delay_value () {
+   # shellcheck disable=SC2034
+   local delayValue="$1"
+   if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
+      # TRANSLATORS: Error message when a delay or backoff parameter
+      # (-m|--min-delay, -A|--additive-increase, -M|--multiplicative-increase,
+      # -T|--truncate-delay, or max_delay) is invalid:
+      # ${delayValue} = specified delay value
+      eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
+      echo >&2
+      exit 1
+   fi
+}
 
 
 # ###### Main program #######################################################
 
 # ====== Handle arguments ===================================================
 if (( BASH_VERSINFO[0] < 4 )) || (( (BASH_VERSINFO[0] == 4) && (BASH_VERSINFO[1] < 4) )) ; then
+   # TRANSLATORS: Error message when installed Bash version is older than 4.4.
    gettext >&2 "ERROR: Bash 4.4 or higher is required!"
    echo >&2
    exit 1
@@ -78,21 +149,21 @@ case "${UNAME}" in
       GETOPT="$(PATH="/usr/gnu/bin:${PATH}" command -v getopt || true)"
       ;;
    Darwin)
-      GETOPT="$(env PATH="/opt/homebrew/opt/gnu-getopt/bin:${PATH}" command -v getopt || true)"
+      GETOPT="$(env PATH="/opt/homebrew/opt/gnu-getopt/bin:/usr/local/opt/gnu-getopt/bin:${PATH}" command -v getopt || true)"
       ;;
    *)
       GETOPT="$(command -v getopt || true)"
       ;;
 esac
-if "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]]; then
+if [[ -z "${GETOPT}" ]] || "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]] ; then
+   # TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+   # incompatible.
    gettext >&2 "ERROR: Enhanced/GNU getopt is required!"
    echo >&2
    exit 1
 fi
-options="$(${GETOPT} -o m:A:M:T:Dqwhv --long min-delay:,additive-increase:,multiplicative-increase:,truncate-delay:,deterministic,quiet,verbose,help,version -a -- "$@")"
-# shellcheck disable=SC2181
-if [[ $? -ne 0 ]]; then
-   usage 1
+if ! options="$("${GETOPT}" -o m:A:M:T:Dqwhv --long min-delay:,additive-increase:,multiplicative-increase:,truncate-delay:,deterministic,quiet,verbose,help,version -a -- "$@")" ; then
+   usage "$0" 1
 fi
 eval set -- "${options}"
 
@@ -105,44 +176,24 @@ DETERMINISTIC=0
 while [ $# -gt 0 ] ; do
    case "$1" in
       -m | --min-delay)
-         delayValue="$2"
+         MIN_DELAY="$2"
          shift
-         if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
-            eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
-            echo >&2
-            exit 1
-         fi
-         MIN_DELAY="${delayValue}"
+         validate_delay_value "${MIN_DELAY}"
          ;;
       -A | --additive-increase)
-         delayValue="$2"
+         ADDITIVE_INCREASE="$2"
          shift
-         if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
-            eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
-            echo >&2
-            exit 1
-         fi
-         ADDITIVE_INCREASE="${delayValue}"
+         validate_delay_value "${ADDITIVE_INCREASE}"
          ;;
       -M | --multiplicative-increase)
-         delayValue="$2"
+         MULTIPLICATIVE_INCREASE="$2"
          shift
-         if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
-            eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
-            echo >&2
-            exit 1
-         fi
-         MULTIPLICATIVE_INCREASE="${delayValue}"
+         validate_delay_value "${MULTIPLICATIVE_INCREASE}"
          ;;
       -T | --truncate-delay)
-         delayValue="$2"
+         TRUNCATE_DELAY="$2"
          shift
-         if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
-            eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
-            echo >&2
-            exit 1
-         fi
-         TRUNCATE_DELAY="${delayValue}"
+         validate_delay_value "${TRUNCATE_DELAY}"
          ;;
       -D | --deterministic)
          DETERMINISTIC=1
@@ -154,7 +205,7 @@ while [ $# -gt 0 ] ; do
          VERBOSE=1
          ;;
       -h | --help)
-         usage 0
+         usage "$0" 0
          ;;
       -v | --version)
          version
@@ -168,43 +219,43 @@ while [ $# -gt 0 ] ; do
          echo >&2 "INTERNAL ERROR: Unhandled option $1!"
          exit 1
          ;;
-  esac
-  shift
+   esac
+   shift
 done
 if [ $# -lt 3 ] ; then
-   usage 1
+   usage "$0" 1
 fi
 
+# shellcheck disable=SC2034
 MAX_TRIALS="$1"
-if [[ ! "${MAX_TRIALS}" =~ ^[0-9]*$ ]] || [ "${MAX_TRIALS}" -lt 1 ] ; then
+if [[ ! "${MAX_TRIALS}" =~ ^[0-9]+$ ]] || [ "${MAX_TRIALS}" -lt 1 ] ; then
+   # TRANSLATORS: Error message when the maximum trial count parameter
+   # is invalid:
+   # ${MAX_TRIALS} = specified trial count value
    eval_gettext >&2 "ERROR: Invalid maximum trials \${MAX_TRIALS}!"
    echo >&2
    exit 1
 fi
-delayValue="$2"
-if [[ ! "${delayValue}" =~ ^([0-9]+|[0-9]*\.[0-9]+|[0-9]+\.[0-9]*)$ ]] ; then
-   eval_gettext >&2 "ERROR: Invalid delay value \${delayValue}!"
-   echo >&2
-   exit 1
-fi
+MAX_DELAY="$2"
+validate_delay_value "${MAX_DELAY}"
 if [ "${DETERMINISTIC}" -eq 0 ] && ! command -v random-sleep >/dev/null ; then
-   gettext >&2 "ERROR: Cannot find random-sleep in the search path!"
+   # TRANSLATORS: Error message when random-sleep utility is not installed.
+   gettext >&2 "ERROR: random-sleep is not installed!"
    echo >&2
    exit 1
 fi
-MAX_DELAY="${delayValue}"
 shift 2
 
 
-# ====== Ensure that min delay < max delay ==================================
-read -r minDelay maxDelay <<<"$(awk \
+# ====== Ensure that min delay <= max delay =================================
+read -r minDelay maxDelay <<<"$(LC_ALL=C awk \
    -v minDelayArgument="${MIN_DELAY}" \
-   -v maxDelayArgument="${MAX_DELAY}" '\
-function min(a, b) { return (a < b ? a : b); }
-function max(a, b) { return (a > b ? a : b); }
+   -v maxDelayArgument="${MAX_DELAY}" '
+function min(a, b) { a += 0.0; b += 0.0; return (a < b ? a : b); }
+function max(a, b) { a += 0.0; b += 0.0; return (a > b ? a : b); }
 BEGIN {
-   minDelay    = min(minDelayArgument, maxDelayArgument);
-   maxDelay    = max(minDelayArgument, maxDelayArgument);
+   minDelay = min(minDelayArgument, maxDelayArgument);
+   maxDelay = max(minDelayArgument, maxDelayArgument);
    printf("%g %g\n", minDelay, maxDelay);
 }
 '
@@ -215,40 +266,56 @@ BEGIN {
 trial=0
 while true ; do
    # ====== Start next trial ================================================
-   trial=$(( trial+1 ))
+   trial=$((trial + 1))
    if [ "${VERBOSE}" -eq 1 ] ; then
-      echo -e "\x1b[34m$(date +%FT%H:%M:%S): $(eval_gettext "Trial \${trial}/\${MAX_TRIALS}:") \x1b[37m$*\x1b[0m"
+      # TRANSLATORS: Progress notification before running a command trial:
+      # ${trial} = current trial attempt index
+      # ${MAX_TRIALS} = maximum configured number of trials
+      printf '\x1b[34m%s: %s \x1b[37m%s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Trial \${trial}/\${MAX_TRIALS}:")" "$*"
    fi
 
    # ====== Run the command =================================================
-   "$@" && exit 0 || exitStatus=$?
+   exitStatus=0
+   if "$@" ; then
+      exit 0
+   else
+      exitStatus=$?
+   fi
 
    # ====== Check whether trial limit has been reached ======================
-   if [ ${trial} -ge "${MAX_TRIALS}" ] ; then
+   if [ "${trial}" -ge "${MAX_TRIALS}" ] ; then
       if [ "${VERBOSE}" -eq 1 ] ; then
-         echo -e "\x1b[34m$(date +%FT%H:%M:%S): $(eval_gettext "Tried \${MAX_TRIALS} times -> giving up now!")\x1b[0m"
+         # TRANSLATORS: Notification when retry limit has been exceeded
+         # without success (singular and plural):
+         # ${MAX_TRIALS} = total number of attempts executed
+         printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" \
+            "$(eval_ngettext "Tried \${MAX_TRIALS} time -> giving up now!" "Tried \${MAX_TRIALS} times -> giving up now!" "${MAX_TRIALS}")"
       fi
       exit "${exitStatus}"
    fi
 
    # ====== Increase delay for next trial ===================================
-   if [ ${trial} -gt 1 ] ; then
-      read -r minDelay maxDelay <<<"$(awk \
+   if [ "${trial}" -gt 1 ] ; then
+      read -r minDelay maxDelay <<<"$(LC_ALL=C awk \
          -v minDelayArgument="${minDelay}" \
          -v maxDelayArgument="${maxDelay}" \
          -v additiveIncrease="${ADDITIVE_INCREASE}" \
          -v multiplicativeIncrease="${MULTIPLICATIVE_INCREASE}" \
          -v minDelayBoundary="${MIN_DELAY}" \
-         -v maxDelayBoundary="${TRUNCATE_DELAY}" '\
-function min(a, b) { return (a < b ? a : b); }
-function max(a, b) { return (a > b ? a : b); }
+         -v maxDelayBoundary="${TRUNCATE_DELAY}" '
+function min(a, b) { a += 0.0; b += 0.0; return (a < b ? a : b); }
+function max(a, b) { a += 0.0; b += 0.0; return (a > b ? a : b); }
 BEGIN {
-   minDelay    = min(minDelayArgument, maxDelayArgument);
-   maxDelay    = max(minDelayArgument, maxDelayArgument);
+   minDelay  = min(minDelayArgument, maxDelayArgument);
+   maxDelay  = max(minDelayArgument, maxDelayArgument);
+   addInc    = additiveIncrease + 0.0;
+   multInc   = multiplicativeIncrease + 0.0;
+   minBound  = minDelayBoundary + 0.0;
+   maxBound  = maxDelayBoundary + 0.0;
 
-   newMinDelay = max(min(minDelay*multiplicativeIncrease + additiveIncrease, maxDelayBoundary), minDelayBoundary);
-   newMaxDelay = max(min(maxDelay*multiplicativeIncrease + additiveIncrease, maxDelayBoundary), minDelayBoundary);
-   printf("%g %g\n", min(newMinDelay, newMaxDelay),max(newMinDelay, newMaxDelay));
+   newMinDelay = max(min(minDelay * multInc + addInc, maxBound), minBound);
+   newMaxDelay = max(min(maxDelay * multInc + addInc, maxBound), minBound);
+   printf("%g %g\n", min(newMinDelay, newMaxDelay), max(newMinDelay, newMaxDelay));
 }
 '
 )"
@@ -257,15 +324,27 @@ BEGIN {
    # ====== Wait a random time span =========================================
    if [ "${DETERMINISTIC}" -eq 0 ] ; then
       if [ "${VERBOSE}" -eq 1 ] ; then
-         echo -e "\x1b[34m$(date +%FT%H:%M:%S): $(eval_gettext "Trial \${trial}/\${MAX_TRIALS} failed (exit code \${exitStatus}) -> waiting random time from [\${minDelay}, \${maxDelay}] s ...")\x1b[0m"
+         # TRANSLATORS: Progress notification when a trial fails and random
+         # backoff begins:
+         # ${trial} = current trial attempt index
+         # ${MAX_TRIALS} = maximum configured number of trials
+         # ${exitStatus} = command exit return code
+         # ${minDelay} = lower bound of random sleep interval in seconds
+         # ${maxDelay} = upper bound of random sleep interval in seconds
+         printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Trial \${trial}/\${MAX_TRIALS} failed (exit code \${exitStatus}) -> waiting random time from [\${minDelay}, \${maxDelay}] s ...")"
          random-sleep -w "${minDelay}" "${maxDelay}"
       else
          random-sleep "${minDelay}" "${maxDelay}"
       fi
    else
       if [ "${VERBOSE}" -eq 1 ] ; then
-         echo -e "\x1b[34m$(date +%FT%H:%M:%S): $(eval_gettext "Trial \${trial}/\${MAX_TRIALS} failed -> waiting for \${maxDelay} s ...")\x1b[0m"
+         # TRANSLATORS: Progress notification when a trial fails and
+         # deterministic backoff begins:
+         # ${trial} = current trial attempt index
+         # ${MAX_TRIALS} = maximum configured number of trials
+         # ${maxDelay} = sleep duration in seconds
+         printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Trial \${trial}/\${MAX_TRIALS} failed -> waiting for \${maxDelay} s ...")"
       fi
-      sleep "${maxDelay}"
+      LC_ALL=C sleep "${maxDelay}"
    fi
 done

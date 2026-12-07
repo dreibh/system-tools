@@ -25,16 +25,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Contact: thomas.dreibholz@gmail.com
+# Contact: dreibh@simula.no
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.1.0\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-07-28 14:30+0200\n"
-"PO-Revision-Date: 2026-01-06 22:58+0200\n"
-"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:34+0100\n"
+"Last-Translator: Thomas Dreibholz <dreibh@simula.no>\n"
+"Language-Team: German\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,202 +43,304 @@ msgstr ""
 "X-Language: de\n"
 "X-Source-Language: en_GB\n"
 
-#: src/System-Info/System-Info:46
-msgid "LTR"
-msgstr "LTR"
+#. TRANSLATORS: Error message when configuration file specified via
+#. -C|--config cannot be found:
+#. {0} = file path
+#: src/System-Info/System-Info.cc:245
+#, no-c-format, c++-format
+msgid "ERROR: Unable to find configuration file {0}!"
+msgstr "FEHLER: Konfigurationsdatei {0} wurde nicht gefunden!"
 
-#: src/System-Info/System-Info:151
-msgid "ERROR: get-system-info not found in search path!"
-msgstr "FEHLER: get-system-info nicht im Suchpfad gefunden!"
+#. TRANSLATORS: SSH host key entry:
+#. {0} = key index (#1)
+#. {1} = fingerprint and key type details
+#: src/System-Info/System-Info.cc:515
+#, no-c-format, c++-format
+msgid "#{0} {1}"
+msgstr "{0}. {1}"
 
-#: src/System-Info/System-Info:191
-msgid "Unknown"
-msgstr "Unbekannt"
-
-#: src/System-Info/System-Info:238
-msgid "Host:"
-msgstr "Rechner:"
-
-#: src/System-Info/System-Info:243
-#, c-format
-msgid "%s day"
-msgid_plural "%s days"
-msgstr[0] "%s Tag"
-msgstr[1] "%s Tage"
-
-#: src/System-Info/System-Info:245
-#, c-format
-msgid "%d hour"
-msgid_plural "%d hours"
-msgstr[0] "%d Stunde"
-msgstr[1] "%d Stunden"
-
-#: src/System-Info/System-Info:247
-#, c-format
-msgid "%d minute"
-msgid_plural "%d minutes"
-msgstr[0] "%d Minute"
-msgstr[1] "%d Minuten"
-
-#: src/System-Info/System-Info:249
-#, c-format
-msgid "%d second"
-msgid_plural "%d seconds"
-msgstr[0] "%d Sekunde"
-msgstr[1] "%d Sekunden"
-
-#: src/System-Info/System-Info:262
-msgid "Uptime:"
-msgstr "Betriebszeit:"
-
-#: src/System-Info/System-Info:263
-#, sh-format
-msgid "${uptimeInDays}, ${uptimeInHours}, ${uptimeInMinutes}, and ${uptimeInSeconds}"
-msgstr "${uptimeInDays}, ${uptimeInHours}, ${uptimeInMinutes} und ${uptimeInSeconds}"
-
-#: src/System-Info/System-Info:267
-msgid "Operating System:"
-msgstr "Betriebssystem:"
-
-#: src/System-Info/System-Info:268
-#, sh-format
-msgid "${os_label} with kernel ${system_release}"
-msgstr "${os_label} mit Kernel ${system_release}"
-
-#: src/System-Info/System-Info:272
-#, c-format
-msgid "%s processes"
-msgstr "%s Prozesse"
-
-#: src/System-Info/System-Info:276
-#, c-format
-msgid "%s user"
-msgid_plural "%s users"
-msgstr[0] "%s Benutzer"
-msgstr[1] "%s Benutzer"
-
-#: src/System-Info/System-Info:286
-msgid "Processor:"
-msgstr "Prozessor:"
-
-#: src/System-Info/System-Info:288
-#, sh-format
-msgid "${systemCoresString} × ${systemMachineString}; ${processesString}; ${usersString}"
-msgstr "${systemCoresString} × ${systemMachineString}; ${processesString}; ${usersString}"
-
-#: src/System-Info/System-Info:293
-#, c-format
-msgid "%1.1f %% / %1.1f %% / %1.1f %%"
-msgstr "%1.1f %% / %1.1f %% / %1.1f %%"
-
-#: src/System-Info/System-Info:297
-msgid "Load (1/5/15 min):"
-msgstr "Last (1/5/15 Min.):"
-
-#: src/System-Info/System-Info:322
-msgid "unknown"
-msgstr "unbekannt"
-
-#: src/System-Info/System-Info:326
-msgid "not charging"
-msgstr "lädt nicht"
-
-#: src/System-Info/System-Info:329
-msgid "charging"
-msgstr "lädt"
-
-#: src/System-Info/System-Info:332
-msgid "full"
-msgstr "vollständig aufgeladen"
-
-#: src/System-Info/System-Info:336
-msgid "discharging"
-msgstr "entlädt"
-
-#: src/System-Info/System-Info:344
-#, sh-format
-msgid "#${batteryNumber} ${batteryStatus}, ${batteryCapacity} %"
-msgstr "${batteryNumber}. ${batteryStatus}, ${batteryCapacity} %"
-
-#: src/System-Info/System-Info:348
-msgid "Battery:"
-msgstr "Akku:"
-
-#: src/System-Info/System-Info:357
-#, c-format
-msgid "%s MiB of %s MiB (%s MiB available: %s %%)"
-msgstr "%s MiB von %s MiB (%s MiB verfügbar: %s %%)"
-
-#: src/System-Info/System-Info:361
-msgid "Used Memory:"
-msgstr "Belegtes RAM:"
-
-#: src/System-Info/System-Info:371 src/System-Info/System-Info:380
-msgid "Used Swap:"
-msgstr "Belegter Swap:"
-
-#: src/System-Info/System-Info:381
-msgid "no swap available!"
-msgstr "Swap nicht vorhanden!"
-
-#: src/System-Info/System-Info:413
-#, c-format
-msgid "%1.0f %% on %s"
-msgstr "%1.0f %% auf %s"
-
-#: src/System-Info/System-Info:419
-msgid "Used Diskspace:"
-msgstr "Speicherplatz:"
-
-#: src/System-Info/System-Info:427
-msgid "Network:"
-msgstr "Netzwerk:"
-
-#: src/System-Info/System-Info:454
-msgid "(No IPv4)"
-msgstr "(Kein IPv4)"
-
-#: src/System-Info/System-Info:494
+#. TRANSLATORS: Table row label for SSH host key fingerprints section.
+#: src/System-Info/System-Info.cc:523
 msgid "SSH Keys:"
 msgstr "SSH-Schlüssel:"
 
-#: src/System-Info/System-Info:501
-#, sh-format
-msgid "#${keyNumber} ${keyInfo}"
-msgstr "${keyNumber}. ${keyInfo}"
+#. TRANSLATORS: Error message when test input file specified via
+#. -Y|--test-system-info cannot be found:
+#. {0} = file path
+#: src/System-Info/System-Info.cc:537
+#, no-c-format, c++-format
+msgid "ERROR: Unable to find input file {0}!"
+msgstr "FEHLER: Eingabedatei {0} wurde nicht gefunden!"
 
-#: src/System-Info/System-Info:514
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/System-Info/System-Info.cc:603 src/System-Info/System-Info.cc:998
+#: src/System-Info/system-info.d/01-example:72
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Table row label for system hostname.
+#: src/System-Info/System-Info.cc:611
+msgid "Host:"
+msgstr "Rechner:"
+
+#. TRANSLATORS: Number of days in system uptime (singular and plural):
+#. {0} = formatted number of days
+#: src/System-Info/System-Info.cc:622
+#, no-c-format, c++-format
+msgid "{0} day"
+msgid_plural "{0} days"
+msgstr[0] "{0} Tag"
+msgstr[1] "{0} Tage"
+
+#. TRANSLATORS: Number of hours in system uptime (singular and plural):
+#. {0} = number of hours
+#: src/System-Info/System-Info.cc:628
+#, no-c-format, c++-format
+msgid "{0} hour"
+msgid_plural "{0} hours"
+msgstr[0] "{0} Stunde"
+msgstr[1] "{0} Stunden"
+
+#. TRANSLATORS: Number of minutes in system uptime (singular and plural):
+#. {0} = number of minutes
+#: src/System-Info/System-Info.cc:634
+#, no-c-format, c++-format
+msgid "{0} minute"
+msgid_plural "{0} minutes"
+msgstr[0] "{0} Minute"
+msgstr[1] "{0} Minuten"
+
+#. TRANSLATORS: Number of seconds in system uptime (singular and plural):
+#. {0} = number of seconds
+#: src/System-Info/System-Info.cc:640
+#, no-c-format, c++-format
+msgid "{0} second"
+msgid_plural "{0} seconds"
+msgstr[0] "{0} Sekunde"
+msgstr[1] "{0} Sekunden"
+
+#. TRANSLATORS: Plural uptime components:
+#. {0} = days
+#. {1} = hours
+#. {2} = minutes
+#. {3} = seconds
+#: src/System-Info/System-Info.cc:648
+#, no-c-format, c++-format
+msgid "{0}, {1}, {2}, and {3}"
+msgstr "{0}, {1}, {2} und {3}"
+
+#. TRANSLATORS: Table row label for system uptime.
+#: src/System-Info/System-Info.cc:651
+msgid "Uptime:"
+msgstr "Betriebszeit:"
+
+#. TRANSLATORS: Fallback identifier when operating system name is unknown.
+#: src/System-Info/System-Info.cc:657
+msgid "Unknown"
+msgstr "Unbekannt"
+
+#. TRANSLATORS: Table row label for operating system and kernel.
+#: src/System-Info/System-Info.cc:673
+msgid "Operating System:"
+msgstr "Betriebssystem:"
+
+#. TRANSLATORS: Operating system details:
+#. {0} = OS distribution, version, and codename
+#. {1} = kernel release
+#: src/System-Info/System-Info.cc:677
+#, no-c-format, c++-format
+msgid "{0} with kernel {1}"
+msgstr "{0} mit Kernel {1}"
+
+#. TRANSLATORS: Number of active processes running on the system (singular and plural):
+#. {0} = formatted number of processes
+#: src/System-Info/System-Info.cc:689
+#, no-c-format, c++-format
+msgid "{0} process"
+msgid_plural "{0} processes"
+msgstr[0] "{0} Prozeß"
+msgstr[1] "{0} Prozesse"
+
+#. TRANSLATORS: Number of logged-in users (singular and plural):
+#. {0} = formatted number of users
+#: src/System-Info/System-Info.cc:695
+#, no-c-format, c++-format
+msgid "{0} user"
+msgid_plural "{0} users"
+msgstr[0] "{0} Benutzer"
+msgstr[1] "{0} Benutzer"
+
+#. TRANSLATORS: Number of CPU cores (singular and plural):
+#. {0} = formatted number of cores
+#: src/System-Info/System-Info.cc:701
+#, no-c-format, c++-format
+msgid "{0} core"
+msgid_plural "{0} cores"
+msgstr[0] "{0} Kern"
+msgstr[1] "{0} Kerne"
+
+#. TRANSLATORS: Processor details:
+#. {0} = formatted core count string
+#. {1} = CPU machine architecture (e.g. x86_64, aarch64)
+#. {2} = formatted processes count string
+#. {3} = formatted users count string
+#: src/System-Info/System-Info.cc:709
+#, no-c-format, c++-format
+msgid "{0} ({1}); {2}; {3}"
+msgstr "{0} ({1}); {2}; {3}"
+
+#. TRANSLATORS: Table row label for processor, process count, and user count.
+#: src/System-Info/System-Info.cc:715
+msgid "Processor:"
+msgstr "Prozessor:"
+
+#. TRANSLATORS: System load averages in percent:
+#. {0} = 1-minute load average
+#. {1} = 5-minute load average
+#. {2} = 15-minute load average
+#: src/System-Info/System-Info.cc:724
+#, no-c-format, c++-format
+msgid "{0} % / {1} % / {2} %"
+msgstr "{0} % / {1} % / {2} %"
+
+#. TRANSLATORS: Table row label for system load averages.
+#: src/System-Info/System-Info.cc:729
+msgid "Load (1/5/15 min):"
+msgstr "Last (1/5/15 Min.):"
+
+#. TRANSLATORS: Default battery state when the status cannot be determined.
+#: src/System-Info/System-Info.cc:748
+msgid "unknown"
+msgstr "unbekannt"
+
+#. TRANSLATORS: Battery status: plugged in but not currently charging.
+#: src/System-Info/System-Info.cc:754
+msgid "not charging"
+msgstr "lädt nicht"
+
+#. TRANSLATORS: Battery status: currently charging.
+#: src/System-Info/System-Info.cc:759
+msgid "charging"
+msgstr "lädt"
+
+#. TRANSLATORS: Battery status: battery is fully charged.
+#: src/System-Info/System-Info.cc:764
+msgid "full"
+msgstr "vollständig aufgeladen"
+
+#. TRANSLATORS: Battery status: running on battery power (discharging).
+#: src/System-Info/System-Info.cc:769
+msgid "discharging"
+msgstr "entlädt"
+
+#. TRANSLATORS: Battery status entry:
+#. {0} = battery number (#1)
+#. {1} = charging status (e.g. charging, discharging)
+#. {2} = capacity percentage
+#: src/System-Info/System-Info.cc:780
+#, no-c-format, c++-format
+msgid "#{0} {1}, {2} %"
+msgstr "{0}. {1}, {2} %"
+
+#. TRANSLATORS: Table row label for battery section.
+#: src/System-Info/System-Info.cc:792
+msgid "Battery:"
+msgstr "Akku:"
+
+#. TRANSLATORS: Memory usage:
+#. {0} = used MiB
+#. {1} = total MiB
+#. {2} = free/available MiB
+#. {3} = free percentage
+#: src/System-Info/System-Info.cc:802
+#, no-c-format, c++-format
+msgid "{0} MiB of {1} MiB ({2} MiB available: {3} %)"
+msgstr "{0} MiB von {1} MiB ({2} MiB verfügbar: {3} %)"
+
+#. TRANSLATORS: Table row label for physical RAM utilisation.
+#: src/System-Info/System-Info.cc:810
+msgid "Used Memory:"
+msgstr "Belegtes RAM:"
+
+#. TRANSLATORS: Table row label for swap space utilisation.
+#: src/System-Info/System-Info.cc:820 src/System-Info/System-Info.cc:826
+msgid "Used Swap:"
+msgstr "Belegter Swap:"
+
+#. TRANSLATORS: Message displayed when no swap space is configured.
+#: src/System-Info/System-Info.cc:824
+msgid "no swap available!"
+msgstr "Swap nicht vorhanden!"
+
+#. TRANSLATORS: Disk partition utilisation:
+#. {0} = percentage used
+#. {1} = mount point path
+#: src/System-Info/System-Info.cc:858
+#, no-c-format, c++-format
+msgid "{0} % on {1}"
+msgstr "{0} % auf {1}"
+
+#. TRANSLATORS: Table row label for storage diskspace utilisation.
+#: src/System-Info/System-Info.cc:868
+msgid "Used Diskspace:"
+msgstr "Belegter Speicherplatz:"
+
+#. TRANSLATORS: Table row label for network interfaces section.
+#: src/System-Info/System-Info.cc:876
+msgid "Network:"
+msgstr "Netzwerk:"
+
+#. TRANSLATORS: Displayed when a network interface has no IPv4
+#. address configured.
+#: src/System-Info/System-Info.cc:924
+msgid "(No IPv4)"
+msgstr "(Kein IPv4)"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/System-Info/System-Info.cc:1017
 msgid "Usage:"
 msgstr "Aufruf:"
 
-#: src/System-Info/System-Info:531
-msgid "ERROR: Bash 4.4 or higher is required!"
-msgstr "FEHLER: Bash 4.4 oder höher ist erforderlich!"
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/System-Info/System-Info.cc:1030
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "Weitere Informationen finden Sie in der Handbuchseite (Manpage) zu {0}, in der Dokumentation unter {1}, im Quellcode unter {2} oder bei Ihrem bevorzugten LLM."
 
-#: src/System-Info/System-Info:557
-msgid "ERROR: Enhanced/GNU getopt is required!"
-msgstr "FEHLER: Enhanced/GNU getopt ist erforderlich!"
+#. TRANSLATORS: Banner header line displaying the current date and time:
+#. {0} = formatted timestamp
+#: src/System-Info/System-Info.cc:1166
+#, no-c-format, c++-format
+msgid "System information on {0}"
+msgstr "Systeminformationen Stand {0}"
 
-#: src/System-Info/System-Info:586
-#, sh-format
-msgid "ERROR: Unable to find input file ${testSystemInfoInput}!"
-msgstr "FEHLER: Eingabedatei ${testSystemInfoInput} wurde nicht gefunden!"
+#. TRANSLATORS: Error message when writing to standard output fails.
+#: src/System-Info/System-Info.cc:1184
+msgid "ERROR: Unable to write output!"
+msgstr "FEHLER: Ausgabe konnte nicht geschrieben werden!"
 
-#: src/System-Info/System-Info:617
-#, sh-format
-msgid "System information on ${now}"
-msgstr "Systeminformation am ${now}"
+#. TRANSLATORS: Error message when an unexpected runtime exception occurs:
+#. {0} = exception message
+#: src/System-Info/System-Info.cc:1191
+#, no-c-format, c++-format
+msgid "ERROR: {0}"
+msgstr "FEHLER: {0}"
 
-#: src/System-Info/system-info.d/01-example:70
-#: src/System-Info/system-info.d/10-company-logo-example:82
+#. TRANSLATORS: Notice below welcome banner showing where banner scripts live:
+#. ${configdir} = path to banner configuration directory (e.g. /etc/system-info.d)
+#: src/System-Info/system-info.d/01-example:80
 #, sh-format
 msgid "You can change this banner in ${configdir}!"
 msgstr "Dieses Banner kann in ${configdir} geändert werden!"
 
-#: src/System-Info/system-info.d/09-hostname-example:69
-msgid "Welcome on the System"
+#. TRANSLATORS: Greeting headline printed above the hostname banner.
+#: src/System-Info/system-info.d/09-hostname-example:71
+msgid "Welcome to the System"
 msgstr "Willkommen auf dem System"
 
-#: src/System-Info/system-info.d/10-company-logo-example:62
+#. TRANSLATORS: Greeting prefix printed above the organisation logo banner.
+#: src/System-Info/system-info.d/10-company-logo-example:68
 msgid "Welcome to"
 msgstr "Willkommen bei"

@@ -29,12 +29,12 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.1.0\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-07-28 15:11+0200\n"
-"PO-Revision-Date: 2026-16-05 14:36+0200\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:43+0100\n"
 "Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Language-Team: Norwegian Bokmål\n"
 "Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,49 +43,71 @@ msgstr ""
 "X-Language: nb\n"
 "X-Source-Language: en_GB\n"
 
-#: src/Print-UTF8/print-utf8.c:148
-#, c-format
-msgid "ERROR: Invalid hexadecimal digit %c!"
-msgstr "FEIL: Ugyldig heksadesimalt siffer %c!"
+#. TRANSLATORS: Error message when an invalid hexadecimal character is
+#. encountered in escape sequence:
+#. {0} = invalid character
+#: src/Print-UTF8/print-utf8.cc:251
+#, no-c-format, c++-format
+msgid "ERROR: Invalid hexadecimal digit {0}!"
+msgstr "FEIL: Ugyldig heksadesimalt siffer {0}!"
 
-#: src/Print-UTF8/print-utf8.c:160
-#, c-format
-msgid "ERROR: Invalid octal digit %c!"
-msgstr "FEIL: Ugyldig oktalt siffer %c!"
+#. TRANSLATORS: Error message when an invalid octal character is
+#. encountered in escape sequence:
+#. {0} = invalid character
+#: src/Print-UTF8/print-utf8.cc:265
+#, no-c-format, c++-format
+msgid "ERROR: Invalid octal digit {0}!"
+msgstr "FEIL: Ugyldig oktalt siffer {0}!"
 
-#: src/Print-UTF8/print-utf8.c:172 src/Print-UTF8/print-utf8.c:301
-#: src/Print-UTF8/print-utf8.c:328
-#, c-format
-msgid "ERROR: malloc() failed: %s!"
-msgstr "FEIL: malloc() mislyktes: %s!"
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Print-UTF8/print-utf8.cc:586
+msgid "LTR"
+msgstr "LTR"
 
-#: src/Print-UTF8/print-utf8.c:334
-#, c-format
-msgid "ERROR: mbstowcs() failed: %s!"
-msgstr "FEIL: mbstowcs() mislyktes: %s!"
-
-#: src/Print-UTF8/print-utf8.c:630
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Print-UTF8/print-utf8.cc:605
 msgid "Usage:"
 msgstr "Bruk:"
 
-#: src/Print-UTF8/print-utf8.c:712
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/Print-UTF8/print-utf8.cc:648
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "For mer informasjon, se manualsiden (man-siden) for {0}, les dokumentasjonen på {1}, undersøk kildekoden på {2}, eller spør din foretrukne LLM."
+
+#. TRANSLATORS: Error message when -I|--multiline-indent is given invalid
+#. or too few arguments (indentation, left, right).
+#: src/Print-UTF8/print-utf8.cc:786 src/Print-UTF8/print-utf8.cc:797
 msgid "ERROR: Invalid arguments for multiline-indent!"
 msgstr "FEIL: Ugyldige argumenter for multiline-indent!"
 
-#: src/Print-UTF8/print-utf8.c:731
+#. TRANSLATORS: Error message when -C|--multiline-center is given
+#. fewer than the required arguments (left, right).
+#: src/Print-UTF8/print-utf8.cc:811
 msgid "ERROR: Invalid arguments for multiline-center!"
 msgstr "FEIL: Ugyldige argumenter for multiline-center!"
 
-#: src/Print-UTF8/print-utf8.c:754
+#. TRANSLATORS: Error message when -s|--separator is given
+#. fewer than the required arguments (border_left, separator,
+#. border_right).
+#: src/Print-UTF8/print-utf8.cc:827
 msgid "ERROR: Invalid separator setting!"
 msgstr "FEIL: Ugyldig separator-innstilling!"
 
-#: src/Print-UTF8/print-utf8.c:765
-#, c-format
-msgid "ERROR: Invalid console width %u!"
-msgstr "FEIL: Ugyldig konsollbredde %u!"
+#. TRANSLATORS: Error message when -x|--columns console width is invalid
+#. or exceeds maximum permitted width of 4096 columns:
+#. {0} = specified console width
+#: src/Print-UTF8/print-utf8.cc:837 src/Print-UTF8/print-utf8.cc:847
+#, no-c-format, c++-format
+msgid "ERROR: Invalid console width {0}!"
+msgstr "FEIL: Ugyldig konsollbredde {0}!"
 
-#: src/Print-UTF8/print-utf8.c:813
-#, c-format
-msgid "WARNING: Unhandled parameter %s!"
-msgstr "ADVARSEL: Ubehandlet parameter %s!"
+#. TRANSLATORS: Warning message when extraneous unrecognised command
+#. line parameters are encountered:
+#. {0} = unhandled parameter argument
+#: src/Print-UTF8/print-utf8.cc:893
+#, no-c-format, c++-format
+msgid "WARNING: Unhandled parameter {0}!"
+msgstr "ADVARSEL: Ubehandlet parameter {0}!"

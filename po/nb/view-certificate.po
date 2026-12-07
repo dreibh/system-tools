@@ -25,16 +25,16 @@
 # You should have received a copy of the GNU General Public License
 # along with this program.  If not, see <http://www.gnu.org/licenses/>.
 #
-# Contact: thomas.dreibholz@gmail.com
+# Contact: dreibh@simula.no
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.1.7\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-07-28 14:34+0200\n"
-"PO-Revision-Date: 2026-16-05 14:36+0200\n"
-"Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:43+0100\n"
+"Last-Translator: Thomas Dreibholz <dreibh@simula.no>\n"
+"Language-Team: Norwegian Bokmål\n"
 "Language: nb\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,78 +43,112 @@ msgstr ""
 "X-Language: nb\n"
 "X-Source-Language: en_GB\n"
 
-#: src/X509/view-certificate:45
-msgid "Usage:"
-msgstr "Bruk:"
+#. TRANSLATORS: Error message when certificate file cannot be found:
+#. {0} = file path
+#: src/X509/view-certificate.cc:188
+#, no-c-format, c++-format
+msgid "ERROR: Unable to find certificate file {0}!"
+msgstr "FEIL: Finner ikke sertifikatfilen {0}!"
 
-#: src/X509/view-certificate:72
-msgid "ERROR: Bash 4.4 or higher is required!"
-msgstr "FEIL: Bash 4.4 eller høyere er nødvendig!"
+#. TRANSLATORS: Error message when certificate file cannot be read:
+#. {0} = file path
+#: src/X509/view-certificate.cc:197
+#, no-c-format, c++-format
+msgid "ERROR: Unable to read certificate file {0}!"
+msgstr "FEIL: Kan ikke lese sertifikatfilen {0}!"
 
-#: src/X509/view-certificate:98
-msgid "ERROR: Enhanced/GNU getopt is required!"
-msgstr "FEIL: Enhanced/GNU getopt er nødvendig!"
+#. TRANSLATORS: Error message when input is not a valid PEM or DER X.509 certificate:
+#. {0} = file path
+#: src/X509/view-certificate.cc:205
+#, no-c-format, c++-format
+msgid "ERROR: Unable to parse X.509 certificate in {0}!"
+msgstr "FEIL: Kan ikke tolke X.509-sertifikatet i {0}!"
 
-#: src/X509/view-certificate:146
-msgid "ERROR: OpenSSL is not installed!"
-msgstr "FEIL: OpenSSL er ikke installert!"
+#. TRANSLATORS: Header line for certificate properties:
+#. {0} = certificate file path
+#: src/X509/view-certificate.cc:227
+#, no-c-format, c++-format
+msgid "Certificate in {0}:"
+msgstr "Sertifikat i {0}:"
 
-#: src/X509/view-certificate:153
+#. TRANSLATORS: Table row label for certificate Subject DN.
+#: src/X509/view-certificate.cc:233
 msgid "Subject:"
 msgstr "Innehaver:"
 
-#: src/X509/view-certificate:154
+#. TRANSLATORS: Table row label for Subject Alternative Name extension.
+#: src/X509/view-certificate.cc:236
 msgid "Subject Alternative Name:"
 msgstr "Alternativt innehavernavn:"
 
-#: src/X509/view-certificate:155
-msgid "Public Key Algorithm:"
-msgstr "Algoritme for offentlig nøkkel:"
-
-#: src/X509/view-certificate:156
-msgid "Signature Algorithm:"
-msgstr "Signaturalgoritme:"
-
-#: src/X509/view-certificate:157
+#. TRANSLATORS: Table row label for certificate validity period.
+#: src/X509/view-certificate.cc:239
 msgid "Validity:"
 msgstr "Gyldighet:"
 
-#: src/X509/view-certificate:158
+#. TRANSLATORS: Table row label for public key algorithm.
+#: src/X509/view-certificate.cc:242
+msgid "Public Key Algorithm:"
+msgstr "Algoritme for offentlig nøkkel:"
+
+#. TRANSLATORS: Table row label for signature algorithm.
+#: src/X509/view-certificate.cc:245
+msgid "Signature Algorithm:"
+msgstr "Signaturalgoritme:"
+
+#. TRANSLATORS: Table row label for Basic Constraints extension.
+#: src/X509/view-certificate.cc:248
 msgid "Basic Constraints:"
 msgstr "Grunnleggende begrensninger:"
 
-#: src/X509/view-certificate:159
+#. TRANSLATORS: Table row label for Key Usage extension.
+#: src/X509/view-certificate.cc:251
 msgid "Key Usage:"
 msgstr "Nøkkelbruk:"
 
-#: src/X509/view-certificate:160
+#. TRANSLATORS: Table row label for Extended Key Usage extension.
+#: src/X509/view-certificate.cc:254
 msgid "Extended Key Usage:"
 msgstr "Utvidet nøkkelbruk:"
 
-#: src/X509/view-certificate:161
+#. TRANSLATORS: Table row label for Subject Key Identifier extension.
+#: src/X509/view-certificate.cc:257
 msgid "Subject Key Identifier:"
 msgstr "Innehaver-nøkkelidentifikator:"
 
-#: src/X509/view-certificate:162
+#. TRANSLATORS: Table row label for Authority Key Identifier extension.
+#: src/X509/view-certificate.cc:260
 msgid "Authority Key Identifier:"
 msgstr "Utsteder-nøkkelidentifikator:"
 
-#: src/X509/view-certificate:184
-#, sh-format
-msgid "ERROR: Unable to find certificate file ${CERTIFICATE_FILE}!"
-msgstr "FEIL: Finner ikke sertifikatfilen ${CERTIFICATE_FILE}!"
+#. TRANSLATORS: Header line for certificate chain hierarchy:
+#. {0} = certificate file path
+#: src/X509/view-certificate.cc:269
+#, no-c-format, c++-format
+msgid "Hierarchy in {0}:"
+msgstr "Sertifikathierarki i {0}:"
 
-#: src/X509/view-certificate:189
-#, sh-format
-msgid "Certificate in ${CERTIFICATE_FILE}:"
-msgstr "Sertifikat i ${CERTIFICATE_FILE}:"
+#. TRANSLATORS: Certificate chain entry index:
+#. {0} = 1-based position in certificate hierarchy (#1.)
+#: src/X509/view-certificate.cc:279
+#, no-c-format, c++-format
+msgid "#{0}."
+msgstr "№{0}"
 
-#: src/X509/view-certificate:267
-#, sh-format
-msgid "Hierarchy in ${CERTIFICATE_FILE}:"
-msgstr "Hierarki i ${CERTIFICATE_FILE}:"
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/X509/view-certificate.cc:310 src/X509/view-certificate.cc:384
+msgid "LTR"
+msgstr "LTR"
 
-#: src/X509/view-certificate:278
-#, sh-format
-msgid "#${entry}."
-msgstr "№${entry}"
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/X509/view-certificate.cc:329
+msgid "Usage:"
+msgstr "Bruk:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. {0} = manpage name, {1} = documentation URL, {2} = repository URL
+#: src/X509/view-certificate.cc:340
+#, no-c-format, c++-format
+msgid "For further information, see the man page for {0}, read the documentation at {1}, examine the source code at {2}, or consult your favourite LLM."
+msgstr "For mer informasjon, se manualsiden (man-siden) for {0}, les dokumentasjonen på {1}, undersøk kildekoden på {2}, eller spør din foretrukne LLM."

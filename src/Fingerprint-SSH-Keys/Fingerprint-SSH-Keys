@@ -33,31 +33,88 @@ set -euo pipefail
 
 # gettext options:
 export TEXTDOMAIN="Fingerprint-SSH-Keys"
-[[ "@CMAKE_INSTALL_FULL_DATADIR@" != @* ]] && export TEXTDOMAINDIR="@CMAKE_INSTALL_FULL_DATADIR@/locale"
-
-# shellcheck disable=SC1091
-. gettext.sh
-
-
-# ###### Usage ##############################################################
-usage () {
-   local exitCode="$1"
-   echo >&2 "$(gettext "Usage:") $0 [-d|--include-deprecated] [-r|--include-raw] [-p|--include-raw-python] [-h|--help] [-v|--version]"
-   exit "${exitCode}"
-}
+if [ -z "${TEXTDOMAINDIR:-}" ] && [[ "@CMAKE_INSTALL_FULL_DATADIR@" != @* ]] ; then
+   export TEXTDOMAINDIR="@CMAKE_INSTALL_FULL_DATADIR@/locale"
+fi
+if command -v gettext.sh >/dev/null 2>&1 ; then
+   # shellcheck disable=SC1091
+   . gettext.sh
+else
+   gettext () { printf "%s" "$1"; }
+   eval_gettext () { eval "printf '%s' \"$1\""; }
+fi
 
 
 # ###### Version ############################################################
 version () {
-   echo "Fingerprint-SSH-Keys @BUILD_MAJOR@.@BUILD_MINOR@.@BUILD_PATCH@"
+   echo "Fingerprint-SSH-Keys @PROJECT_VERSION_MAJOR@.@PROJECT_VERSION_MINOR@.@PROJECT_VERSION_PATCH@"
    exit 0
 }
+
+
+# ------ BEGIN-OF-USAGE-BLOCK ------
+# ###### Usage ##############################################################
+usage () {
+   local program="$1"
+   local exitCode="$2"
+   local header=$'\x1b[4m'
+   local cmd=$'\x1b[1m'
+   local opt=$'\x1b[1m'
+   local arg=$'\x1b[4m'
+   local syn=$'\x1b[1m'
+   local reset=$'\x1b[0m'
+   local progname="${program##*/}"
+   local manpage="${cmd}${progname%.*}${reset}"
+   local lrm=""
+   local rlm=""
+   # TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+   if [ "$(gettext "LTR")" = "RTL" ] ; then
+      lrm=$'\xe2\x80\x8e'
+      rlm=$'\xe2\x80\x8f'
+   fi
+   local homepage="${lrm}"$'[\x1b[1m\x1b]8;;@PROJECT_HOMEPAGE_URL@\a@PROJECT_HOMEPAGE_URL@\a\x1b]8;;\a\x1b[0m]'"${rlm}"
+   local repository="${lrm}"$'[\x1b[1m\x1b]8;;@PROJECT_SOURCE_URL@\a@PROJECT_SOURCE_URL@\a\x1b]8;;\a\x1b[0m]'"${rlm}"
+   local usageHeader
+   # TRANSLATORS: Command-line syntax message prefix:
+   # "Usage: <program> [options]".
+   usageHeader="$(gettext "Usage:")"
+   cat >&2 <<EOF
+${header}${usageHeader}${reset}
+${cmd}${program}${reset}
+	${syn}[${reset}${opt}-A${reset} ${syn}|${reset} ${opt}--all${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-a${reset} ${syn}|${reset} ${opt}--none${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-R${reset} ${syn}|${reset} ${opt}--with-raw${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-r${reset} ${syn}|${reset} ${opt}--without-raw${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-D${reset} ${syn}|${reset} ${opt}--with-dns${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-d${reset} ${syn}|${reset} ${opt}--without-dns${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-S${reset} ${syn}|${reset} ${opt}--with-ssh${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-s${reset} ${syn}|${reset} ${opt}--without-ssh${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-F${reset} ${arg}text|python|csv${reset} ${syn}|${reset} ${opt}--format${reset} ${arg}text|python|csv${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-K${reset} ${arg}directory${reset} ${syn}|${reset} ${opt}--key-directory${reset} ${arg}directory${reset}${syn}]${reset}
+	${syn}[${reset}${opt}--include-deprecated${reset}${syn}]${reset}
+${cmd}${program}${reset}
+	${syn}[${reset}${opt}-h${reset} ${syn}|${reset} ${opt}--help${reset}${syn}]${reset}
+${cmd}${program}${reset}
+	${syn}[${reset}${opt}-v${reset} ${syn}|${reset} ${opt}--version${reset}${syn}]${reset}
+
+EOF
+   # shellcheck disable=SC2059
+   # xgettext:c-format
+   # TRANSLATORS: Informational message at the end of usage:
+   # 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+   printf >&2 "$(gettext "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM.")\n" \
+      "${manpage}" "${homepage}" "${repository}"
+   exit "${exitCode}"
+}
+# ------ END-OF-USAGE-BLOCK ------
+
 
 
 # ###### Main program #######################################################
 
 # ====== Handle arguments ===================================================
 if (( BASH_VERSINFO[0] < 4 )) || (( (BASH_VERSINFO[0] == 4) && (BASH_VERSINFO[1] < 4) )) ; then
+   # TRANSLATORS: Error message when installed Bash version is older than 4.4.
    gettext >&2 "ERROR: Bash 4.4 or higher is required!"
    echo >&2
    exit 1
@@ -77,40 +134,104 @@ case "${UNAME}" in
       GETOPT="$(PATH="/usr/gnu/bin:${PATH}" command -v getopt || true)"
       ;;
    Darwin)
-      GETOPT="$(env PATH="/opt/homebrew/opt/gnu-getopt/bin:${PATH}" command -v getopt || true)"
+      GETOPT="$(env PATH="/opt/homebrew/opt/gnu-getopt/bin:/usr/local/opt/gnu-getopt/bin:${PATH}" command -v getopt || true)"
       ;;
    *)
       GETOPT="$(command -v getopt || true)"
       ;;
 esac
-if "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]]; then
+if [[ -z "${GETOPT}" ]] || "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]] ; then
+   # TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+   # incompatible.
    gettext >&2 "ERROR: Enhanced/GNU getopt is required!"
    echo >&2
    exit 1
 fi
-options="$(${GETOPT} -o drphv --long include-deprecated,include-raw,include-raw-python,help,version -a -- "$@")"
-# shellcheck disable=SC2181
-if [[ $? -ne 0 ]]; then
-   usage 1
+
+if ! options="$("${GETOPT}" -o AaRrDdsSF:K:hv --long all,none,with-raw,without-raw,with-dns,without-dns,with-ssh,without-ssh,format:,raw-format:,key-directory:,include-deprecated,include-raw,include-raw-python,help,version -a -- "$@")" ; then
+   usage "$0" 1
 fi
 eval set -- "${options}"
 
 FORMATS="raw ssh dns"
+WITH_RAW=0
+WITH_DNS=1
+WITH_SSH=1
+FORMAT="text"
+KEY_DIRECTORY=""
 INCLUDE_DEPRECATED=0
-INCLUDE_RAW=0
+
 while [ $# -gt 0 ] ; do
    case "$1" in
-      -d | --include-deprecated)
+      -A | --all)
+         WITH_RAW=1
+         WITH_DNS=1
+         WITH_SSH=1
+         ;;
+      -a | --none)
+         WITH_RAW=0
+         WITH_DNS=0
+         WITH_SSH=0
+         ;;
+      -R | --with-raw)
+         WITH_RAW=1
+         ;;
+      -r | --without-raw)
+         WITH_RAW=0
+         ;;
+      -D | --with-dns)
+         WITH_DNS=1
+         ;;
+      -d | --without-dns)
+         WITH_DNS=0
+         ;;
+      -S | --with-ssh)
+         WITH_SSH=1
+         ;;
+      -s | --without-ssh)
+         WITH_SSH=0
+         ;;
+      -F | --format | --raw-format)
+         # shellcheck disable=SC2034
+         FORMAT="${2,,}"
+         case "${FORMAT}" in
+            text | python | csv)
+               ;;
+            *)
+               # TRANSLATORS: Error message when an invalid output format is specified:
+               # ${FORMAT} = specified format name
+               eval_gettext >&2 "ERROR: Invalid format \${FORMAT}! Allowed formats: text, python, csv."
+               echo >&2
+               usage "$0" 1
+               ;;
+         esac
+         shift
+         ;;
+      -K | --key-directory)
+         # shellcheck disable=SC2034
+         KEY_DIRECTORY="$2"
+         if [ ! -d "${KEY_DIRECTORY}" ] ; then
+            # TRANSLATORS: Error message when the specified key directory cannot be found:
+            # ${KEY_DIRECTORY} = directory path
+            eval_gettext >&2 "ERROR: Unable to find key directory \${KEY_DIRECTORY}!"
+            echo >&2
+            exit 1
+         fi
+         shift
+         ;;
+      --include-deprecated)
          INCLUDE_DEPRECATED=1
          ;;
-      -r | --include-raw)
-         INCLUDE_RAW=1
+      --include-raw)
+         WITH_RAW=1
+         FORMAT="text"
          ;;
-      -p | --include-raw-python)
-         INCLUDE_RAW=2
+      --include-raw-python)
+         WITH_RAW=1
+         FORMAT="python"
          ;;
       -h | --help)
-         usage 0
+         usage "$0" 0
          ;;
       -v | --version)
          version
@@ -124,73 +245,221 @@ while [ $# -gt 0 ] ; do
          echo >&2 "INTERNAL ERROR: Unhandled option $1!"
          exit 1
          ;;
-  esac
-  shift
+   esac
+   shift
 done
 if [ $# -ne 0 ] ; then
-   usage 1
+   usage "$0" 1
 fi
 
 
 # ====== Print SSH key fingerprints =========================================
-if [ -d /etc/ssh ] && command -v ssh-keygen >/dev/null ; then
+sshDirectory="${KEY_DIRECTORY}"
+if [ -z "${sshDirectory}" ] ; then
+   if [[ "${UNAME}" =~ ^(CYGWIN.*|MINGW.*|MSYS.*|Windows_NT)$ ]] ; then
+      if [ -d "${PROGRAMDATA:-/c/ProgramData}/ssh" ] ; then
+         sshDirectory="${PROGRAMDATA:-/c/ProgramData}/ssh"
+      fi
+   else
+      for candidateDir in /etc/ssh /usr/pkg/etc/ssh /usr/local/etc/ssh ; do
+         if [ -d "${candidateDir}" ] ; then
+            sshDirectory="${candidateDir}"
+            break
+         fi
+      done
+   fi
+fi
+
+SSH_KEYGEN="$(PATH="${PATH}:/usr/pkg/bin:/usr/local/bin:/opt/homebrew/bin" command -v ssh-keygen || true)"
+
+if [ -n "${sshDirectory}" ] && [ -n "${SSH_KEYGEN}" ] ; then
+   # shellcheck disable=SC2034
    hostname="$(hostname -f 2>/dev/null || hostname 2>/dev/null || echo "localhost")"
 
-   for format in ${FORMATS} ; do
+   firstSection=1
+   printSeparator () {
+      if [ "${firstSection}" -eq 0 ] ; then
+         echo
+      fi
+      firstSection=0
+   }
 
-      # ====== Print fingerprints in SSH format =============================
-      if [ "${format}" == "raw" ] ; then
-         if [ ${INCLUDE_RAW} -ne 0 ] ; then
-            echo -e "\x1b[34m$(date +%FT%H:%M:%S): $(eval_gettext "Fingerprints of \${hostname} in raw format:")\x1b[0m"
-            keyNumber=1
-            if [ ${INCLUDE_RAW} -eq 2 ] ; then
+   for target in ${FORMATS} ; do
+
+      # ====== Print fingerprints in raw format =============================
+      if [ "${target}" == "raw" ] ; then
+         if [ "${WITH_RAW}" -ne 0 ] ; then
+            printSeparator
+            if [ "${FORMAT}" != "csv" ] ; then
+               # TRANSLATORS: Header for raw public keys section:
+               # ${hostname} = system hostname or FQDN
+               printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Fingerprints of \${hostname} in raw format:")"
+            fi
+
+            rawKeyTypes=( )
+            rawKeyData=( )
+            maxKeyTypeLength=0
+            while IFS= read -r keyFile ; do
+               [ -r "${keyFile}" ] || continue
+               read -r keyType keyData _ < "${keyFile}" || continue
+               [ -n "${keyType:-}" ] && [ -n "${keyData:-}" ] || continue
+               rawKeyTypes+=( "${keyType}" )
+               rawKeyData+=( "${keyData}" )
+               if [ "${#keyType}" -gt "${maxKeyTypeLength}" ] ; then
+                  maxKeyTypeLength="${#keyType}"
+               fi
+            done < <(find -L "${sshDirectory}" -maxdepth 1 -type f -name "ssh_host_*.pub" -print | sort)
+
+            if [ "${FORMAT}" == "python" ] ; then
                echo "'public-keys': {"
             fi
-            while IFS= read -r key ; do
-               if [ ${INCLUDE_RAW} -eq 1 ] ; then
-                  echo -n "#${keyNumber}: "
-                  cut -d' ' -f1,2 <"${key}"
+            for (( i = 0; i < ${#rawKeyTypes[@]}; i++ )) ; do
+               keyNumber=$((i + 1))
+               keyType="${rawKeyTypes[i]}"
+               keyData="${rawKeyData[i]}"
+               case "${FORMAT}" in
+                  text)
+                     echo "#${keyNumber}: ${keyType} ${keyData}"
+                     ;;
+                  csv)
+                     echo "${keyType},${keyData}"
+                     ;;
+                  python)
+                     if [ "${keyNumber}" -gt 1 ] ; then
+                        echo ","
+                     fi
+                     printf "   %-*s '%s'" "$((maxKeyTypeLength + 3))" "'${keyType}':" "${keyData}"
+                     ;;
+               esac
+            done
+            if [ "${FORMAT}" == "python" ] ; then
+               if [ "${#rawKeyTypes[@]}" -gt 0 ] ; then
+                  printf '\n}\n'
                else
-                  type="$(cut -d' ' -f1 <"${key}")"
-                  key="$(cut -d' ' -f2 <"${key}")"
-                  if [ ${keyNumber} -gt 1 ] ; then
-                     echo ","
-                  fi
-                  echo -n "   '${type}': '${key}'"
+                  printf '}\n'
                fi
-               keyNumber=$((keyNumber+1))
-            done < <(find /etc/ssh -maxdepth 1 -name "ssh_host_*.pub" -print | sort)
-            if [ ${INCLUDE_RAW} -eq 2 ] ; then
-               echo -e "\n}"
             fi
-            echo
          fi
 
       # ====== Print fingerprints in SSH format =============================
-      elif [ "${format}" == "ssh" ] ; then
-         echo -e "\x1b[34m$(date +%FT%H:%M:%S): $(eval_gettext "Fingerprints of \${hostname} in SSH format:")\x1b[0m"
-         keyNumber=1
-         while IFS= read -r key ; do
-            echo -n "#${keyNumber}: "
-            ssh-keygen -lf "${key}" | sed -e "s/^\([0-9]*\) \([^ ]*\) \(.*\) (\(.*\))$/\2 (\4 \1)/g"
-            keyNumber=$((keyNumber+1))
-         done < <(find /etc/ssh -maxdepth 1 -name "ssh_host_*.pub" -print | sort)
-         echo
+      elif [ "${target}" == "ssh" ] ; then
+         if [ "${WITH_SSH}" -ne 0 ] ; then
+            printSeparator
+            if [ "${FORMAT}" != "csv" ] ; then
+               # TRANSLATORS: Header for SSH fingerprint records section:
+               # ${hostname} = system hostname or FQDN
+               printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Fingerprints of \${hostname} in SSH format:")"
+            fi
+
+            sshKeyTypes=( )
+            sshKeyBits=( )
+            sshKeyFingerprints=( )
+            maxKeyTypeLength=0
+            while IFS= read -r keyFile ; do
+               [ -r "${keyFile}" ] || continue
+               if ! sshFpLine="$("${SSH_KEYGEN}" -lf "${keyFile}" 2>/dev/null)" || [ -z "${sshFpLine}" ] ; then
+                  continue
+               fi
+               if [[ "${sshFpLine}" =~ ^([0-9]+)[[:space:]]+([^[:space:]]+)[[:space:]].*\(([^()]+)\)$ ]] ; then
+                  bits="${BASH_REMATCH[1]}"
+                  fingerprint="${BASH_REMATCH[2]}"
+                  keyType="${BASH_REMATCH[3]}"
+               else
+                  continue
+               fi
+               sshKeyTypes+=( "${keyType}" )
+               sshKeyBits+=( "${bits}" )
+               sshKeyFingerprints+=( "${fingerprint}" )
+               if [ "${#keyType}" -gt "${maxKeyTypeLength}" ] ; then
+                  maxKeyTypeLength="${#keyType}"
+               fi
+            done < <(find -L "${sshDirectory}" -maxdepth 1 -type f -name "ssh_host_*.pub" -print | sort)
+
+            if [ "${FORMAT}" == "python" ] ; then
+               echo "'ssh-fingerprints': {"
+            fi
+            for (( i = 0; i < ${#sshKeyTypes[@]}; i++ )) ; do
+               keyNumber=$((i + 1))
+               keyType="${sshKeyTypes[i]}"
+               bits="${sshKeyBits[i]}"
+               fingerprint="${sshKeyFingerprints[i]}"
+               case "${FORMAT}" in
+                  text)
+                     echo "#${keyNumber}: ${fingerprint} (${keyType} ${bits})"
+                     ;;
+                  csv)
+                     echo "${keyType},${bits},${fingerprint}"
+                     ;;
+                  python)
+                     if [ "${keyNumber}" -gt 1 ] ; then
+                        echo ","
+                     fi
+                     printf "   %-*s { 'bits': %5d, 'fingerprint': '%s' }" \
+                        "$((maxKeyTypeLength + 3))" "'${keyType}':" "$((10#${bits}))" "${fingerprint}"
+                     ;;
+               esac
+            done
+            if [ "${FORMAT}" == "python" ] ; then
+               if [ "${#sshKeyTypes[@]}" -gt 0 ] ; then
+                  printf '\n}\n'
+               else
+                  printf '}\n'
+               fi
+            fi
+         fi
 
       # ====== Print fingerprints in DNS format =============================
-      elif [ "${format}" == "dns" ] ; then
-         echo -e "\x1b[34m$(date +%FT%H:%M:%S): $(eval_gettext "Fingerprints of \${hostname} in DNS RR format:")\x1b[0m"
-         while IFS= read -r key ; do
-            if [ ${INCLUDE_DEPRECATED} -eq 1 ] ; then
-               ssh-keygen -r "${hostname}" -f "${key}" | cut -d' ' -f2,3,4,5,6 | grep '^IN SSHFP [1-9] [1-9]' || true
-            else
-               # Filter out deprecated DSA key type or SSH-1 hash:
-               ssh-keygen -r "${hostname}" -f "${key}" | cut -d' ' -f2,3,4,5,6 | grep '^IN SSHFP [13-9] [2-9]' || true
-            fi | while read -r in rrType algorithmID hashID fingerprint ; do
-               echo -e "${hostname}\t${in}\t${rrType}\t${algorithmID}\t${hashID}\t${fingerprint}"
-            done
-         done < <(find /etc/ssh -maxdepth 1 -name "ssh_host_*.pub" -print | sort)
-         echo
+      elif [ "${target}" == "dns" ] ; then
+         if [ "${WITH_DNS}" -ne 0 ] ; then
+            printSeparator
+            if [ "${FORMAT}" != "csv" ] ; then
+               # TRANSLATORS: Header for DNS SSHFP resource records section:
+               # ${hostname} = system hostname or FQDN
+               printf '\x1b[34m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Fingerprints of \${hostname} in DNS RR format:")"
+            fi
+            keyNumber=1
+            if [ "${FORMAT}" == "python" ] ; then
+               echo "'dns-records': ["
+            fi
+            while read -r rHost rIn rType rAlgo rHash rFp ; do
+               [ -n "${rHost:-}" ] || continue
+               case "${FORMAT}" in
+                  text)
+                     printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${rHost}" "${rIn}" "${rType}" "${rAlgo}" "${rHash}" "${rFp}"
+                     ;;
+                  csv)
+                     echo "${rHost},${rIn},${rType},${rAlgo},${rHash},${rFp}"
+                     ;;
+                  python)
+                     if [ "${keyNumber}" -gt 1 ] ; then
+                        echo ","
+                     fi
+                     printf "   { 'hostname': '%s', 'rr': '%s', 'algorithm': %s, 'hash_type': %s, 'fingerprint': '%s' }" \
+                        "${rHost}" "${rType}" "${rAlgo}" "${rHash}" "${rFp}"
+                     ;;
+               esac
+               keyNumber=$((keyNumber + 1))
+            done < <(
+               while IFS= read -r keyFile ; do
+                  [ -r "${keyFile}" ] || continue
+                  if [ "${INCLUDE_DEPRECATED}" -eq 1 ] ; then
+                     "${SSH_KEYGEN}" -r "${hostname}" -f "${keyFile}" 2>/dev/null | cut -d' ' -f2,3,4,5,6 | grep -E '^IN SSHFP [1-9][0-9]* [1-9][0-9]* ' || true
+                  else
+                     # Filter out deprecated DSA key type (2) and SHA-1 hash (1):
+                     "${SSH_KEYGEN}" -r "${hostname}" -f "${keyFile}" 2>/dev/null | cut -d' ' -f2,3,4,5,6 | grep -E '^IN SSHFP ([13-9]|[1-9][0-9]+) ([2-9]|[1-9][0-9]+) ' || true
+                  fi | while read -r in rrType algorithmID hashID fingerprint ; do
+                     printf '%s\t%s\t%s\t%s\t%s\t%s\n' "${hostname}" "${in}" "${rrType}" "${algorithmID}" "${hashID}" "${fingerprint}"
+                  done
+               done < <(find -L "${sshDirectory}" -maxdepth 1 -type f -name "ssh_host_*.pub" -print) | sort -k 5n,5n -k 4n,4n -k 6,6
+            )
+            if [ "${FORMAT}" == "python" ] ; then
+               if [ "${keyNumber}" -gt 1 ] ; then
+                  printf '\n]\n'
+               else
+                  printf ']\n'
+               fi
+            fi
+         fi
       fi
 
    done

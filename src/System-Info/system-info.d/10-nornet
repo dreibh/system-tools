@@ -32,7 +32,7 @@ configdir="$(dirname "$0")"
 # ====== Print banner =======================================================
 
 NORNET_VERSION=""
-if [ -e /etc/nornet/nornet-version ] ; then
+if [ -f /etc/nornet/nornet-version ] && [ -r /etc/nornet/nornet-version ] ; then
    NORNET_VERSION="$(cat /etc/nornet/nornet-version)"
 fi
 
@@ -49,12 +49,16 @@ center "#     #   ####   #    # #     #  ######     #  "
 echo -en "\x1b[1;34m"
 if [ "${NORNET_VERSION}" != "" ] ; then
    echo
-   center "${NORNET_VERSION}"
+   while IFS= read -r line ; do
+      center "${line//[$'\r\n']/}"
+   done <<< "${NORNET_VERSION}"
 fi
 separator "  " "=" "  "
 echo -e "\x1b[0m"
 
 
-exit 1   # With exit code 1, no further files in /etc/system-info.d are processed!
+# ====== Finish =============================================================
 
-# Use exit code 0 to process further files!
+# With exit code 1, no further files in /etc/system-info.d are processed.
+# Use exit code 0 to continue processing files.
+exit 1   # 1 => No further processing

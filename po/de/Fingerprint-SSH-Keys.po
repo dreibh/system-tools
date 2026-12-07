@@ -29,12 +29,12 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: \"td-system-tools\" \"2.1.0\"\n"
-"Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-07-28 14:30+0200\n"
-"PO-Revision-Date: 2026-07-05 16:38+0200\n"
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-06 12:34+0100\n"
 "Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
-"Language-Team:\n"
+"Language-Team: German\n"
 "Language: de\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
@@ -43,29 +43,66 @@ msgstr ""
 "X-Language: de\n"
 "X-Source-Language: en_GB\n"
 
-#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:45
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:71
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:80
 msgid "Usage:"
 msgstr "Aufruf:"
 
-#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:61
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:105
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "Weitere Informationen finden Sie in der Handbuchseite (Manpage) zu %s, in der Dokumentation unter %s, im Quellcode unter %s oder bei Ihrem bevorzugten LLM."
+
+#. TRANSLATORS: Error message when installed Bash version is older than 4.4.
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:118
 msgid "ERROR: Bash 4.4 or higher is required!"
 msgstr "FEHLER: Bash 4.4 oder höher ist erforderlich!"
 
-#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:87
+#. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+#. incompatible.
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:146
 msgid "ERROR: Enhanced/GNU getopt is required!"
 msgstr "FEHLER: Enhanced/GNU getopt ist erforderlich!"
 
-#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:144
+#. TRANSLATORS: Error message when an invalid output format is specified:
+#. ${FORMAT} = specified format name
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:203
+#, sh-format
+msgid "ERROR: Invalid format ${FORMAT}! Allowed formats: text, python, csv."
+msgstr "FEHLER: Ungültiges Format ${FORMAT}! Erlaubte Formate: text, python, csv."
+
+#. TRANSLATORS: Error message when the specified key directory cannot be found:
+#. ${KEY_DIRECTORY} = directory path
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:216
+#, sh-format
+msgid "ERROR: Unable to find key directory ${KEY_DIRECTORY}!"
+msgstr "FEHLER: Schlüsselverzeichnis ${KEY_DIRECTORY} wurde nicht gefunden!"
+
+#. TRANSLATORS: Header for raw public keys section:
+#. ${hostname} = system hostname or FQDN
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:296
 #, sh-format
 msgid "Fingerprints of ${hostname} in raw format:"
 msgstr "Fingerabdrücke von ${hostname} im Rohformat:"
 
-#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:171
+#. TRANSLATORS: Header for SSH fingerprint records section:
+#. ${hostname} = system hostname or FQDN
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:351
 #, sh-format
 msgid "Fingerprints of ${hostname} in SSH format:"
 msgstr "Fingerabdrücke von ${hostname} im SSH-Format:"
 
-#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:182
+#. TRANSLATORS: Header for DNS SSHFP resource records section:
+#. ${hostname} = system hostname or FQDN
+#: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:418
 #, sh-format
 msgid "Fingerprints of ${hostname} in DNS RR format:"
 msgstr "Fingerabdrücke von ${hostname} im DNS-RR-Format:"
