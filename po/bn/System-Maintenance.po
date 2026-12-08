@@ -1,0 +1,222 @@
+# ==========================================================================
+#         ____            _                     _____           _
+#        / ___| _   _ ___| |_ ___ _ __ ___     |_   _|__   ___ | |___
+#        \___ \| | | / __| __/ _ \ '_ ` _ \ _____| |/ _ \ / _ \| / __|
+#         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ |
+#        |____/ \__, |___/\__\___|_| |_| |_|     |_|\___/ \___/|_|___/
+#               |___/
+#                             --- System-Tools ---
+#                  https://www.nntb.no/~dreibh/system-tools/
+# ==========================================================================
+#
+# System-Maintenance
+# Copyright (C) 2024-2026 by Thomas Dreibholz
+#
+# This program is free software: you can redistribute it and/or modify
+# it under the terms of the GNU General Public License as published by
+# the Free Software Foundation, either version 3 of the License, or
+# (at your option) any later version.
+#
+# This program is distributed in the hope that it will be useful,
+# but WITHOUT ANY WARRANTY; without even the implied warranty of
+# MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+# GNU General Public License for more details.
+#
+# You should have received a copy of the GNU General Public License
+# along with this program.  If not, see <http://www.gnu.org/licenses/>.
+#
+# Contact: thomas.dreibholz@gmail.com
+#
+# NOTE: This catalog was automatically generated/translated with AI assistance.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: td-system-tools 3.0.0\n"
+"Report-Msgid-Bugs-To: https://github.com/dreibh/system-tools/issues\n"
+"POT-Creation-Date: 2026-12-05 22:59+0100\n"
+"PO-Revision-Date: 2026-12-08 22:39+0100\n"
+"Last-Translator: AI Translation <ai@noreply.localhost>\n"
+"Language-Team: Bengali\n"
+"Language: bn\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Language: bn\n"
+"X-Source-Language: en_GB\n"
+
+#. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
+#: src/System-Maintenance/System-Maintenance:71
+msgid "LTR"
+msgstr "LTR"
+
+#. TRANSLATORS: Command-line syntax message prefix:
+#. "Usage: <program> [options]".
+#: src/System-Maintenance/System-Maintenance:80
+msgid "Usage:"
+msgstr "ব্যবহার:"
+
+#. TRANSLATORS: Informational message at the end of usage:
+#. 1st %s = manpage name, 2nd %s = documentation URL, 3rd %s = repository URL
+#: src/System-Maintenance/System-Maintenance:95
+#, c-format
+msgid "For further information, see the man page for %s, read the documentation at %s, examine the source code at %s, or consult your favourite LLM."
+msgstr "আরও তথ্যের জন্য, %s-এর ম্যানুয়াল পৃষ্ঠা (man page) দেখুন, %s-এ ডকুমেন্টেশন পড়ুন, %s-এ সোর্স কোড পরীক্ষা করুন, অথবা আপনার পছন্দের LLM-এর পরামর্শ নিন।"
+
+#. TRANSLATORS: Error message on macOS when Homebrew (brew) cannot be found.
+#: src/System-Maintenance/System-Maintenance:108
+msgid "ERROR: Homebrew (brew) is not installed!"
+msgstr "ত্রুটি: Homebrew (brew) ইনস্টল করা নেই!"
+
+#. TRANSLATORS: Error message when installed Bash version is older than 4.4.
+#: src/System-Maintenance/System-Maintenance:126
+msgid "ERROR: Bash 4.4 or higher is required!"
+msgstr "ত্রুটি: Bash 4.4 বা উচ্চতর সংস্করণ প্রয়োজন!"
+
+#. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
+#. incompatible.
+#: src/System-Maintenance/System-Maintenance:154
+msgid "ERROR: Enhanced/GNU getopt is required!"
+msgstr "ত্রুটি: Enhanced/GNU getopt প্রয়োজন!"
+
+#. TRANSLATORS: Error message when script is executed without root/superuser
+#. privileges.
+#: src/System-Maintenance/System-Maintenance:196
+msgid "ERROR: System-Maintenance requires superuser permissions!"
+msgstr "ত্রুটি: System-Maintenance-এর জন্য সুপারইউজার অনুমতি প্রয়োজন!"
+
+#. TRANSLATORS: Progress notification when stopping the AutoFS service
+#. before maintenance.
+#: src/System-Maintenance/System-Maintenance:215
+msgid "Stopping AutoFS service ..."
+msgstr "AutoFS সার্ভিস বন্ধ করা হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when updating software package
+#. repository indices.
+#: src/System-Maintenance/System-Maintenance:233
+msgid "Updating package repositories ..."
+msgstr "প্যাকেজ রিপোজিটরি আপডেট করা হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when checking and repairing broken
+#. package configurations.
+#: src/System-Maintenance/System-Maintenance:281
+msgid "Applying package fixes, if necessary ..."
+msgstr "প্রয়োজনে প্যাকেজ সংশোধন প্রয়োগ করা হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when attempting to resolve and
+#. install missing package dependencies.
+#: src/System-Maintenance/System-Maintenance:290
+msgid "Installing missing dependencies, if necessary ..."
+msgstr "প্রয়োজনে অনুপস্থিত ডিপেন্ডেন্সি ইনস্টল করা হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when installing available system
+#. package updates.
+#: src/System-Maintenance/System-Maintenance:303
+msgid "Installing updates ..."
+msgstr "আপডেট ইনস্টল করা হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when running autoremove and purging
+#. obsolete package caches.
+#: src/System-Maintenance/System-Maintenance:357
+msgid "Cleaning up ..."
+msgstr "পরিষ্কার করা হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when identifying and purging
+#. outdated kernel packages.
+#: src/System-Maintenance/System-Maintenance:412
+msgid "Removing obsolete kernels ..."
+msgstr "অপ্রচলিত কার্নেল অপসারণ করা হচ্ছে ..."
+
+#. TRANSLATORS: Header label showing the kernel flavour/type
+#. (e.g. generic, server).
+#: src/System-Maintenance/System-Maintenance:423
+msgid "Kernel Type:"
+msgstr "কার্নেলের ধরন:"
+
+#. TRANSLATORS: Header label showing currently running booted kernel version.
+#: src/System-Maintenance/System-Maintenance:425
+msgid "Kernel Boot Version:"
+msgstr "বুট কার্নেল সংস্করণ:"
+
+#. TRANSLATORS: Header label showing newest kernel version found
+#. installed on disk.
+#: src/System-Maintenance/System-Maintenance:428
+msgid "Kernel Disk Version:"
+msgstr "ডিস্ক কার্নেল সংস্করণ:"
+
+#. TRANSLATORS: Section heading for list of obsolete kernel packages
+#. marked for deletion.
+#: src/System-Maintenance/System-Maintenance:538
+msgid "To be removed:"
+msgstr "অপসারণ করা হবে:"
+
+#. TRANSLATORS: Section heading for list of active/installed kernel
+#. packages preserved on disk.
+#: src/System-Maintenance/System-Maintenance:543
+msgid "To be kept:"
+msgstr "রাখা হবে:"
+
+#. TRANSLATORS: Status message when no obsolete kernel packages need removal.
+#: src/System-Maintenance/System-Maintenance:560
+msgid "Nothing to do!"
+msgstr "করার কিছু নেই!"
+
+#. TRANSLATORS: Progress notification when updating snap packages.
+#: src/System-Maintenance/System-Maintenance:569
+msgid "Refreshing snaps ..."
+msgstr "snap প্যাকেজ রিফ্রেশ করা হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when checking fwupd for device
+#. firmware updates.
+#: src/System-Maintenance/System-Maintenance:578
+msgid "Checking for firmware updates ..."
+msgstr "ফার্মওয়্যার আপডেট পরীক্ষা করা হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when rebuilding search indices
+#. (locate, geoip, apt-file).
+#: src/System-Maintenance/System-Maintenance:587
+msgid "Updating caches ..."
+msgstr "ক্যাশ আপডেট করা হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when restarting AutoFS service
+#. after maintenance.
+#: src/System-Maintenance/System-Maintenance:620
+msgid "Starting AutoFS service ..."
+msgstr "AutoFS সার্ভিস চালু করা হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when synchronising clock with
+#. external NTP time servers.
+#: src/System-Maintenance/System-Maintenance:628
+msgid "Synchronising system time ..."
+msgstr "সিস্টেমের সময় সিঙ্ক্রোনাইজ করা হচ্ছে ..."
+
+#. TRANSLATORS: Status message upon successful NTP time synchronisation:
+#. ${now} = formatted current date and time string
+#: src/System-Maintenance/System-Maintenance:699
+#, sh-format
+msgid "Updated system time to ${now}."
+msgstr "সিস্টেমের সময় ${now}-এ আপডেট করা হয়েছে।"
+
+#. TRANSLATORS: Status message when NTP time synchronisation fails on
+#. all configured servers.
+#: src/System-Maintenance/System-Maintenance:715
+msgid "No system time update possible."
+msgstr "সিস্টেমের সময় আপডেট করা সম্ভব নয়।"
+
+#. TRANSLATORS: Progress notification when running fstrim to discard
+#. unused blocks on SSD storage.
+#: src/System-Maintenance/System-Maintenance:724
+msgid "Running fstrim ..."
+msgstr "fstrim চালানো হচ্ছে ..."
+
+#. TRANSLATORS: Progress notification when issuing trim operations on ZFS
+#. storage pools.
+#: src/System-Maintenance/System-Maintenance:732
+msgid "Running zpool trim ..."
+msgstr "zpool trim চালানো হচ্ছে ..."
+
+#. TRANSLATORS: Final notification indicating completion of all
+#. maintenance routines.
+#: src/System-Maintenance/System-Maintenance:744
+msgid "Done!"
+msgstr "সম্পন্ন!"
