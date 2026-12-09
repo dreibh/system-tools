@@ -1,5 +1,5 @@
 # Croatian translation for td-system-tools (configure-grub).
-# Copyright (C) 2013-2026 by Thomas Dreibholz
+# Copyright (C) 2013-2027 by Thomas Dreibholz
 # This file is distributed under the same license as the td-system-tools package.
 # AI Translation <ai@noreply.localhost>, 2026.
 #

@@ -1,5 +1,5 @@
 # Icelandic translation for td-system-tools (get-system-info).
-# Copyright (C) 2024-2026 by Thomas Dreibholz
+# Copyright (C) 2024-2027 by Thomas Dreibholz
 # This file is distributed under the same license as the td-system-tools package.
 #
 # NOTE: This catalog was automatically generated/translated with AI assistance.
