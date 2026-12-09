@@ -3,7 +3,11 @@
 set -eu
 
 # ====== Print boxed text ===================================================
-TEXT="$1"
+if [ $# -ge 1 ] ; then
+   TEXT="$*"
+else
+   TEXT="This is a test!"
+fi
 COLOR_BORDER="\e[1;31;5m"
 COLOR_TEXT="\e[25m"
 
