@@ -317,10 +317,22 @@ elif [ "${ID}" == "fedora" ] ; then
 
 elif [[ "${ID}" =~ ^opensuse- ]] ; then
    if [[ "${ID}" == "opensuse-tumbleweed" ]] || [[ "${PRETTY_NAME:-}" == *Tumbleweed* ]] ; then
-      nohup zypper --non-interactive dist-upgrade -y </dev/null 2>&1 | cat
+      zypperCmd=(dist-upgrade --auto-agree-with-licenses --replacefiles)
    else
-      nohup zypper --non-interactive update -y </dev/null 2>&1 | cat
+      zypperCmd=(update --auto-agree-with-licenses)
    fi
+
+   rc=0
+   zypper --non-interactive "${zypperCmd[@]}" </dev/null 2>&1 || rc=$?
+   if [ "${rc}" -eq 103 ] ; then
+      # Package manager itself was updated; run once more for remaining packages:
+      rc=0
+      zypper --non-interactive "${zypperCmd[@]}" </dev/null 2>&1 || rc=$?
+   fi
+   case "${rc}" in
+      0 | 102 | 106 | 107) ;;
+      *) exit "${rc}" ;;
+   esac
 
 elif [ "${ID}" == "alpine" ] ; then
    nohup apk upgrade </dev/null 2>&1 | cat
