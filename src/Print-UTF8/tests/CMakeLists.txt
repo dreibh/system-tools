@@ -45,6 +45,35 @@ FILE(WRITE "${MOCK_MULTILINE_INPUT}"
 "Gamma\n"
 )
 
+# Dedicated runner script for cls
+SET(RUN_CLS_SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/run_stdin_cls.cmake")
+FILE(WRITE "${RUN_CLS_SCRIPT}"
+"string(ASCII 27 ESC)\n"
+"execute_process(\n"
+"   COMMAND \"\${PROG}\"\n"
+"   INPUT_FILE \"\${INPUT_FILE}\"\n"
+"   OUTPUT_VARIABLE OUT\n"
+"   ERROR_VARIABLE ERR\n"
+"   RESULT_VARIABLE RES\n"
+")\n"
+"if(NOT RES EQUAL 0)\n"
+"   message(FATAL_ERROR \"cls exited with code \${RES}: \${ERR}\")\n"
+"endif()\n"
+"if(NOT OUT STREQUAL \"\${ESC}c\${ESC}[H\${ESC}[2J\")\n"
+"   message(FATAL_ERROR \"Unexpected cls output bytes\")\n"
+"endif()\n"
+)
+ADD_TEST(
+   NAME cls_ansi_reset_sequence
+   COMMAND ${CMAKE_COMMAND}
+      -D "PROG=$<TARGET_FILE:cls>"
+      -D "INPUT_FILE=${MOCK_MULTILINE_INPUT}"
+      -P "${RUN_CLS_SCRIPT}"
+)
+SET_TESTS_PROPERTIES(cls_ansi_reset_sequence PROPERTIES
+   LABELS "cls;terminal"
+)
+
 # Dedicated runner script for multiline indent
 SET(RUN_MULTILINE_INDENT_SCRIPT "${CMAKE_CURRENT_BINARY_DIR}/run_multiline_indent.cmake")
 FILE(WRITE "${RUN_MULTILINE_INDENT_SCRIPT}"
