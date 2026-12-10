@@ -2,7 +2,7 @@
 //         ____            _                     _____           _
 //        / ___| _   _ ___| |_ ___ _ __ ___     |_   _|__   ___ | |___
 //        \___ \| | | / __| __/ _ \ '_ ` _ \ _____| |/ _ \ / _ \| / __|
-//         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ \
+//         ___) | |_| \__ \ ||  __/ | | | | |_____| | (_) | (_) | \__ \.
 //        |____/ \__, |___/\__\___|_| |_| |_|     |_|\___/ \___/|_|___/
 //               |___/
 //                             --- System-Tools ---
@@ -236,7 +236,8 @@ std::string formatX509Name(const X509_NAME*         name,
       return "?";
    }
 
-   const unsigned long flags = XN_FLAG_ONELINE & ~static_cast<unsigned long>(ASN1_STRFLGS_ESC_MSB);
+   const unsigned long flags =
+      static_cast<unsigned long>(XN_FLAG_ONELINE) & ~static_cast<unsigned long>(ASN1_STRFLGS_ESC_MSB);
    if(X509_NAME_print_ex(memBio.get(), name, 0, flags) < 0) {
       return "?";
    }

@@ -53,8 +53,15 @@ FOREACH(script IN LISTS SCRIPTS)
            RENAME      ${script})
 ENDFOREACH()
 
+IF (STATIC_BUILD OR NOT WITH_SHARED_LIBRARIES)
+   SET(libraryType static)
+ELSE()
+   SET(libraryType shared)
+ENDIF()
+
 # ====== Shared X.509 C++ helper object library =============================
 ADD_LIBRARY(x509-helpers OBJECT x509-helpers.cc)
+TARGET_COMPILE_DEFINITIONS(x509-helpers PRIVATE _FILE_OFFSET_BITS=64 _TIME_BITS=64)
 TARGET_INCLUDE_DIRECTORIES(x509-helpers PRIVATE
    ${CMAKE_SOURCE_DIR}/src/libdisplaywidth
    ${CMAKE_SOURCE_DIR}/src/libpropertyformatter
@@ -62,6 +69,11 @@ TARGET_INCLUDE_DIRECTORIES(x509-helpers PRIVATE
    ${Intl_INCLUDE_DIRS}
 )
 TARGET_LINK_LIBRARIES(x509-helpers PRIVATE OpenSSL::Crypto)
+IF(NOT MSVC)
+   TARGET_COMPILE_OPTIONS(x509-helpers PRIVATE -Wall -Wextra -Wpedantic -Wsign-conversion)
+ELSE()
+   TARGET_COMPILE_OPTIONS(x509-helpers PRIVATE /W4)
+ENDIF()
 
 # ====== Compiled C++ programs ==============================================
 SET(CXX_PROGRAMS
@@ -71,6 +83,7 @@ SET(CXX_PROGRAMS
 
 FOREACH(program IN LISTS CXX_PROGRAMS)
    ADD_EXECUTABLE(${program} ${program}.cc $<TARGET_OBJECTS:x509-helpers>)
+   TARGET_COMPILE_DEFINITIONS(${program} PRIVATE _FILE_OFFSET_BITS=64 _TIME_BITS=64)
    TARGET_INCLUDE_DIRECTORIES(${program} PRIVATE
       ${CMAKE_SOURCE_DIR}/src/libdisplaywidth
       ${CMAKE_SOURCE_DIR}/src/libpropertyformatter
@@ -78,17 +91,18 @@ FOREACH(program IN LISTS CXX_PROGRAMS)
       ${Intl_INCLUDE_DIRS}
    )
    TARGET_LINK_LIBRARIES(${program} PRIVATE
+      libpropertyformatter-${libraryType}
       OpenSSL::Crypto
       ${Intl_LIBRARIES}
    )
-   IF(STATIC_BUILD)
-      TARGET_LINK_LIBRARIES(${program} PRIVATE libpropertyformatter-static)
-   ELSE()
-      TARGET_LINK_LIBRARIES(${program} PRIVATE libpropertyformatter-shared)
-   ENDIF()
    IF(WIN32)
       TARGET_INCLUDE_DIRECTORIES(${program} PRIVATE ${GETOPT_INCLUDE_DIR})
       TARGET_LINK_LIBRARIES(${program} PRIVATE ${GETOPT_LIBRARY})
+   ENDIF()
+   IF(NOT MSVC)
+      TARGET_COMPILE_OPTIONS(${program} PRIVATE -Wall -Wextra -Wpedantic -Wsign-conversion)
+   ELSE()
+      TARGET_COMPILE_OPTIONS(${program} PRIVATE /W4)
    ENDIF()
 
    INSTALL(TARGETS ${program} DESTINATION ${CMAKE_INSTALL_BINDIR})
