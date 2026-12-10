@@ -10,6 +10,7 @@ BuildRequires: cmake
 BuildRequires: gcc
 BuildRequires: gcc-c++
 BuildRequires: gettext
+BuildRequires: openssl
 BuildRequires: openssl-devel
 BuildRequires: systemd-devel
 
