@@ -39,9 +39,58 @@ SET(STRIP_SCHEME_SCRIPT      "${PROJECT_SOURCE_DIR}/cmake/strip-scheme-heredoc.c
 STRING(REGEX REPLACE "^[Cc]opyright[ \t]+\\([Cc]\\)[ \t]*[0-9, -]*[ \t]*(by[ \t]+)?" ""
        COPYRIGHT_HOLDER "${PROJECT_COPYRIGHT}")
 
-FILE(GLOB sources CONFIGURE_DEPENDS "*.sources")
+# ====== Enabled text domains ===============================================
+SET(sources "")
+IF (WITH_SYSTEM_INFO)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/System-Info.sources")
+ENDIF()
+IF (WITH_GET_SYSTEM_INFO)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/get-system-info.sources")
+ENDIF()
+IF (WITH_SYSTEM_MAINTENANCE)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/System-Maintenance.sources")
+ENDIF()
+IF (WITH_PRINT_UTF8)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/print-utf8.sources")
+ENDIF()
+IF (WITH_TEXT_BLOCK)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/text-block.sources")
+ENDIF()
+IF (WITH_FINGERPRINT_SSH_KEYS)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/Fingerprint-SSH-Keys.sources")
+ENDIF()
+IF (WITH_CONFIGURE_GRUB)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/configure-grub.sources")
+ENDIF()
+IF (WITH_RESET_MACHINE_ID)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/Reset-Machine-ID.sources")
+ENDIF()
+IF (WITH_TRY_HARD)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/try-hard.sources")
+ENDIF()
+IF (WITH_RANDOM_SLEEP)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/random-sleep.sources")
+ENDIF()
+IF (WITH_UNIX_TIMESTAMP_TOOLS)
+   LIST(APPEND sources
+        "${CMAKE_CURRENT_SOURCE_DIR}/time2unixts.sources"
+        "${CMAKE_CURRENT_SOURCE_DIR}/unixts2time.sources")
+ENDIF()
+IF (WITH_X509_TOOLS)
+   LIST(APPEND sources
+        "${CMAKE_CURRENT_SOURCE_DIR}/check-certificate.sources"
+        "${CMAKE_CURRENT_SOURCE_DIR}/der2pem.sources"
+        "${CMAKE_CURRENT_SOURCE_DIR}/extract-pem.sources"
+        "${CMAKE_CURRENT_SOURCE_DIR}/pem2der.sources"
+        "${CMAKE_CURRENT_SOURCE_DIR}/test-tls-connection.sources"
+        "${CMAKE_CURRENT_SOURCE_DIR}/view-certificate.sources"
+        "${CMAKE_CURRENT_SOURCE_DIR}/view-crl.sources")
+ENDIF()
+IF (WITH_GIMP_SCRIPTS)
+   LIST(APPEND sources "${CMAKE_CURRENT_SOURCE_DIR}/gimp-scripts.sources")
+ENDIF()
 
-# ====== Find all text domains ==============================================
+# ====== Process all enabled text domains ===================================
 FOREACH(source IN LISTS sources)
    # The .sources file lists the source files for each text domain:
    GET_FILENAME_COMPONENT(textdomain "${source}" NAME_WE)
@@ -79,6 +128,7 @@ FOREACH(source IN LISTS sources)
    SET(potInputFilesForDependency "")
    SET(xgettextCommands "")
    SET(isFirstEntry TRUE)
+   SET(xgettextWorkDir "${PROJECT_SOURCE_DIR}")
 
    FOREACH(line IN LISTS sourceLines)
       SEPARATE_ARGUMENTS(lineArgs NATIVE_COMMAND "${line}")
@@ -87,6 +137,22 @@ FOREACH(source IN LISTS sources)
       FOREACH(arg IN LISTS lineArgs)
          IF(NOT arg MATCHES "^[-][-]")
             LIST(APPEND potInputFilesForDependency "${PROJECT_SOURCE_DIR}/${arg}")
+            # ------ System-Tools GIMP Scripts ------------------------------
+            IF (textdomain STREQUAL "gimp-scripts")
+               # The GIMP Scripts contain Scheme blocks, which causes issues
+               # with xgettext -> filtering out the Scheme blocks first:
+               SET(strippedRoot "${CMAKE_CURRENT_BINARY_DIR}/CMakeFiles/stripped/${textdomain}")
+               SET(xgettextWorkDir "${strippedRoot}")
+               LIST(APPEND xgettextCommands
+                    COMMAND "${CMAKE_COMMAND}"
+                       -D "INPUT_FILE=${PROJECT_SOURCE_DIR}/${arg}"
+                       -D "OUTPUT_FILE=${strippedRoot}/${arg}"
+                       -P "${STRIP_SCHEME_SCRIPT}"
+               )
+            ELSE()
+               SET(xgettextWorkDir "${PROJECT_SOURCE_DIR}")
+            ENDIF()
+            # ---------------------------------------------------------------
          ENDIF()
       ENDFOREACH()
 
@@ -94,14 +160,14 @@ FOREACH(source IN LISTS sources)
       IF(isFirstEntry)
          SET(isFirstEntry FALSE)
          LIST(APPEND xgettextCommands
-              COMMAND "${XGETTEXT}"
+              COMMAND "${CMAKE_COMMAND}" -E chdir "${xgettextWorkDir}" "${XGETTEXT}"
                  ${xgettextCommonOptions}
                  -o "${potFile}"
                  ${lineArgs}
          )
       ELSE()
          LIST(APPEND xgettextCommands
-              COMMAND "${XGETTEXT}"
+              COMMAND "${CMAKE_COMMAND}" -E chdir "${xgettextWorkDir}" "${XGETTEXT}"
                  ${xgettextCommonOptions}
                  -j
                  -o "${potFile}"
