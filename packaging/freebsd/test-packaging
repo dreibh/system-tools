@@ -19,13 +19,13 @@
 # Contact: thomas.dreibholz@gmail.com
 
 # shellcheck disable=SC2002
-PACKAGE="$(cat Makefile | grep "^PORTNAME=" | sed -e "s/^PORTNAME=//g" | tr -d " \t")"
+PACKAGE="$(make -V PORTNAME)"
 # shellcheck disable=SC2002
-UPSTREAM_VERSION="$(cat Makefile | grep "^DISTVERSION=" | sed -e "s/^DISTVERSION=//g" | tr -d " \t")"
+UPSTREAM_VERSION="$(make -V DISTVERSION)"
 # shellcheck disable=SC2002
-PORTREVISION="$(cat Makefile | grep "^PORTREVISION=" | sed -e "s/^PORTREVISION=//g" | tr -d " \t")"
+PACKAGE_VERSION="$(make -V PKGVERSION)"
 # shellcheck disable=SC2002
-CATEGORY="$(cat Makefile | grep "^CATEGORIES=" | sed -e "s/^CATEGORIES=//g" | tr -d " \t")"
+CATEGORY="$(make -V CATEGORIES)"
 
 PACKAGE_VERSION="${UPSTREAM_VERSION}"
 if [ "${PORTREVISION}" != "" ] ; then
