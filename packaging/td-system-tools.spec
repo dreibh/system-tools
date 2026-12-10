@@ -378,6 +378,8 @@ Requires: libdisplaywidth3 = %{version}-%{release}
 The print-utf8 tool is a simple program to print UTF-8 strings in the
 console with options for indentation, centering, and separators, as well
 as size/length/width information.
+This package also includes cls to reset terminal attributes and clear the
+screen.
 
 %files print-utf8 -f print-utf8.lang
 %{_bindir}/cls

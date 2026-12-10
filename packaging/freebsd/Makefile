@@ -1,6 +1,6 @@
 PORTNAME=	td-system-tools
 DISTVERSION=	3.0.0~alpha0
-CATEGORIES=	benchmarks
+CATEGORIES=	net
 MASTER_SITES=	https://www.nntb.no/~dreibh/system-tools/download/
 
 MAINTAINER=	thomas.dreibholz@gmail.com
@@ -15,7 +15,7 @@ RUN_DEPENDS=	bash:shells/bash \
 
 USES=		cmake tar:xz
 
-CFLAGS+=	-std=c23
+PLIST_SUB=	DISTVERSION=${DISTVERSION}
 
 OPTIONS_DEFINE=				CONFIGURE_GRUB \
 					FINGERPRINT_SSH_KEYS \

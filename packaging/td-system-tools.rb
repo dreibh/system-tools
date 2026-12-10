@@ -1,9 +1,9 @@
 class TdSystemTools < Formula
   desc "Tools for basic system management and maintenance"
   homepage "https://www.nntb.no/~dreibh/system-tools/"
-  url "https://www.nntb.no/~dreibh/system-tools/download/td-system-tools-3.0.0.tar.xz"
-  version "3.0.0"
-  sha256 "67eb9c53123eb19f32f975920a78b337d001c0295cf483ed2d11a8d6c3cc809c"
+  url "https://www.nntb.no/~dreibh/system-tools/download/td-system-tools-3.0.0~alpha0.tar.xz"
+  version "3.0.0-alpha0"
+  sha256 "a2300d823df56bf29bd9df843d1596fd187c8be84e605c9ad6fbcd0a679547db"
   license "GPL-3.0-or-later"
 
   # Options OFF by default (matching OPTIONS_DEFAULT exclusions in FreeBSD)
@@ -115,6 +115,7 @@ class TdSystemTools < Formula
   test do
     assert_path_exists bin/"get-system-info" if build.with?("get-system-info")
     assert_path_exists bin/"System-Info" if build.with?("system-info")
+    assert_path_exists bin/"cls" if build.with?("print-utf8")
     assert_match "print-utf8", shell_output("#{bin}/print-utf8 --version") if build.with?("print-utf8")
     assert_match "text-block", shell_output("#{bin}/text-block --version") if build.with?("text-block")
     if build.with?("unix-timestamp-tools")

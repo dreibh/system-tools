@@ -1,6 +1,7 @@
 # Maintainer: Thomas Dreibholz <thomas.dreibholz@gmail.com>
 pkgname=td-system-tools
-pkgver=3.0.0
+pkgver=3.0.0_alpha0
+_upstreamver=${pkgver/_/~}
 pkgrel=0
 pkgdesc="Tools for basic system management"
 url="https://www.nntb.no/~dreibh/system-tools/"
@@ -48,8 +49,8 @@ subpackages="
 	$pkgname-doc
 	$pkgname-lang
 "
-source="https://www.nntb.no/~dreibh/system-tools/download/$pkgname-$pkgver.tar.xz"
-builddir="$srcdir/$pkgname-$pkgver"
+source="https://www.nntb.no/~dreibh/system-tools/download/$pkgname-$_upstreamver.tar.xz"
+builddir="$srcdir/$pkgname-$_upstreamver"
 
 build() {
 	cd "$builddir"
@@ -169,6 +170,7 @@ _print_utf8() {
 	pkgdesc="Print UTF-8 strings and obtain size/length/width information"
 
 	mkdir -p "$subpkgdir"/usr/bin
+	mv "$pkgdir"/usr/bin/cls "$subpkgdir"/usr/bin/
 	mv "$pkgdir"/usr/bin/print-utf8 "$subpkgdir"/usr/bin/
 }
 
@@ -268,5 +270,5 @@ _complete() {
 }
 
 sha512sums="
-dbe22579a00f8b8d5e405eafdb8da27a932255547623e476fe5f24325053322357f7e8cc862005a9fdf1a2fe83f41c88a12220022e3c701995ee60d240663cf0  td-system-tools-3.0.0.tar.xz
+88219d5ecd1584b9fa3c0fc40e6f70b95fbad34b8f90d98e5b451dda533919a3b3d51f5dd06c88ff72919e7912bd7d67bc562714ce7f96f7efe1635bfa894b3c  td-system-tools-3.0.0~alpha0.tar.xz
 "
