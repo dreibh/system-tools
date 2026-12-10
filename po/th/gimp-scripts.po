@@ -149,7 +149,7 @@ msgstr "ข้อผิดพลาด: ความสูงคำบรรย�
 #: src/GIMP-Scripts/gs-caption:349 src/GIMP-Scripts/gs-glossytext:433
 #, sh-format
 msgid "ERROR: Font \"${FONT_NAME}\" is not available! Check installed fonts with gs-list-fonts!"
-msgstr "ข้อผิดพลาด: ไม่พบฟอนต์ \"${FONT_NAME}\" ตรวจสอบฟอนต์ที่ติดตั้งแล้วด้วย gs-list-fonts!"
+msgstr "ข้อผิดพลาด: ไม่พบฟอนต์ \"${FONT_NAME}\"! ตรวจสอบฟอนต์ที่ติดตั้งแล้วด้วย gs-list-fonts!"
 
 #. TRANSLATORS: Error message when GIMP did not produce the expected output file:
 #. ${OUTPUT_FILENAME} = output file path
@@ -163,7 +163,7 @@ msgstr "ข้อผิดพลาด: ไม่ได้สร้าง ${OUTP
 #: src/GIMP-Scripts/gs-glossytext:437 src/GIMP-Scripts/gs-glossytext:441
 #, sh-format
 msgid "ERROR: Gradient \"${gradientName}\" is not available! Check installed gradients with gs-list-gradients!"
-msgstr "ข้อผิดพลาด: ไม่พบการไล่ระดับสี \"${gradientName}\" ตรวจสอบการไล่ระดับสีที่ติดตั้งแล้วด้วย gs-list-gradients!"
+msgstr "ข้อผิดพลาด: ไม่พบการไล่ระดับสี \"${gradientName}\"! ตรวจสอบการไล่ระดับสีที่ติดตั้งแล้วด้วย gs-list-gradients!"
 
 #. TRANSLATORS: Error message when the requested pattern is not available in GIMP:
 #. ${patternName} = requested pattern name
@@ -171,7 +171,7 @@ msgstr "ข้อผิดพลาด: ไม่พบการไล่ระ�
 #: src/GIMP-Scripts/gs-glossytext:453
 #, sh-format
 msgid "ERROR: Pattern \"${patternName}\" is not available! Check installed patterns with gs-list-patterns!"
-msgstr "ข้อผิดพลาด: ไม่พบรูปแบบ \"${patternName}\" ตรวจสอบรูปแบบที่ติดตั้งแล้วด้วย gs-list-patterns!"
+msgstr "ข้อผิดพลาด: ไม่พบรูปแบบ \"${patternName}\"! ตรวจสอบรูปแบบที่ติดตั้งแล้วด้วย gs-list-patterns!"
 
 #. TRANSLATORS: Error message when Fontconfig (fc-list) is not installed,
 #. followed by OS-specific installation commands.

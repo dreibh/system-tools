@@ -79,7 +79,7 @@ msgstr "خطأ: يلزم توفر أداة Enhanced/GNU getopt!"
 #: src/Fingerprint-SSH-Keys/Fingerprint-SSH-Keys:203
 #, sh-format
 msgid "ERROR: Invalid format ${FORMAT}! Allowed formats: text, python, csv."
-msgstr "خطأ: التنسيق ${FORMAT} غير صالح! التنسيقات المسموح بها: text، python، csv."
+msgstr "خطأ: التنسيق ${FORMAT} غير صالح! التنسيقات المسموح بها: text, python, csv."
 
 #. TRANSLATORS: Error message when the specified key directory cannot be found:
 #. ${KEY_DIRECTORY} = directory path

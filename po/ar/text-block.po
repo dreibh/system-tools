@@ -182,7 +182,7 @@ msgstr "خطأ: لم يتم تقديم ملف إدراج!"
 #. outside of configured min/max limits.
 #: src/Text-Block/text-block.cc:1061
 msgid "ERROR: Number of actions outside of set limits (-m|--min-actions, -M|--max-actions)!"
-msgstr "خطأ: عدد الإجراءات خارج الحدود المعيّنة (-m|--min-actions، -M|--max-actions)!"
+msgstr "خطأ: عدد الإجراءات خارج الحدود المعيّنة (-m|--min-actions, -M|--max-actions)!"
 
 #. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
 #: src/Text-Block/text-block.cc:1095
@@ -207,7 +207,7 @@ msgstr "لمزيد من المعلومات، راجع صفحة الدليل (man
 #: src/Text-Block/text-block.cc:1365 src/Text-Block/text-block.cc:1373
 #: src/Text-Block/text-block.cc:1487
 msgid "ERROR: Invalid min/max settings (-m|--min-actions, -M|--max-actions)!"
-msgstr "خطأ: إعدادات الحد الأدنى/الأقصى غير صالحة (-m|--min-actions، -M|--max-actions)!"
+msgstr "خطأ: إعدادات الحد الأدنى/الأقصى غير صالحة (-m|--min-actions, -M|--max-actions)!"
 
 #. TRANSLATORS: Error message when line selection (-s|--select)
 #. is missing the to_line parameter.
@@ -231,13 +231,13 @@ msgstr "خطأ: عدد المعاملات قليل جداً لمعاملات ا�
 #. options are specified together.
 #: src/Text-Block/text-block.cc:1500
 msgid "ERROR: Line selection (-s|--select) and tags (-b|--begin-tag, -e|--end-tag, -t|--tag) are mutually exclusive!"
-msgstr "خطأ: تحديد الأسطر (-s|--select) والوسوم (-b|--begin-tag، -e|--end-tag، -t|--tag) متعارضان ولا يمكن الجمع بينهما!"
+msgstr "خطأ: تحديد الأسطر (-s|--select) والوسوم (-b|--begin-tag, -e|--end-tag, -t|--tag) متعارضان ولا يمكن الجمع بينهما!"
 
 #. TRANSLATORS: Warning message when begin/end tags are provided
 #. in modes that do not support tags (Cat, Discard, Enumerate).
 #: src/Text-Block/text-block.cc:1511
 msgid "WARNING: Begin/end tags (-b|--begin-tag, -e|--end-tag, -t|--tag) have no effect for Cat, Discard, or Enumerate!"
-msgstr "تحذير: وسوم البداية/النهاية (-b|--begin-tag، -e|--end-tag، -t|--tag) لا تأثير لها مع Cat أو Discard أو Enumerate!"
+msgstr "تحذير: وسوم البداية/النهاية (-b|--begin-tag, -e|--end-tag, -t|--tag) لا تأثير لها مع Cat أو Discard أو Enumerate!"
 
 #. TRANSLATORS: Warning message when identical begin/end tags
 #. are used with excluded tags in Extract, Remove, or Replace

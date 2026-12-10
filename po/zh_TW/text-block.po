@@ -182,7 +182,7 @@ msgstr "錯誤：未提供插入檔！"
 #. outside of configured min/max limits.
 #: src/Text-Block/text-block.cc:1061
 msgid "ERROR: Number of actions outside of set limits (-m|--min-actions, -M|--max-actions)!"
-msgstr "錯誤：動作次數超出設定的限制 (-m|--min-actions、-M|--max-actions)！"
+msgstr "錯誤：動作次數超出設定的限制 (-m|--min-actions, -M|--max-actions)！"
 
 #. TRANSLATORS: Text direction: LTR (Left-to-Right) or RTL (Right-to-Left)
 #: src/Text-Block/text-block.cc:1095
@@ -207,7 +207,7 @@ msgstr "如需更多資訊，請參閱 {0} 的手冊頁 (man page)、閱讀 {1} 
 #: src/Text-Block/text-block.cc:1365 src/Text-Block/text-block.cc:1373
 #: src/Text-Block/text-block.cc:1487
 msgid "ERROR: Invalid min/max settings (-m|--min-actions, -M|--max-actions)!"
-msgstr "錯誤：最小/最大設定 (-m|--min-actions、-M|--max-actions) 無效！"
+msgstr "錯誤：最小/最大設定 (-m|--min-actions, -M|--max-actions) 無效！"
 
 #. TRANSLATORS: Error message when line selection (-s|--select)
 #. is missing the to_line parameter.
@@ -231,13 +231,13 @@ msgstr "錯誤：醒目提示參數 (--highlight-param|--highlight-params) 的�
 #. options are specified together.
 #: src/Text-Block/text-block.cc:1500
 msgid "ERROR: Line selection (-s|--select) and tags (-b|--begin-tag, -e|--end-tag, -t|--tag) are mutually exclusive!"
-msgstr "錯誤：行選取 (-s|--select) 與標籤 (-b|--begin-tag、-e|--end-tag、-t|--tag) 互斥，無法同時使用！"
+msgstr "錯誤：行選取 (-s|--select) 與標籤 (-b|--begin-tag, -e|--end-tag, -t|--tag) 互斥，無法同時使用！"
 
 #. TRANSLATORS: Warning message when begin/end tags are provided
 #. in modes that do not support tags (Cat, Discard, Enumerate).
 #: src/Text-Block/text-block.cc:1511
 msgid "WARNING: Begin/end tags (-b|--begin-tag, -e|--end-tag, -t|--tag) have no effect for Cat, Discard, or Enumerate!"
-msgstr "警告：起始/結束標籤 (-b|--begin-tag、-e|--end-tag、-t|--tag) 對 Cat、Discard 或 Enumerate 模式沒有作用！"
+msgstr "警告：起始/結束標籤 (-b|--begin-tag, -e|--end-tag, -t|--tag) 對 Cat、Discard 或 Enumerate 模式沒有作用！"
 
 #. TRANSLATORS: Warning message when identical begin/end tags
 #. are used with excluded tags in Extract, Remove, or Replace

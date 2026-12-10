@@ -110,7 +110,7 @@ msgstr "錯誤：需要 Enhanced/GNU getopt！"
 #. TRANSLATORS: Error message when conflicting entry selection flags are combined.
 #: src/X509/extract-pem:379
 msgid "ERROR: -1|--only-first-entry and -f|--skip-first-entry, -l|--skip-last-entry are mutually exclusive!"
-msgstr "錯誤：-1|--only-first-entry 與 -f|--skip-first-entry、-l|--skip-last-entry 互斥，無法同時使用！"
+msgstr "錯誤：-1|--only-first-entry 與 -f|--skip-first-entry, -l|--skip-last-entry 互斥，無法同時使用！"
 
 #. TRANSLATORS: Progress message when starting extraction from a PEM input:
 #. ${PEM_FILE} = file path or /dev/stdin
