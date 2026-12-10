@@ -338,4 +338,4 @@ msgstr "시스템에 오신 것을 환영합니다"
 #. TRANSLATORS: Greeting prefix printed above the organisation logo banner.
 #: src/System-Info/system-info.d/10-company-logo-example:68
 msgid "Welcome to"
-msgstr "환영합니다:"
+msgstr "환영합니다"

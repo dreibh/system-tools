@@ -279,7 +279,7 @@ msgstr "Используемая область подкачки:"
 #. TRANSLATORS: Message displayed when no swap space is configured.
 #: src/System-Info/System-Info.cc:824
 msgid "no swap available!"
-msgstr "Область подкачки недоступна!"
+msgstr "область подкачки недоступна!"
 
 #. TRANSLATORS: Disk partition utilisation:
 #. {0} = percentage used

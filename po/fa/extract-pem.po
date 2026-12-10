@@ -99,7 +99,7 @@ msgstr "خطا: بلوک بسته‌نشده BEGIN ${currentType} در ${PEM_FIL
 #. TRANSLATORS: Error message when installed Bash version is older than 4.4.
 #: src/X509/extract-pem:289
 msgid "ERROR: Bash 4.4 or higher is required!"
-msgstr "خطا: نسخه ۴.۴ یا بالاتر Bash مورد نیاز است!"
+msgstr "خطا: نسخه 4.4 یا بالاتر Bash مورد نیاز است!"
 
 #. TRANSLATORS: Error message when enhanced/GNU getopt is not found or is
 #. incompatible.

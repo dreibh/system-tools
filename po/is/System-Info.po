@@ -272,7 +272,7 @@ msgstr "Notað skiptiminni (swap):"
 #. TRANSLATORS: Message displayed when no swap space is configured.
 #: src/System-Info/System-Info.cc:824
 msgid "no swap available!"
-msgstr "Ekkert skiptiminni (swap) tiltækt!"
+msgstr "ekkert skiptiminni (swap) tiltækt!"
 
 #. TRANSLATORS: Disk partition utilisation:
 #. {0} = percentage used

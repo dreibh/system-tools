@@ -345,4 +345,4 @@ msgstr "კეთილი იყოს თქვენი მობრძან
 #. TRANSLATORS: Greeting prefix printed above the organisation logo banner.
 #: src/System-Info/system-info.d/10-company-logo-example:68
 msgid "Welcome to"
-msgstr "კეთილი იყოს თქვენი მობრძანება:"
+msgstr "კეთილი იყოს თქვენი მობრძანება"

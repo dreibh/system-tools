@@ -106,4 +106,4 @@ msgstr "CHYBA: Nástroj view-certificate nie je nainštalovaný!"
 #: src/X509/test-tls-connection:264
 #, sh-format
 msgid "Connecting to ${ENDPOINT} ..."
-msgstr "Nadväzuje sa spojenie TLS s ${ENDPOINT} ..."
+msgstr "Pripája sa k ${ENDPOINT} ..."

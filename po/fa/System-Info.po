@@ -208,7 +208,7 @@ msgstr "{0} % / {1} % / {2} %"
 #. TRANSLATORS: Table row label for system load averages.
 #: src/System-Info/System-Info.cc:729
 msgid "Load (1/5/15 min):"
-msgstr "بار سیستم (۱/۵/۱۵ دقیقه):"
+msgstr "بار سیستم (1/5/15 دقیقه):"
 
 #. TRANSLATORS: Default battery state when the status cannot be determined.
 #: src/System-Info/System-Info.cc:748

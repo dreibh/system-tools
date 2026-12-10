@@ -106,4 +106,4 @@ msgstr "ОШИБКА: Утилита view-certificate не установлен�
 #: src/X509/test-tls-connection:264
 #, sh-format
 msgid "Connecting to ${ENDPOINT} ..."
-msgstr "Установка соединения TLS с ${ENDPOINT} ..."
+msgstr "Подключение к ${ENDPOINT} ..."

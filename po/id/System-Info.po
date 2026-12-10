@@ -265,7 +265,7 @@ msgstr "Swap terpakai:"
 #. TRANSLATORS: Message displayed when no swap space is configured.
 #: src/System-Info/System-Info.cc:824
 msgid "no swap available!"
-msgstr "Tidak ada swap yang tersedia!"
+msgstr "tidak ada swap yang tersedia!"
 
 #. TRANSLATORS: Disk partition utilisation:
 #. {0} = percentage used

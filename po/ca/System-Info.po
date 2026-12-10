@@ -272,7 +272,7 @@ msgstr "Intercanvi (swap) utilitzat:"
 #. TRANSLATORS: Message displayed when no swap space is configured.
 #: src/System-Info/System-Info.cc:824
 msgid "no swap available!"
-msgstr "No hi ha espai d'intercanvi (swap) disponible!"
+msgstr "no hi ha espai d'intercanvi (swap) disponible!"
 
 #. TRANSLATORS: Disk partition utilisation:
 #. {0} = percentage used

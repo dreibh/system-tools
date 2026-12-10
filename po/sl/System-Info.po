@@ -92,7 +92,7 @@ msgstr "Gostitelj:"
 msgid "{0} day"
 msgid_plural "{0} days"
 msgstr[0] "{0} dan"
-msgstr[1] "{0} dni"
+msgstr[1] "{0} dneva"
 msgstr[2] "{0} dni"
 msgstr[3] "{0} dni"
 

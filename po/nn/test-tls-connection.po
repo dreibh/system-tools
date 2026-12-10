@@ -106,4 +106,4 @@ msgstr "FEIL: view-certificate er ikkje installert!"
 #: src/X509/test-tls-connection:264
 #, sh-format
 msgid "Connecting to ${ENDPOINT} ..."
-msgstr "Etablerer TLS-samband til ${ENDPOINT} ..."
+msgstr "Etablerer samband til ${ENDPOINT} ..."

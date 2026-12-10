@@ -101,13 +101,13 @@ msgstr "正在更新软件包仓库 ..."
 #. package configurations.
 #: src/System-Maintenance/System-Maintenance:281
 msgid "Applying package fixes, if necessary ..."
-msgstr "正在修复损坏的软件包（如有必要）..."
+msgstr "正在修复损坏的软件包（如有必要） ..."
 
 #. TRANSLATORS: Progress notification when attempting to resolve and
 #. install missing package dependencies.
 #: src/System-Maintenance/System-Maintenance:290
 msgid "Installing missing dependencies, if necessary ..."
-msgstr "正在安装缺失的依赖项（如有必要）..."
+msgstr "正在安装缺失的依赖项（如有必要） ..."
 
 #. TRANSLATORS: Progress notification when installing available system
 #. package updates.

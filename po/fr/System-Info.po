@@ -272,7 +272,7 @@ msgstr "Espace d'échange (swap) utilisé :"
 #. TRANSLATORS: Message displayed when no swap space is configured.
 #: src/System-Info/System-Info.cc:824
 msgid "no swap available!"
-msgstr "Aucun espace d'échange (swap) disponible !"
+msgstr "aucun espace d'échange (swap) disponible !"
 
 #. TRANSLATORS: Disk partition utilisation:
 #. {0} = percentage used

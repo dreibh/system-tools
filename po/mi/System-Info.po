@@ -265,7 +265,7 @@ msgstr "Swap kua whakamahia:"
 #. TRANSLATORS: Message displayed when no swap space is configured.
 #: src/System-Info/System-Info.cc:824
 msgid "no swap available!"
-msgstr "Kāore he swap e wātea ana!"
+msgstr "kāore he swap e wātea ana!"
 
 #. TRANSLATORS: Disk partition utilisation:
 #. {0} = percentage used

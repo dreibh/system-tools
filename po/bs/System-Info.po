@@ -279,7 +279,7 @@ msgstr "Iskorišteni swap:"
 #. TRANSLATORS: Message displayed when no swap space is configured.
 #: src/System-Info/System-Info.cc:824
 msgid "no swap available!"
-msgstr "Swap nije dostupan!"
+msgstr "swap nije dostupan!"
 
 #. TRANSLATORS: Disk partition utilisation:
 #. {0} = percentage used

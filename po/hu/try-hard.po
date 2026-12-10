@@ -124,7 +124,7 @@ msgstr[1] "${MAX_TRIALS} alkalommal megpróbálva -> most feladom!"
 #: src/Try-Hard/try-hard:334
 #, sh-format
 msgid "Trial ${trial}/${MAX_TRIALS} failed (exit code ${exitStatus}) -> waiting random time from [${minDelay}, ${maxDelay}] s ..."
-msgstr "A(z) ${trial}/${MAX_TRIALS}. próba sikertelen (kilépési kód: ${exitStatus}) -> véletlen várakozás [${minDelay}, ${maxDelay}] s tartományból ..."
+msgstr "A(z) ${trial}/${MAX_TRIALS}. próba sikertelen (kilépési kód: ${exitStatus}) -> véletlen várakozás [${minDelay}, ${maxDelay}] másodperc tartományból ..."
 
 #. TRANSLATORS: Progress notification when a trial fails and
 #. deterministic backoff begins:
