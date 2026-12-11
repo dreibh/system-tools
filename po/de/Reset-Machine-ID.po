@@ -31,7 +31,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \"td-system-tools\" \"2.1.0\"\n"
 "Report-Msgid-Bugs-To: \"https://github.com/dreibh/system-tools/issues\"\n"
-"POT-Creation-Date: 2026-07-28 14:30+0200\n"
+"POT-Creation-Date: 2026-12-11 16:26+0100\n"
 "PO-Revision-Date: 2026-07-05 16:38+0200\n"
 "Last-Translator: Thomas Dreibholz <thomas.dreibholz@gmail.com>\n"
 "Language-Team:\n"
@@ -64,86 +64,86 @@ msgstr "FEHLER: Ungültiger Hostname ${hostname}!"
 msgid "ERROR: Reset-Machine-ID requires superuser permissions!"
 msgstr "FEHLER: Reset-Machine-ID erfordert Superuser-Berechtigungen!"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:379
+#: src/Reset-Machine-ID/Reset-Machine-ID:384
 msgid "Update hostname?"
 msgstr "Hostname aktualisieren?"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:405
+#: src/Reset-Machine-ID/Reset-Machine-ID:412
 #, sh-format
 msgid "The current machine ID is ${machineID}. Reset it?"
 msgstr "Die aktuelle Maschinen-ID ist ${machineID}. Zurücksetzen?"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:424
+#: src/Reset-Machine-ID/Reset-Machine-ID:431
 #, sh-format
 msgid "The new machine ID is ${machineID}."
 msgstr "Die neue Maschinen-ID ist ${machineID}."
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:455
+#: src/Reset-Machine-ID/Reset-Machine-ID:462
 msgid "Install Zabbix agent?"
 msgstr "Zabbix-Agent installieren?"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:487
+#: src/Reset-Machine-ID/Reset-Machine-ID:494
 #, sh-format
 msgid "Apply suggested Zabbix Agent changes in ${zabbixConfig}?"
 msgstr "Vorgeschlagene Änderungen für Zabbix-Agent in ${zabbixConfig} durchführen?"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:500
-#: src/Reset-Machine-ID/Reset-Machine-ID:573
-#: src/Reset-Machine-ID/Reset-Machine-ID:672
-#: src/Reset-Machine-ID/Reset-Machine-ID:727
+#: src/Reset-Machine-ID/Reset-Machine-ID:507
+#: src/Reset-Machine-ID/Reset-Machine-ID:580
+#: src/Reset-Machine-ID/Reset-Machine-ID:679
+#: src/Reset-Machine-ID/Reset-Machine-ID:734
 msgid "Skipped!"
 msgstr "Übersprungen!"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:536
+#: src/Reset-Machine-ID/Reset-Machine-ID:543
 msgid "Checking SSH configuration ..."
 msgstr "Untersuche SSH-Konfiguration ..."
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:562
+#: src/Reset-Machine-ID/Reset-Machine-ID:569
 msgid "Suggested ssh_config changes:"
 msgstr "Vorgeschlagene Änderungen in ssh_config:"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:566
+#: src/Reset-Machine-ID/Reset-Machine-ID:573
 msgid "Apply suggested ssh_config changes?"
 msgstr "Vorgeschlagene Änderungen in ssh_config durchführen?"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:640
+#: src/Reset-Machine-ID/Reset-Machine-ID:647
 msgid "Suggested removal of sshd_config.d/50-cloud-init.conf:"
 msgstr "Vorgeschlagene Entfernung von sshd_config.d/50-cloud-init.conf:"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:648
+#: src/Reset-Machine-ID/Reset-Machine-ID:655
 msgid "Suggested sshd_config changes:"
 msgstr "Vorgeschlagene Änderungen in sshd_config:"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:655
+#: src/Reset-Machine-ID/Reset-Machine-ID:662
 msgid "Apply suggested sshd_config changes?"
 msgstr "Vorgeschlagene Änderungen in sshd_config durchführen?"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:663
-#: src/Reset-Machine-ID/Reset-Machine-ID:720
+#: src/Reset-Machine-ID/Reset-Machine-ID:670
+#: src/Reset-Machine-ID/Reset-Machine-ID:727
 msgid "Trying to restart SSH daemon ..."
 msgstr "Versuche Neustart des SSH-Daemons ..."
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:686
+#: src/Reset-Machine-ID/Reset-Machine-ID:693
 msgid "Remove existing SSH host keys and generate new ones?"
 msgstr "Existierende SSH-Schlüssel entfernen und neue Schlüssel erstellen?"
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:692
+#: src/Reset-Machine-ID/Reset-Machine-ID:699
 #, sh-format
 msgid "Making backup of current keys in ${backupDirectory} ..."
 msgstr "Erstelle Backup der gegenwärtigen Schlüssel in ${backupDirectory} ..."
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:710
+#: src/Reset-Machine-ID/Reset-Machine-ID:717
 msgid "Generating new ED25519 key ..."
 msgstr "Erstelle neuen ED25519-Schlüssel ..."
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:712
+#: src/Reset-Machine-ID/Reset-Machine-ID:719
 msgid "Generating new ECDSA key ..."
 msgstr "Erstelle neuen ECDSA-Schlüssel ..."
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:714
+#: src/Reset-Machine-ID/Reset-Machine-ID:721
 msgid "Generating new RSA key; this may take some time ..."
 msgstr "Erstelle neuen RSA-Schlüssel; dies kann einen Moment dauern ..."
 
-#: src/Reset-Machine-ID/Reset-Machine-ID:717
+#: src/Reset-Machine-ID/Reset-Machine-ID:724
 msgid "Done!"
 msgstr "Erledigt!"
