@@ -5,6 +5,12 @@ td-system-tools (3.0.0~alpha0-1ubuntu1) unstable; urgency=medium
 
  -- Thomas Dreibholz <thomas.dreibholz@gmail.com>  Thu, 26 Nov 2026 17:57:52 +0100
 
+td-system-tools (2.7.16-1ubuntu1) unstable; urgency=medium
+
+  * New upstream release.
+
+ -- Thomas Dreibholz <thomas.dreibholz@gmail.com>  Fri, 11 Dec 2026 16:27:09 +0100
+
 td-system-tools (2.7.15-1ubuntu1) unstable; urgency=medium
 
   * New upstream release.
