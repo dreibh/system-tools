@@ -13,6 +13,12 @@ BuildRequires: gettext
 BuildRequires: openssl
 BuildRequires: openssl-devel
 BuildRequires: systemd-devel
+%if 0%{?fedora}
+BuildRequires: glibc-langpack-de
+BuildRequires: glibc-langpack-en
+BuildRequires: glibc-langpack-nb
+BuildRequires: openssh-clients
+%endif
 
 Requires: %{name}-basic = %{version}-%{release}
 
