@@ -473,7 +473,7 @@ if [ "${OLD_HOSTNAME_FQDN}" != "${NEW_HOSTNAME_FQDN}" ] ; then
    while IFS= read -r line || [[ -n "${line}" ]] ; do
 
       if [[ "${line}" =~ ^(127\.0\.0\.1|127\.0\.1\.1|::1)[[:blank:]] ]] ; then
-         currentNames="$(printf '%s\n' "${line}" | sed -e 's/^[0-9a-fA-F.:]*[[:blank:]]*//' -e 's/[[:blank:]]*#.*$//' | tr ' \t' '\n\n' | sort -u)"
+         currentNames="$(printf '%s\n' "${line}" | sed -e 's/^[0-9a-fA-F.:]*[[:blank:]]*//' -e 's/[[:blank:]]*#.*$//' | tr '\t' ' ' | tr -s ' ' '\n' | sort -u)"
          newNames="${NEW_HOSTNAME_FQDN}"
          if [ "${NEW_HOSTNAME}" != "${NEW_HOSTNAME_FQDN}" ] ; then
             newNames="${newNames} ${NEW_HOSTNAME}"
@@ -733,7 +733,7 @@ if [ "${SKIP_MACHINE_ID}" -eq 0 ] ; then
 
                # ------ Set new ID in Debian Popularity Contest configuration
                if [ -e /etc/popularity-contest.conf ] ; then
-                  hostID="$(( uuid 2>/dev/null || uuidgen ) | tr -d '-')"
+                  hostID="$( ( uuid 2>/dev/null || uuidgen ) | tr -d '-' )"
                   sed -e "s/^MY_HOSTID=.*$/MY_HOSTID=\"${hostID}\"/" -i /etc/popularity-contest.conf
                   rm -f /var/lib/popularity-contest/lastsub /var/log/popularity-contest
                fi
@@ -1103,7 +1103,8 @@ if [ "${SKIP_SSH_KEY_REPLACEMENT}" -eq 0 ] && [ -d /etc/ssh ] && command -v ssh-
       # TRANSLATORS: Status message when backing up existing SSH host keys:
       # ${backupDirectory} = path to directory where keys are archived
       printf '\x1b[32m%s: %s\x1b[0m\n' "$(date +%FT%H:%M:%S)" "$(eval_gettext "Making backup of current keys in \${backupDirectory} ...")"
-      mkdir -m 0700 -p -- "${backupDirectory}"
+      ( umask 0077 && mkdir -p -- "${backupDirectory}" )
+      chmod 0700 -- "${backupDirectory}"
       find . -maxdepth 1 -name "ssh_host_*_key*" -exec mv {} "${backupDirectory}/" \;
       find . -maxdepth 1 -name "ssh_host_key*" -exec mv {} "${backupDirectory}/" \;
       find . -maxdepth 1 -name "moduli*" -exec mv {} "${backupDirectory}/" \;
