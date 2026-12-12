@@ -81,7 +81,7 @@ usage () {
    cat >&2 <<EOF
 ${header}${usageHeader}${reset}
 ${cmd}${program}${reset} ${arg}input_filename${reset} ${arg}output_filename${reset}
-	${syn}[${reset}${opt}-T${reset} ${arg}triangles|squares|hexagons|octagons${reset} ${syn}|${reset} ${opt}--tile-type${reset} ${arg}triangles|squares|hexagons|octagons${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-T${reset} ${arg}type${reset} ${syn}|${reset} ${opt}--tile-type${reset} ${arg}type${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-S${reset} ${arg}size${reset} ${syn}|${reset} ${opt}--tile-size${reset} ${arg}size${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-H${reset} ${arg}height${reset} ${syn}|${reset} ${opt}--tile-height${reset} ${arg}height${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-N${reset} ${arg}neatness${reset} ${syn}|${reset} ${opt}--tile-neatness${reset} ${arg}neatness${reset}${syn}]${reset}

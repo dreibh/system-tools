@@ -81,7 +81,7 @@ usage () {
    cat >&2 <<EOF
 ${header}${usageHeader}${reset}
 ${cmd}${program}${reset} ${arg}host:port${reset} ${arg}ca_certificate_file${reset}
-	${syn}[${reset}${opt}-s${reset} ${arg}certificate_file${reset} ${syn}|${reset} ${opt}--save-certificate${reset} ${arg}certificate_file${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-s${reset} ${arg}cert_file${reset} ${syn}|${reset} ${opt}--save-certificate${reset} ${arg}cert_file${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-n${reset} ${syn}|${reset} ${opt}--no-view-certificate${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-c${reset} ${syn}|${reset} ${opt}--no-check-certificate${reset}${syn}]${reset}
 	${syn}[${reset}${opt}--${reset} ${arg}openssl_args${reset} ...${syn}]${reset}

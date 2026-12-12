@@ -605,7 +605,7 @@ static void usage(const char* program, const int exitCode)
    std::cerr << HEADER(gettext("Usage:")) << "\n"
              << CMD(program) << "\n"
                    ENTRY(OPT("-n") PIPE OPT("--newline"))
-                   ENTRY(OPT("-i") " " ARG("indentation") PIPE OPT("--indent") " " ARG("indentation"))
+                   ENTRY(OPT("-i") " " ARG("width") PIPE OPT("--indent") " " ARG("width"))
                    ENTRY(ARG("string"))
              << CMD(program) << "\n"
                    ENTRY(OPT("-n") PIPE OPT("--newline"))
@@ -615,7 +615,7 @@ static void usage(const char* program, const int exitCode)
              << CMD(program) << "\n"
                    ENTRY(OPT("-n") PIPE OPT("--newline"))
                    ENTRY(OPT("-x") " " ARG("console_width") PIPE OPT("--columns") " " ARG("console_width"))
-                   ENTRY(OPT("-I") " " ARG("indentation") " " ARG("left") " " ARG("right") PIPE OPT("--multiline-indent") " " ARG("indentation") " " ARG("left") " " ARG("right"))
+                   ENTRY(OPT("-I") " " ARG("width") " " ARG("left") " " ARG("right") PIPE OPT("--multiline-indent") " " ARG("width") " " ARG("left") " " ARG("right"))
              << CMD(program) << "\n"
                    ENTRY(OPT("-n") PIPE OPT("--newline"))
                    ENTRY(OPT("-x") " " ARG("console_width") PIPE OPT("--columns") " " ARG("console_width"))

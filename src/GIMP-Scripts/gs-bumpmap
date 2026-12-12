@@ -91,7 +91,7 @@ ${cmd}${program}${reset} ${arg}input_filename${reset} ${arg}output_filename${res
 	${syn}[${reset}${opt}-Y${reset} ${arg}value${reset} ${syn}|${reset} ${opt}--offset-y${reset} ${arg}value${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-W${reset} ${arg}level${reset} ${syn}|${reset} ${opt}--waterlevel${reset} ${arg}level${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-B${reset} ${arg}factor${reset} ${syn}|${reset} ${opt}--ambient${reset} ${arg}factor${reset}${syn}]${reset}
-	${syn}[${reset}${opt}-H${reset} ${arg}all|red|yellow|green|cyan|blue|magenta${reset} ${syn}|${reset} ${opt}--hue-range${reset} ${arg}all|red|yellow|green|cyan|blue|magenta${reset}${syn}]${reset}
+	${syn}[${reset}${opt}-H${reset} ${arg}range${reset} ${syn}|${reset} ${opt}--hue-range${reset} ${arg}range${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-O${reset} ${arg}degrees${reset} ${syn}|${reset} ${opt}--hue-offset${reset} ${arg}degrees${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-L${reset} ${arg}adjustment${reset} ${syn}|${reset} ${opt}--lightness${reset} ${arg}adjustment${reset}${syn}]${reset}
 	${syn}[${reset}${opt}-S${reset} ${arg}adjustment${reset} ${syn}|${reset} ${opt}--saturation${reset} ${arg}adjustment${reset}${syn}]${reset}
