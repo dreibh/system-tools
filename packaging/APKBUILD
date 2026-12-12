@@ -1,8 +1,8 @@
 # Maintainer: Thomas Dreibholz <thomas.dreibholz@gmail.com>
 pkgname=td-system-tools
-pkgver=3.0.0_alpha0
+pkgver=3.0.0~rc1
 _upstreamver=${pkgver/_/~}
-pkgrel=0
+pkgrel=1
 pkgdesc="Tools for basic system management"
 url="https://www.nntb.no/~dreibh/system-tools/"
 arch="all"
