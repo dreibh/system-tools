@@ -123,6 +123,14 @@ FILE(WRITE "${MOCK_CRYPTO_TEMPLATE_FILE}"
 "GRUB_ENABLE_CRYPTODISK=n\n"
 )
 
+# Template file with commented-out options containing irregular leading whitespace
+SET(MOCK_INDENTED_TEMPLATE_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_grub_indented_template")
+FILE(WRITE "${MOCK_INDENTED_TEMPLATE_FILE}"
+"GRUB_DEFAULT=0\n"
+"#   GRUB_GFXMODE=800x600\n"
+"#   GRUB_INIT_TUNE=\"480 440 1\"\n"
+)
+
 # Existing input GRUB configuration fixture
 SET(MOCK_INPUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_grub_input")
 FILE(WRITE "${MOCK_INPUT_FILE}"
@@ -148,6 +156,18 @@ FILE(WRITE "${MOCK_INPUT_NETNAMES_FILE}"
 SET(MOCK_EMPTY_INPUT_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_grub_input_empty")
 FILE(WRITE "${MOCK_EMPTY_INPUT_FILE}" "")
 
+# Mock /proc/cmdline without network interface naming arguments
+SET(MOCK_PROC_CMDLINE_DEFAULT "${CMAKE_CURRENT_BINARY_DIR}/mock_proc_cmdline_default")
+FILE(WRITE "${MOCK_PROC_CMDLINE_DEFAULT}"
+"BOOT_IMAGE=/vmlinuz root=/dev/sda1 ro quiet\n"
+)
+
+# Mock /proc/cmdline with biosdevname=0 and net.ifnames=0 enabled
+SET(MOCK_PROC_CMDLINE_NETNAMES "${CMAKE_CURRENT_BINARY_DIR}/mock_proc_cmdline_netnames")
+FILE(WRITE "${MOCK_PROC_CMDLINE_NETNAMES}"
+"BOOT_IMAGE=/vmlinuz root=/dev/sda1 ro biosdevname=0 net.ifnames=0 quiet\n"
+)
+
 
 #############################################################################
 #### Helper Functions                                                    ####
@@ -170,7 +190,7 @@ FUNCTION(ADD_CONFIG_GRUB_TEST TEST_NAME)
       COMMAND ${BASH_EXECUTABLE} "${CONFIGURE_GRUB_BIN}" ${ARGN}
    )
    SET_TESTS_PROPERTIES(${TEST_NAME} PROPERTIES
-      ENVIRONMENT "LC_ALL=C.UTF-8"
+      ENVIRONMENT "LC_ALL=C.UTF-8;CONFIGURE_GRUB_PROC_CMDLINE=${MOCK_PROC_CMDLINE_DEFAULT}"
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR;ERROR:"
       LABELS "Configure-GRUB;cli"
    )
@@ -184,7 +204,7 @@ FUNCTION(ADD_CONFIG_GRUB_MATCH_TEST TEST_NAME)
       COMMAND ${BASH_EXECUTABLE} "${CONFIGURE_GRUB_BIN}" ${ARGN}
    )
    SET_TESTS_PROPERTIES(${TEST_NAME} PROPERTIES
-      ENVIRONMENT "LC_ALL=C.UTF-8"
+      ENVIRONMENT "LC_ALL=C.UTF-8;CONFIGURE_GRUB_PROC_CMDLINE=${MOCK_PROC_CMDLINE_DEFAULT}"
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR"
       LABELS "Configure-GRUB;cli"
    )
@@ -199,7 +219,7 @@ FUNCTION(ADD_CONFIG_GRUB_FAIL_TEST TEST_NAME)
    )
    SET_TESTS_PROPERTIES(${TEST_NAME} PROPERTIES
       WILL_FAIL TRUE
-      ENVIRONMENT "LC_ALL=C.UTF-8"
+      ENVIRONMENT "LC_ALL=C.UTF-8;CONFIGURE_GRUB_PROC_CMDLINE=${MOCK_PROC_CMDLINE_DEFAULT}"
       FAIL_REGULAR_EXPRESSION "INTERNAL ERROR"
       LABELS "Configure-GRUB;negative;error"
    )
@@ -300,6 +320,18 @@ SET_TESTS_PROPERTIES(configgrub_strip_netnames PROPERTIES
    LABELS "Configure-GRUB;merge;cmdline"
 )
 
+SET(TEST_OUT_KEEP_NETNAMES "${CMAKE_CURRENT_BINARY_DIR}/out_grub_keep_netnames")
+
+# Test preserving biosdevname=0 and net.ifnames=0 when present in /proc/cmdline
+ADD_CONFIG_GRUB_MATCH_TEST(configgrub_preserve_netnames
+   -i "${MOCK_INPUT_NETNAMES_FILE}" -o "${TEST_OUT_KEEP_NETNAMES}" "${MOCK_TEMPLATE_FILE}"
+)
+SET_TESTS_PROPERTIES(configgrub_preserve_netnames PROPERTIES
+   ENVIRONMENT "LC_ALL=C.UTF-8;CONFIGURE_GRUB_PROC_CMDLINE=${MOCK_PROC_CMDLINE_NETNAMES}"
+   PASS_REGULAR_EXPRESSION "OPTION_CMDLINE:[ \t]+GRUB_CMDLINE_LINUX=\"net\\.ifnames=0 biosdevname=0 console=tty0\""
+   LABELS "Configure-GRUB;merge;cmdline"
+)
+
 
 #############################################################################
 #### 3. Video and Tune Parameter Overrides (-V, -T)                      ####
@@ -395,7 +427,24 @@ SET_TESTS_PROPERTIES(configgrub_minimal_template_appends PROPERTIES
 
 
 #############################################################################
-#### 5. Command-Line Error Handling & Negative Boundaries                ####
+#### 5. Commented Option Formatting & Whitespace Handling                ####
+#############################################################################
+
+SET(TEST_OUT_INDENTED "${CMAKE_CURRENT_BINARY_DIR}/out_grub_indented")
+
+# Test replacing commented options with irregular leading whitespace
+ADD_CONFIG_GRUB_MATCH_TEST(configgrub_indented_comments_replacement
+   -i "${MOCK_INPUT_FILE}" -o "${TEST_OUT_INDENTED}"
+   -V "1920x1080" -T "1000 440 2" "${MOCK_INDENTED_TEMPLATE_FILE}"
+)
+SET_TESTS_PROPERTIES(configgrub_indented_comments_replacement PROPERTIES
+   PASS_REGULAR_EXPRESSION "OPTION_INIT_TUNE:[ \t]+GRUB_INIT_TUNE=\"1000 440 2\".*OPTION_GFXMODE:[ \t]+GRUB_GFXMODE=\"1920x1080\""
+   LABELS "Configure-GRUB;formatting"
+)
+
+
+#############################################################################
+#### 6. Command-Line Error Handling & Negative Boundaries                ####
 #############################################################################
 
 # ------ Missing Positional Arguments ---------------------------------------
@@ -499,26 +548,3 @@ ADD_CONFIG_GRUB_FAIL_TEST(configgrub_fail_unknown_long_opt --invalid-option "${M
 
 # Test error on unrecognized long option --custom-flag
 ADD_CONFIG_GRUB_FAIL_TEST(configgrub_fail_unknown_long_opt_custom --custom-flag "${MOCK_TEMPLATE_FILE}")
-
-
-#### TBD ####################################################################
-
-# Fixture with commented-out options containing irregular leading whitespace
-SET(MOCK_INDENTED_TEMPLATE_FILE "${CMAKE_CURRENT_BINARY_DIR}/mock_grub_indented_template")
-FILE(WRITE "${MOCK_INDENTED_TEMPLATE_FILE}"
-"GRUB_DEFAULT=0\n"
-"#   GRUB_GFXMODE=800x600\n"
-"#   GRUB_INIT_TUNE=\"480 440 1\"\n"
-)
-
-SET(TEST_OUT_INDENTED "${CMAKE_CURRENT_BINARY_DIR}/out_grub_indented")
-
-# Test replacing commented options with irregular leading whitespace
-ADD_CONFIG_GRUB_MATCH_TEST(configgrub_indented_comments_replacement
-   -i "${MOCK_INPUT_FILE}" -o "${TEST_OUT_INDENTED}"
-   -V "1920x1080" -T "1000 440 2" "${MOCK_INDENTED_TEMPLATE_FILE}"
-)
-SET_TESTS_PROPERTIES(configgrub_indented_comments_replacement PROPERTIES
-   PASS_REGULAR_EXPRESSION "OPTION_INIT_TUNE:[ \t]+GRUB_INIT_TUNE=\"1000 440 2\".*OPTION_GFXMODE:[ \t]+GRUB_GFXMODE=\"1920x1080\""
-   LABELS "Configure-GRUB;formatting"
-)

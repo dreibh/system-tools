@@ -261,12 +261,13 @@ fi
 
 
 # ====== Get options ========================================================
+PROC_CMDLINE="${CONFIGURE_GRUB_PROC_CMDLINE:-/proc/cmdline}"
 OPTION_DISABLE_BIOSDEVNAME=0
-if [ -r /proc/cmdline ] && grep -Eq '(^|[[:space:]])biosdevname=0([[:space:]]|$)' /proc/cmdline ; then
+if [ -r "${PROC_CMDLINE}" ] && grep -Eq '(^|[[:space:]])biosdevname=0([[:space:]]|$)' "${PROC_CMDLINE}" ; then
    OPTION_DISABLE_BIOSDEVNAME=1
 fi
 OPTION_DISABLE_NETIFNAMES=0
-if [ -r /proc/cmdline ] && grep -Eq '(^|[[:space:]])net\.ifnames=0([[:space:]]|$)' /proc/cmdline ; then
+if [ -r "${PROC_CMDLINE}" ] && grep -Eq '(^|[[:space:]])net\.ifnames=0([[:space:]]|$)' "${PROC_CMDLINE}" ; then
    OPTION_DISABLE_NETIFNAMES=1
 fi
 
