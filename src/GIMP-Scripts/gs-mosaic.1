@@ -28,7 +28,7 @@
 .\" Contact: thomas.dreibholz@gmail.com
 .\"
 .\" ###### Setup ############################################################
-.Dd November 27, 2026
+.Dd December 12, 2026
 .Dt gs\-mosaic 1
 .Os gs\-mosaic
 .\" ###### Name #############################################################
@@ -40,7 +40,7 @@
 .Nm gs\-mosaic
 .Ar input\_filename output\_filename
 .br
-.Op Fl T Ar triangles|squares|hexagons|octagons | Fl \-tile\-type Ar triangles|squares|hexagons|octagons
+.Op Fl T Ar type | Fl \-tile\-type Ar type
 .br
 .Op Fl S Ar size | Fl \-tile\-size Ar size
 .br
@@ -89,7 +89,7 @@ The format will be detected automatically.
 .It Ar output\_filename
 The name for the output image to be written (saved in PNG format).
 An existing output file will be overwritten.
-.It Fl T Ar triangles|squares|hexagons|octagons | Fl \-tile\-type Ar triangles|squares|hexagons|octagons
+.It Fl T Ar type | Fl \-tile\-type Ar type
 Sets the tile type: triangles, squares, hexagons, or octagons. Default: hexagons.
 .It Fl S Ar size | Fl \-tile\-size Ar size
 Specifies the tile size. Range: 1.0\-1000.0. Default: 15.0.

@@ -435,6 +435,7 @@ gradientName="${BLEND_GRADIENT_TEXT}"
 # TRANSLATORS: Error message when the requested gradient is not available in GIMP:
 # ${gradientName} = requested gradient name
 SCHEME_ERR_GRADIENT_TEXT="$(scheme_escape "$(eval_gettext "ERROR: Gradient \"\${gradientName}\" is not available! Check installed gradients with gs-list-gradients!")")"
+# shellcheck disable=SC2034
 gradientName="${BLEND_GRADIENT_OUTLINE}"
 # TRANSLATORS: Error message when the requested gradient is not available in GIMP:
 # ${gradientName} = requested gradient name
@@ -447,6 +448,7 @@ patternName="${PATTERN_OUTLINE}"
 # TRANSLATORS: Error message when the requested pattern is not available in GIMP:
 # ${patternName} = requested pattern name
 SCHEME_ERR_PATTERN_OUTLINE="$(scheme_escape "$(eval_gettext "ERROR: Pattern \"\${patternName}\" is not available! Check installed patterns with gs-list-patterns!")")"
+# shellcheck disable=SC2034
 patternName="${PATTERN_OVERLAY}"
 # TRANSLATORS: Error message when the requested pattern is not available in GIMP:
 # ${patternName} = requested pattern name

@@ -28,7 +28,7 @@
 .\" Contact: thomas.dreibholz@gmail.com
 .\"
 .\" ###### Setup ############################################################
-.Dd November 26, 2026
+.Dd December 12, 2026
 .Dt test\-tls\-connection 1
 .Os test\-tls\-connection
 .\" ###### Name #############################################################
@@ -40,7 +40,7 @@
 .Nm test\-tls\-connection
 .Ar host:port ca\_certificate\_file
 .br
-.Op Fl s Ar certificate\_file | Fl \-save\-certificate Ar certificate\_file
+.Op Fl s Ar cert\_file | Fl \-save\-certificate Ar cert\_file
 .br
 .Op Fl n | Fl \-no\-view\-certificate
 .br
@@ -73,7 +73,7 @@ and optional TCP port number or service name of the remote endpoint to connect t
 If no port number is provided, 443 (HTTPS) is used.
 .It Ar ca\_certificate\_file
 Specifies the CA certificate file to verify the certificate of the remote endpoint.
-.It Fl s Ar certificate\_file | Fl \-save\-certificate Ar certificate\_file
+.It Fl s Ar cert\_file | Fl \-save\-certificate Ar cert\_file
 Specifies a file name to store the certificate chain of the remote endpoint (as a PEM file).
 "\-" is a shortcut for
 .Pa /dev/stdout ,

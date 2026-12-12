@@ -28,7 +28,7 @@
 .\" Contact: thomas.dreibholz@gmail.com
 .\"
 .\" ###### Setup ############################################################
-.Dd November 27, 2026
+.Dd December 12, 2026
 .Dt print\-utf8 1
 .Os print\-utf8
 .\" ###### Name #############################################################
@@ -40,7 +40,7 @@
 .Nm print\-utf8
 .Op Fl n | Fl \-newline
 .br
-.Op Fl i Ar indentation | Fl \-indent Ar indentation
+.Op Fl i Ar width | Fl \-indent Ar width
 .br
 .Op Ar string
 .Nm print\-utf8
@@ -56,7 +56,7 @@
 .br
 .Op Fl x Ar console\_width | Fl \-columns Ar console\_width
 .br
-.Op Fl I Ar indentation Ar left Ar right | Fl \-multiline\-indent Ar indentation Ar left Ar right
+.Op Fl I Ar width Ar left Ar right | Fl \-multiline\-indent Ar width Ar left Ar right
 .Nm print\-utf8
 .Op Fl n | Fl \-newline
 .br
@@ -121,16 +121,16 @@ and
 read lines from standard input instead).
 .It Fl n | Fl \-newline
 Append a trailing newline to the output (default: off).
-.It Fl i Ar indentation | Fl \-indent Ar indentation
+.It Fl i Ar width | Fl \-indent Ar width
 Pad the string with spaces to a field width of
-.No | Ns Ar indentation Ns |
+.No | Ns Ar width Ns |
 display columns. A negative value pads on the right (left\-justified text); a
 positive value pads on the left (right\-justified text).
 .It Fl c | Fl \-center
 Center the string within the console width.
-.It Fl I Ar indentation Ar left Ar right | Fl \-multiline\-indent Ar indentation Ar left Ar right
+.It Fl I Ar width Ar left Ar right | Fl \-multiline\-indent Ar width Ar left Ar right
 Reads up to 1024 lines from standard input, indents each line according to
-.Ar indentation ,
+.Ar width ,
 and wraps each line with
 .Ar left
 and

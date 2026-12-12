@@ -28,7 +28,7 @@
 .\" Contact: thomas.dreibholz@gmail.com
 .\"
 .\" ###### Setup ############################################################
-.Dd November 28, 2026
+.Dd December 12, 2026
 .Dt gs\-bumpmap 1
 .Os gs\-bumpmap
 .\" ###### Name #############################################################
@@ -60,7 +60,7 @@
 .br
 .Op Fl B Ar factor | Fl \-ambient Ar factor
 .br
-.Op Fl H Ar all|red|yellow|green|cyan|blue|magenta | Fl \-hue\-range Ar all|red|yellow|green|cyan|blue|magenta
+.Op Fl H Ar range | Fl \-hue\-range Ar range
 .br
 .Op Fl O Ar degrees | Fl \-hue\-offset Ar degrees
 .br
@@ -131,7 +131,7 @@ Sets the offset Y parameter for the \[dq]Bump Map\[dq] filter. Range: \-20000 to
 Sets the water level (level that full transparency should represent). Range: 0.0\-1.0. Default: 0.0.
 .It Fl B Ar factor | Fl \-ambient Ar factor
 Sets the ambient lighting factor. Range: 0.0\-1.0. Default: 0.0.
-.It Fl H Ar all|red|yellow|green|cyan|blue|magenta | Fl \-hue\-range Ar all|red|yellow|green|cyan|blue|magenta
+.It Fl H Ar range | Fl \-hue\-range Ar range
 Sets the hue range (affected colors): red, yellow, green, cyan, blue, magenta, or all. Default: all.
 .It Fl O Ar degrees | Fl \-hue\-offset Ar degrees
 Sets the hue offset. Range: \-180.0 to 180.0. Default: 0.0.

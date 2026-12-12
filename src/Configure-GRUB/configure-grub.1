@@ -28,7 +28,7 @@
 .\" Contact: thomas.dreibholz@gmail.com
 .\"
 .\" ###### Setup ############################################################
-.Dd November 26, 2026
+.Dd December 12, 2026
 .Dt configure\-grub 1
 .Os configure\-grub
 .\" ###### Name #############################################################
@@ -40,9 +40,9 @@
 .Nm configure\-grub
 .Ar grub\-defaults\-template\-file
 .br
-.Op Fl i Ar input\-grub\-defaults\-file | Fl \-input Ar input\-grub\-defaults\-file
+.Op Fl i Ar input\-grub\-file | Fl \-input Ar input\-grub\-file
 .br
-.Op Fl o Ar output\-grub\-defaults\-file | Fl \-output Ar output\-grub\-defaults\-file
+.Op Fl o Ar output\-grub\-file | Fl \-output Ar output\-grub\-file
 .br
 .Op Fl V Ar GRUB_GFXMODE | Fl \-video Ar GRUB_GFXMODE
 .br
@@ -79,13 +79,13 @@ The following arguments and options are available:
 .Bl -tag -width indent
 .It Ar grub\-defaults\-template\-file
 The GRUB defaults template file to apply.
-.It Fl i Ar input\-grub\-defaults\-file | Fl \-input Ar input\-grub\-defaults\-file
+.It Fl i Ar input\-grub\-file | Fl \-input Ar input\-grub\-file
 Set name of input GRUB file (default:
 .Pa /etc/default/grub ,
 or
 .Pa /dev/null
 if not present).
-.It Fl o Ar output\-grub\-defaults\-file | Fl \-output Ar output\-grub\-defaults\-file
+.It Fl o Ar output\-grub\-file | Fl \-output Ar output\-grub\-file
 Set name of output GRUB file to write (default:
 .Pa grub\-defaults.new ) .
 .It Fl V Ar GRUB_GFXMODE | Fl \-video Ar GRUB_GFXMODE
@@ -145,8 +145,4 @@ configure\-grub \-v
 .\" ###### Notes ############################################################
 .Sh NOTES
 This program is part of System\-Tools. The latest version of System\-Tools can be found on the System\-Tools Homepage at
-.Lk https://www.nntb.no/\(tidreibh/system\-tools/ "System\-Tools Homepage" .
-.\" ###### Authors ##########################################################
-.Sh AUTHORS
-Thomas Dreibholz,
-.Lk https://www.nntb.no/\(tidreibh "Homepage"
+.Lk
