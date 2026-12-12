@@ -1,5 +1,5 @@
 Name: td-system-tools
-Version: 3.0.0~rc1
+Version: 3.0.0
 Release: 1
 Summary: Tools for basic system management
 License: GPL-3.0-or-later
@@ -688,6 +688,8 @@ This metapackage installs all System-Tools sub-packages, combining
 
 
 %changelog
+* Sat Dec 12 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 3.0.0-1
+- New upstream release.
 * Fri Oct 02 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 2.7.15-1
 - New upstream release.
 * Tue Sep 08 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 2.7.14-1
