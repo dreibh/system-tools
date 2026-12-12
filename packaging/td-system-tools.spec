@@ -217,6 +217,7 @@ Summary: System information helper library for System-Info (development files)
 Group: Development/Libraries/C and C++
 Requires: libsysteminfo3 = %{version}-%{release}
 Provides: %{name}-libsysteminfo-devel = %{version}-%{release}
+Obsoletes: %{name}-libsysteminfo-devel < 3.0.0~
 
 %description -n libsysteminfo-devel
 libsysteminfo obtains information about the system, including:
@@ -235,16 +236,18 @@ This package contains development headers and library symlinks.
 %{_libdir}/pkgconfig/libsysteminfo.pc
 
 
-%package system-info
+%package -n td-system-info
 Summary: Print basic system information and banners
-Requires: %{name}-print-utf8 = %{version}-%{release}
+Provides: %{name}-system-info = %{version}-%{release}
+Obsoletes: %{name}-system-info < 3.0.0~
+Requires: td-print-utf8 = %{version}-%{release}
 Requires: libpropertyformatter3 = %{version}-%{release}
 Requires: libsysteminfo3 = %{version}-%{release}
 Requires: (figlet or toilet)
 Requires: util-linux
 Recommends: subnetcalc
 
-%description system-info
+%description -n td-system-info
 This program displays basic status information about the system:
 hostname, uptime, CPU, memory statistics, disk space statistics,
 SSH public key hashes, and networking information. Furthermore,
@@ -253,7 +256,7 @@ a project name).
 System-Info can be configured to be automatically run when logging
 in, providing the user an up-to-date overview of the system.
 
-%files system-info -f System-Info.lang
+%files -n td-system-info -f System-Info.lang
 %{_bindir}/System-Info
 %{_datadir}/bash-completion/completions/System-Info
 %dir %attr(0755, root, root) %{_datadir}/System-Info
@@ -270,39 +273,43 @@ in, providing the user an up-to-date overview of the system.
 %config(noreplace) %{_sysconfdir}/system-info.d/01-example
 
 
-%package get-system-info
+%package -n td-get-system-info
 Summary: Obtain basic system information
+Provides: %{name}-get-system-info = %{version}-%{release}
+Obsoletes: %{name}-get-system-info < 3.0.0~
 Requires: libsysteminfo3 = %{version}-%{release}
 
-%description get-system-info
+%description -n td-get-system-info
 This small program obtains basic status information about the system:
 hostname, uptime, CPU, memory statistics, and networking information.
 The output is printed in machine-readable form, which can be evaluated
 in shell scripts for further processing.
 
-%files get-system-info -f get-system-info.lang
+%files -n td-get-system-info -f get-system-info.lang
 %{_bindir}/get-system-info
 %{_datadir}/bash-completion/completions/get-system-info
 %{_mandir}/man1/get-system-info.1*
 
 
-%package system-maintenance
+%package -n td-system-maintenance
 Summary: Perform basic system maintenance
 BuildArch: noarch
+Provides: %{name}-system-maintenance = %{version}-%{release}
+Obsoletes: %{name}-system-maintenance < 3.0.0~
 Requires: findutils
 Requires: gettext-runtime
 Requires: sudo
 Requires: util-linux
-Recommends: %{name}-system-info
+Recommends: td-system-info
 
-%description system-maintenance
+%description -n td-system-maintenance
 This program runs basic system maintenance tasks:
 trying to repair broken package management, updating the package
 management databases, installing all available updates, checking
 for old kernels and removing them, trimming SSDs, or unmapping
 unused storage.
 
-%files system-maintenance -f System-Maintenance.lang
+%files -n td-system-maintenance -f System-Maintenance.lang
 %{_bindir}/System-Maintenance
 %{_datadir}/bash-completion/completions/System-Maintenance
 %{_mandir}/man1/System-Maintenance.1*
@@ -310,54 +317,64 @@ unused storage.
 %config(noreplace) %{_sysconfdir}/system-maintenance.d/XX-example
 
 
-%package reset-machine-id
+%package -n td-reset-machine-id
 Summary: Reset machine identity state
 BuildArch: noarch
+Provides: %{name}-reset-machine-id = %{version}-%{release}
+Obsoletes: %{name}-reset-machine-id < 3.0.0~
 Requires: findutils
 Requires: gettext-runtime
 Requires: sudo
 Requires: util-linux
 Requires: uuid
-Recommends: %{name}-system-info
-Recommends: %{name}-system-maintenance
+Recommends: td-system-info
+Recommends: td-system-maintenance
 
-%description reset-machine-id
+%description -n td-reset-machine-id
 This program helps to reset the machine identity state: resetting the
 machine ID, changing the hostname, replacing SSH keys, and suggesting
 hardened SSH client and server settings.
 
-%files reset-machine-id -f Reset-Machine-ID.lang
+%files -n td-reset-machine-id -f Reset-Machine-ID.lang
 %{_bindir}/Reset-Machine-ID
 %{_datadir}/bash-completion/completions/Reset-Machine-ID
 %{_mandir}/man1/Reset-Machine-ID.1*
 
 
-%package fingerprint-ssh-keys
+%package -n td-fingerprint-ssh-keys
 Summary: Print SSH key fingerprints
 BuildArch: noarch
+Provides: %{name}-fingerprint-ssh-keys = %{version}-%{release}
+Obsoletes: %{name}-fingerprint-ssh-keys < 3.0.0~
 Requires: findutils
 Requires: gettext-runtime
 Requires: util-linux
-Recommends: %{name}-system-info
+Recommends: td-system-info
 
-%description fingerprint-ssh-keys
+%description -n td-fingerprint-ssh-keys
 This program prints the SSH key fingerprints of the local machine
 in different formats: SSH hash, DNS SSHFP RR.
 
-%files fingerprint-ssh-keys -f Fingerprint-SSH-Keys.lang
+%files -n td-fingerprint-ssh-keys -f Fingerprint-SSH-Keys.lang
 %{_bindir}/Fingerprint-SSH-Keys
 %{_datadir}/bash-completion/completions/Fingerprint-SSH-Keys
 %{_mandir}/man1/Fingerprint-SSH-Keys.1*
 
 
-%package configure-grub
+%package -n td-configure-grub
 Summary: Helper tool to adjust GRUB configuration
 BuildArch: noarch
+Provides: %{name}-configure-grub = %{version}-%{release}
+Obsoletes: %{name}-configure-grub < 3.0.0~
+Provides: td-system-configure-grub = %{version}-%{release}
+Obsoletes: td-system-configure-grub < 3.0.0~
+Provides: %{name}-system-configure-grub = %{version}-%{release}
+Obsoletes: %{name}-system-configure-grub < 3.0.0~
 Requires: gettext-runtime
 Requires: util-linux
-Recommends: %{name}-system-maintenance
+Recommends: td-system-maintenance
 
-%description configure-grub
+%description -n td-configure-grub
 This program adjusts a GRUB configuration file by applying a configuration
 from a template, and merging the existing configuration settings with
 additional customisations. It can for example be used to set a custom
@@ -367,7 +384,7 @@ Warning: This program is meant to be used by expert users! Do not modify
 a working GRUB configuration without knowing how to boot the system from
 a rescue medium to fix a broken configuration!
 
-%files configure-grub -f configure-grub.lang
+%files -n td-configure-grub -f configure-grub.lang
 %{_bindir}/configure-grub
 %{_datadir}/bash-completion/completions/configure-grub
 %dir %attr(0755, root, root) %{_datadir}/configure-grub
@@ -376,18 +393,20 @@ a rescue medium to fix a broken configuration!
 %{_mandir}/man1/configure-grub.1*
 
 
-%package print-utf8
+%package -n td-print-utf8
 Summary: Print UTF-8 strings and obtain size/length/width information
+Provides: %{name}-print-utf8 = %{version}-%{release}
+Obsoletes: %{name}-print-utf8 < 3.0.0~
 Requires: libdisplaywidth3 = %{version}-%{release}
 
-%description print-utf8
+%description -n td-print-utf8
 The print-utf8 tool is a simple program to print UTF-8 strings in the
 console with options for indentation, centering, and separators, as well
 as size/length/width information.
 This package also includes cls to reset terminal attributes and clear the
 screen.
 
-%files print-utf8 -f print-utf8.lang
+%files -n td-print-utf8 -f print-utf8.lang
 %{_bindir}/cls
 %{_bindir}/print-utf8
 %{_mandir}/man1/cls.1*
@@ -395,15 +414,17 @@ screen.
 %{_datadir}/bash-completion/completions/print-utf8
 
 
-%package text-block
+%package -n td-text-block
 Summary: Apply modifications to text
+Provides: %{name}-text-block = %{version}-%{release}
+Obsoletes: %{name}-text-block < 3.0.0~
 
-%description text-block
+%description -n td-text-block
 The text-block tool reads text from standard input or given file, and
 writes it to standard output or a given file. Various modifications can
 be applied to the text depending on the operation mode.
 
-%files text-block -f text-block.lang
+%files -n td-text-block -f text-block.lang
 %{_bindir}/text-block
 %{_mandir}/man1/text-block.1*
 %{_datadir}/bash-completion/completions/text-block
@@ -414,11 +435,13 @@ be applied to the text depending on the operation mode.
 %{_datadir}/text-block/numbers.txt
 
 
-%package unixtimestamp-tools
+%package -n td-unixtimestamp-tools
 Summary: Unix timestamp handling tools
 Group: Applications/System
+Provides: %{name}-unixtimestamp-tools = %{version}-%{release}
+Obsoletes: %{name}-unixtimestamp-tools < 3.0.0~
 
-%description unixtimestamp-tools
+%description -n td-unixtimestamp-tools
 This package contains two simple tools:
 time2unixts converts a time string to a Unix timestamp.
 unixts2time converts a Unix timestamp to a time string.
@@ -426,7 +449,7 @@ These tools support Unix timestamps (i.e. the time since
 January 1, 1970, 00:00:00.000000000 UTC) in seconds,
 milliseconds, microseconds, and nanoseconds.
 
-%files unixtimestamp-tools -f unixts2time.lang -f time2unixts.lang
+%files -n td-unixtimestamp-tools -f unixts2time.lang -f time2unixts.lang
 %{_bindir}/time2unixts
 %{_bindir}/unixts2time
 %{_datadir}/bash-completion/completions/time2unixts
@@ -435,43 +458,56 @@ milliseconds, microseconds, and nanoseconds.
 %{_mandir}/man1/unixts2time.1*
 
 
-%package try-hard
+%package -n td-try-hard
 Summary: Make multiple trials to successfully run a command
 BuildArch: noarch
+Provides: %{name}-try-hard = %{version}-%{release}
+Obsoletes: %{name}-try-hard < 3.0.0~
+Provides: td-misc = %{version}-%{release}
+Obsoletes: td-misc < 2.4.1
 Provides: %{name}-misc = %{version}-%{release}
 Obsoletes: %{name}-misc < 2.4.1
-Requires: %{name}-random-sleep = %{version}-%{release}
+Requires: td-random-sleep = %{version}-%{release}
 Requires: gettext-runtime
 Requires: util-linux
 
-%description try-hard
+%description -n td-try-hard
 Try-hard runs a command and retries for a given number of times in case
 of error, with a delay between the trials.
 
-%files try-hard -f try-hard.lang
+%files -n td-try-hard -f try-hard.lang
 %{_bindir}/try-hard
 %{_datadir}/bash-completion/completions/try-hard
 %{_mandir}/man1/try-hard.1*
 
 
-%package random-sleep
+%package -n td-random-sleep
 Summary: Wait for a random time span
+Provides: %{name}-random-sleep = %{version}-%{release}
+Obsoletes: %{name}-random-sleep < 3.0.0~
+Obsoletes: td-misc < 2.4.1
 Obsoletes: %{name}-misc < 2.4.1
 
-%description random-sleep
+%description -n td-random-sleep
 Random-sleep waits for a random time span, selected from a given
 interval, with support for fractional seconds.
 
-%files random-sleep -f random-sleep.lang
+%files -n td-random-sleep -f random-sleep.lang
 %{_bindir}/random-sleep
 %{_datadir}/bash-completion/completions/random-sleep
 %{_mandir}/man1/random-sleep.1*
 
 
-%package x509-tools
+%package -n td-x509-tools
 Summary: X.509 certificate handling tools
-Requires: %{name}-print-utf8 = %{version}-%{release}
-Requires: %{name}-text-block = %{version}-%{release}
+Provides: %{name}-x509-tools = %{version}-%{release}
+Obsoletes: %{name}-x509-tools < 3.0.0~
+Provides: td-x509 = %{version}-%{release}
+Obsoletes: td-x509 < 2.2.0
+Provides: %{name}-x509 = %{version}-%{release}
+Obsoletes: %{name}-x509 < 2.2.0
+Requires: td-print-utf8 = %{version}-%{release}
+Requires: td-text-block = %{version}-%{release}
 Requires: libpropertyformatter3 = %{version}-%{release}
 Requires: gettext-runtime
 Requires: openssl
@@ -486,7 +522,7 @@ Suggests: pwgen
 Suggests: python3
 Suggests: python3-psutil
 
-%description x509-tools
+%description -n td-x509-tools
 This package contains X.509 certificate handling tools:
 * The view-certificate tool displays an X.509 certificate and its hierarchy.
 * The view-crl tool shows an X.509 certificate revocation list (CRL).
@@ -499,7 +535,7 @@ This package contains X.509 certificate handling tools:
   format.
 * The test-tls-connection tool tests a TCP TLS connection to a remote endpoint.
 
-%files x509-tools -f check-certificate.lang -f der2pem.lang -f extract-pem.lang -f pem2der.lang -f test-tls-connection.lang -f view-certificate.lang -f view-crl.lang
+%files -n td-x509-tools -f check-certificate.lang -f der2pem.lang -f extract-pem.lang -f pem2der.lang -f test-tls-connection.lang -f view-certificate.lang -f view-crl.lang
 %{_bindir}/check-certificate
 %{_bindir}/der2pem
 %{_bindir}/extract-pem
@@ -527,10 +563,12 @@ This package contains X.509 certificate handling tools:
 %{_mandir}/man1/view-crl.1*
 
 
-%package gimp-scripts
+%package -n td-gimp-scripts
 Summary: GIMP image processing scripts
 Group: Applications/System
 BuildArch: noarch
+Provides: %{name}-gimp-scripts = %{version}-%{release}
+Obsoletes: %{name}-gimp-scripts < 3.0.0~
 Requires: findutils
 Requires: fontconfig
 Requires: gettext-runtime
@@ -540,14 +578,14 @@ Requires: util-linux
 Recommends: fractgen-clifractgen
 Recommends: open-sans-fonts
 Recommends: urw-base35-fonts
-Suggests: %{name}-gimp-scripts-examples
+Suggests: td-gimp-scripts-examples
 
-%description gimp-scripts
+%description -n td-gimp-scripts
 This package contains some GIMP scripts for automated image processing.
 The main purpose of these scripts is to generate background images for
 desktops, boot splashes, etc. with some branding.
 
-%files gimp-scripts -f gimp-scripts.lang
+%files -n td-gimp-scripts -f gimp-scripts.lang
 %{_bindir}/gs-bumpmap
 %{_bindir}/gs-caption
 %{_bindir}/gs-clothify
@@ -583,19 +621,21 @@ desktops, boot splashes, etc. with some branding.
 %{_mandir}/man1/gs-test-gimp.1*
 
 
-%package gimp-scripts-examples
+%package -n td-gimp-scripts-examples
 Summary: Example files for the GIMP image processing scripts
 Group: Applications/System
 BuildArch: noarch
+Provides: %{name}-gimp-scripts-examples = %{version}-%{release}
+Obsoletes: %{name}-gimp-scripts-examples < 3.0.0~
 
-%description gimp-scripts-examples
+%description -n td-gimp-scripts-examples
 The GIMP scripts are scripts for automated image processing.
 The main purpose of these scripts is to generate background images for
 desktops, boot splashes, etc. with some branding.
 This package contains some example input files for testing the GIMP
 scripts.
 
-%files gimp-scripts-examples
+%files -n td-gimp-scripts-examples
 %dir %attr(0755, root, root) %{_datadir}/system-tools
 %dir %attr(0755, root, root) %{_datadir}/system-tools/gimp-scripts-examples
 %{_datadir}/system-tools/gimp-scripts-examples/Bergen.webp
@@ -606,18 +646,18 @@ scripts.
 %package basic
 Summary: Metapackage for basic System-Tools sub-packages
 BuildArch: noarch
-Requires: %{name}-fingerprint-ssh-keys = %{version}-%{release}
-Requires: %{name}-get-system-info = %{version}-%{release}
-Requires: %{name}-print-utf8 = %{version}-%{release}
-Requires: %{name}-random-sleep = %{version}-%{release}
-Requires: %{name}-reset-machine-id = %{version}-%{release}
-Requires: %{name}-system-info = %{version}-%{release}
-Requires: %{name}-system-maintenance = %{version}-%{release}
-Requires: %{name}-text-block = %{version}-%{release}
-Requires: %{name}-try-hard = %{version}-%{release}
-Requires: %{name}-unixtimestamp-tools = %{version}-%{release}
-Requires: %{name}-x509-tools = %{version}-%{release}
-Recommends: %{name}-configure-grub = %{version}-%{release}
+Requires: td-fingerprint-ssh-keys = %{version}-%{release}
+Requires: td-get-system-info = %{version}-%{release}
+Requires: td-print-utf8 = %{version}-%{release}
+Requires: td-random-sleep = %{version}-%{release}
+Requires: td-reset-machine-id = %{version}-%{release}
+Requires: td-system-info = %{version}-%{release}
+Requires: td-system-maintenance = %{version}-%{release}
+Requires: td-text-block = %{version}-%{release}
+Requires: td-try-hard = %{version}-%{release}
+Requires: td-unixtimestamp-tools = %{version}-%{release}
+Requires: td-x509-tools = %{version}-%{release}
+Recommends: td-configure-grub = %{version}-%{release}
 
 %description basic
 This metapackage installs the basic System-Tools utilities:
@@ -625,7 +665,7 @@ System-Info, Get-System-Info, System-Maintenance, Reset-Machine-ID,
 Fingerprint-SSH-Keys, Print-UTF8, Text-Block, Unix-Timestamp-Tools,
 Try-Hard, Random-Sleep, and X.509-Tools.
 
-Note that %{name}-configure-grub is only added as a weak dependency
+Note that td-configure-grub is only added as a weak dependency
 ("recommends"), since GRUB is only available on selected architectures.
 
 %files basic
@@ -635,14 +675,14 @@ Note that %{name}-configure-grub is only added as a weak dependency
 Summary: Metapackage for all System-Tools sub-packages
 BuildArch: noarch
 Requires: %{name}-basic = %{version}-%{release}
-Requires: %{name}-gimp-scripts = %{version}-%{release}
-Requires: %{name}-gimp-scripts-examples = %{version}-%{release}
+Requires: td-gimp-scripts = %{version}-%{release}
+Requires: td-gimp-scripts-examples = %{version}-%{release}
 
 %description complete
 This metapackage installs all System-Tools sub-packages, combining
 %{name}-basic with the automated GIMP image processing scripts
-(%{name}-gimp-scripts) and their example input files
-(%{name}-gimp-scripts-examples).
+(td-gimp-scripts) and their example input files
+(td-gimp-scripts-examples).
 
 %files complete
 
