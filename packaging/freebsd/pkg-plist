@@ -51,9 +51,9 @@
 %%LIBSYSTEMINFO%%lib/libsysteminfo.so
 %%LIBSYSTEMINFO%%lib/libsysteminfo.so.3
 %%LIBSYSTEMINFO%%lib/libsysteminfo.so.%%DISTVERSION%%
-%%LIBDISPLAYWIDTH%%lib/pkgconfig/libdisplaywidth.pc
-%%LIBPROPERTYFORMATTER%%lib/pkgconfig/libpropertyformatter.pc
-%%LIBSYSTEMINFO%%lib/pkgconfig/libsysteminfo.pc
+%%LIBDISPLAYWIDTH%%libdata/pkgconfig/libdisplaywidth.pc
+%%LIBPROPERTYFORMATTER%%libdata/pkgconfig/libpropertyformatter.pc
+%%LIBSYSTEMINFO%%libdata/pkgconfig/libsysteminfo.pc
 %%SYSTEM_INFO_EXAMPLES%%share/System-Info/01-example
 %%SYSTEM_INFO_EXAMPLES%%share/System-Info/09-hostname-example
 %%SYSTEM_INFO_EXAMPLES%%share/System-Info/10-company-logo-example

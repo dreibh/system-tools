@@ -12,8 +12,13 @@ LICENSE_FILE=	${WRKSRC}/COPYING
 
 RUN_DEPENDS=	bash:shells/bash \
 		getopt>=0:misc/getopt
+TEST_DEPENDS=	bash:shells/bash \
+		getopt>=0:misc/getopt
 
 USES=		cmake tar:xz
+
+CMAKE_OFF=		BUILD_TESTING
+CMAKE_TESTING_ARGS=	-DCMAKE_CTEST_ARGUMENTS="-LE;network;--output-on-failure"
 
 PLIST_SUB=	DISTVERSION=${DISTVERSION:C/[^0-9.].*$//}
 
