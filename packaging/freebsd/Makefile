@@ -15,7 +15,7 @@ RUN_DEPENDS=	bash:shells/bash \
 TEST_DEPENDS=	bash:shells/bash \
 		getopt>=0:misc/getopt
 
-USES=		cmake tar:xz
+USES=		cmake:testing tar:xz
 
 CMAKE_OFF=		BUILD_TESTING
 CMAKE_TESTING_ARGS=	-DCMAKE_CTEST_ARGUMENTS="-LE;network;--output-on-failure"
