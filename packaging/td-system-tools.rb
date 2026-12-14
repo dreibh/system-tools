@@ -2,8 +2,7 @@ class TdSystemTools < Formula
   desc "Tools for basic system management and maintenance"
   homepage "https://www.nntb.no/~dreibh/system-tools/"
   url "https://www.nntb.no/~dreibh/system-tools/download/td-system-tools-3.0.0.tar.xz"
-  version "3.0.0-alpha0"
-  sha256 "a2300d823df56bf29bd9df843d1596fd187c8be84e605c9ad6fbcd0a679547db"
+  sha256 "a66093f956c15ce58368e480a75cf1cd3fa71cb5ee78093558d0598050093ba4"
   license "GPL-3.0-or-later"
 
   # Options OFF by default (matching OPTIONS_DEFAULT exclusions in FreeBSD)
