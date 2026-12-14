@@ -355,7 +355,7 @@ elif [ "${ID}" == "sunos" ] ; then
    pkg update || true
 
 elif [ "${ID}" == "darwin" ] ; then
-   run_brew upgrade
+   run_brew upgrade -y
 
 else
    echo >&2 "INTERNAL ERROR: Missing package update case for ${ID}!"
