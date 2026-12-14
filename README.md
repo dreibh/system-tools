@@ -1410,7 +1410,7 @@ brew trust dreibh/tap
 Install basic System-Tools (without the dependency-heavy GIMP-Scripts):
 
 ```bash
-brew install td-system-tools
+brew install dreibh/tap/td-system-tools
 ```
 
 
