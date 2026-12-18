@@ -1,0 +1,20 @@
+td-system-tools-configure-grub	Include System-Tools Configure-GRUB tool.
+td-system-tools-fingerprint-ssh-keys	Include System-Tools Fingerprint-SSH-Keys tool.
+td-system-tools-get-system-info	Build System-Tools get-system-info tool.
+td-system-tools-gimp-scripts	Include System-Tools GIMP image processing scripts.
+td-system-tools-gimp-scripts-examples	Include System-Tools GIMP-Scripts example files.
+td-system-tools-libdisplaywidth	Build System-Tools Display Width library (libdisplaywidth).
+td-system-tools-libpropertyformatter	Build System-Tools Property Formatter library (libpropertyformatter).
+td-system-tools-libsysteminfo	Build System-Tools System-Info library (libsysteminfo).
+td-system-tools-print-utf8	Build System-Tools Print-UTF8 and cls tools.
+td-system-tools-random-sleep	Build System-Tools Random-Sleep tool.
+td-system-tools-reset-machine-id	Include System-Tools Reset-Machine-ID tool.
+td-system-tools-system-info	Build System-Tools System-Info tool.
+td-system-tools-system-info-default-banner	Include System-Tools System-Info default login banner.
+td-system-tools-system-info-examples	Include System-Tools System-Info example banner scripts.
+td-system-tools-system-info-in-profiles	Include System-Tools System-Info shell profile integration.
+td-system-tools-system-maintenance	Include System-Tools System-Maintenance tool.
+td-system-tools-text-block	Build System-Tools Text-Block tool.
+td-system-tools-try-hard	Include System-Tools Try-Hard tool.
+td-system-tools-unix-timestamp-tools	Build System-Tools Unix-Timestamp tools.
+td-system-tools-x509-tools	Build System-Tools X.509 certificate and TLS tools.

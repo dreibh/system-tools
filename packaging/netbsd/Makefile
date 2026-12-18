@@ -14,9 +14,12 @@ LICENSE=	gnu-gpl-v3
 USE_LANGUAGES=		c c++
 USE_CXX_FEATURES=	c++20 filesystem
 GCC_REQD+=		14
-USE_TOOLS+=		bash:run pkg-config
+USE_TOOLS+=		bash bash:run pkg-config
 
 DEPENDS+=		getopt-[0-9]*:../../misc/getopt
+
+TEST_DEPENDS+=		bash-[0-9]*:../../shells/bash
+TEST_DEPENDS+=		getopt-[0-9]*:../../misc/getopt
 
 SHLIB_VER=		${DISTNAME:S/^td-system-tools-//:C/[^0-9.].*$//}
 PLIST_SUBST+=		SHLIB_VER=${SHLIB_VER:Q}
@@ -59,6 +62,9 @@ REPLACE_BASH+=		src/X509/make-test-certificates
 REPLACE_BASH+=		src/X509/pem2der
 REPLACE_BASH+=		src/X509/test-tls-connection
 
+TEST_LIB_PATH=		${WRKSRC}/${CMAKE_BUILD_DIR}/src/libdisplaywidth:${WRKSRC}/${CMAKE_BUILD_DIR}/src/libpropertyformatter:${WRKSRC}/${CMAKE_BUILD_DIR}/src/libsysteminfo
+TEST_ENV+=		LD_LIBRARY_PATH=${TEST_LIB_PATH}
+
 .include "options.mk"
 
 post-install:
@@ -88,7 +94,10 @@ post-install:
 	${RM} -rf ${DESTDIR}${PKG_SYSCONFDIR}
 
 do-test:
-	cd ${WRKSRC}/${CMAKE_BUILD_DIR} && ctest --output-on-failure -LE network
+	${RUN} cd ${WRKSRC}/${CMAKE_BUILD_DIR} && \
+		${SETENV} ${TEST_ENV} \
+		PATH=${WRKDIR}/.tools/bin:${PREFIX}/bin:$${PATH} \
+		ctest --output-on-failure -LE network
 
 .include "../../devel/cmake/build.mk"
 .include "../../mk/bsd.pkg.mk"
