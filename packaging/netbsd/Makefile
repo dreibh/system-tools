@@ -1,6 +1,6 @@
 # $NetBSD$
 
-DISTNAME=	td-system-tools-3.0.1
+DISTNAME=	td-system-tools-3.0.2
 CATEGORIES=	net sysutils
 MASTER_SITES=	https://www.nntb.no/~dreibh/system-tools/download/
 EXTRACT_SUFX=	.tar.xz

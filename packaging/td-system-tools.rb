@@ -1,7 +1,7 @@
 class TdSystemTools < Formula
   desc "Tools for basic system management and maintenance"
   homepage "https://www.nntb.no/~dreibh/system-tools/"
-  url "https://www.nntb.no/~dreibh/system-tools/download/td-system-tools-3.0.1.tar.xz"
+  url "https://www.nntb.no/~dreibh/system-tools/download/td-system-tools-3.0.2.tar.xz"
   sha256 "48b1cbe1641f9e2e9394d341929ba723c04a20e1a6bed73badc4065c11686e1a"
   license "GPL-3.0-or-later"
 

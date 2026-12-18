@@ -1,7 +1,7 @@
 %global _lto_cflags %{?_lto_cflags:%{_lto_cflags} -ffat-lto-objects}
 
 Name: td-system-tools
-Version: 3.0.1
+Version: 3.0.2
 Release: 1
 Summary: Tools for basic system management
 License: GPL-3.0-or-later
@@ -696,6 +696,8 @@ This metapackage installs all System-Tools sub-packages, combining
 
 
 %changelog
+* Fri Dec 18 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 3.0.2-1
+- New upstream release.
 * Fri Dec 18 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 3.0.1-1
 - New upstream release.
 * Sat Dec 12 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 3.0.0-1

@@ -1,6 +1,6 @@
 # Maintainer: Thomas Dreibholz <thomas.dreibholz@gmail.com>
 pkgname=td-system-tools
-pkgver=3.0.1
+pkgver=3.0.2
 _upstreamver=${pkgver/_/~}
 pkgrel=1
 pkgdesc="Tools for basic system management"

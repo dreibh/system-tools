@@ -1,3 +1,46 @@
+commit 578d4e748a0e4e0be9f975ff71c2af5460d562ca
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 16:23:38 2026 +0100
+
+    Bugfix: Prevent duplicated script directories leading to printing the same banner again.
+
+commit 73c1a01581813b9078ac47b8a256561241eef86d
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 15:48:46 2026 +0100
+
+    Further progress with the NetBSD port.
+
+commit e8384f84972670ca78b89d338ff13904bf5a7640
+Merge: 374188eb b3ff8741
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 15:37:33 2026 +0100
+
+    Merge branch 'master' of github.com:dreibh/system-tools
+
+commit 374188eb80d2b9dd828fb534c5ce9b062e8bb7d6
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 15:17:41 2026 +0100
+
+    Updated RPM spec file.
+
+commit b3ff87418c29c2c582b94c577f44f0ee59f37cb9
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 15:00:00 2026 +0100
+
+    Updated FreeBSD port.
+
+commit 6200d6cfd552a32d308e83bc4b7d66a8478f0e80
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 14:38:33 2026 +0100
+
+    Packaging updates.
+
+commit b9c73d4ec2a9b527235f0482b36e93643412ea58
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 13:50:38 2026 +0100
+
+    New release td-system-tools-3.0.1.
+
 commit 16f39324b43adc13f28b0ad7d504abcec48846d6
 Author: Thomas Dreibholz <dreibh@simula.no>
 Date:   Fri Dec 18 13:25:25 2026 +0100

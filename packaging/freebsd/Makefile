@@ -1,5 +1,5 @@
 PORTNAME=	td-system-tools
-DISTVERSION=	3.0.1
+DISTVERSION=	3.0.2
 CATEGORIES=	net
 MASTER_SITES=	https://www.nntb.no/~dreibh/system-tools/download/
 
