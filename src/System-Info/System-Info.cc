@@ -973,6 +973,16 @@ static std::string getCurrentTimeString()
 }
 
 
+// ###### Add unique value to string vector #################################
+void addUnique(std::vector<std::string>& vector,
+               const std::string         value)
+{
+   if(std::find(vector.begin(), vector.end(), value) == vector.end()) {
+      vector.push_back(std::move(value));
+   }
+}
+
+
 // ###### Version ############################################################
 [[noreturn]] static void version()
 {
@@ -1034,7 +1044,6 @@ static void usage(const char* program, const int exitCode)
 // ------ END-OF-USAGE-BLOCK ------
 
 
-
 // ###### Main program #######################################################
 int main(int argc, char** argv)
 {
@@ -1084,17 +1093,17 @@ int main(int argc, char** argv)
 #endif
 
    std::vector<std::string> scriptDirectories = {
-      PROJECT_SYSCONFDIR "/system-info.d",
-      "/usr/local/etc/system-info.d"
+      PROJECT_SYSCONFDIR "/system-info.d"
    };
+   addUnique(scriptDirectories, "/usr/local/etc/system-info.d");
 #if defined(__linux__)
-   scriptDirectories.push_back("/home/linuxbrew/.linuxbrew/etc/system-info.d");
+   addUnique(scriptDirectories, "/home/linuxbrew/.linuxbrew/etc/system-info.d");
 #elif defined(__NetBSD__)
-   scriptDirectories.push_back("/usr/pkg/etc/system-info.d");
+   addUnique(scriptDirectories, "/usr/pkg/etc/system-info.d");
 #elif defined(__FreeBSD__) || defined(__OpenBSD__) || defined(__sun) || defined(__gnu_hurd__) || defined(_WIN32)
    // No additional directories
 #elif defined(__APPLE__)
-   scriptDirectories.push_back("/opt/homebrew/etc/system-info.d");
+   addUnique(scriptDirectories, "/opt/homebrew/etc/system-info.d");
 #else
 #error Missing case!
 #endif
