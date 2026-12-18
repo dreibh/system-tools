@@ -4,11 +4,11 @@ Maintainer: Thomas Dreibholz <thomas.dreibholz@gmail.com>
 Homepage: https://www.nntb.no/~dreibh/system-tools/
 Vcs-Git: https://github.com/dreibh/system-tools.git
 Vcs-Browser: https://github.com/dreibh/system-tools
-Build-Depends: debhelper-compat (= 13),
-               cmake,
+Build-Depends: cmake,
+               debhelper-compat (= 13),
                gettext,
                libssl-dev,
-               libsystemd-dev,
+               libsystemd-dev [linux-any],
                locales-all,
                openssh-client <!nocheck>,
                openssl <!nocheck>
@@ -88,7 +88,8 @@ Package: libsysteminfo-dev
 Section: libdevel
 Architecture: any
 Multi-Arch: same
-Depends: libsysteminfo3 (= ${binary:Version}),
+Depends: libsystemd-dev [linux-any],
+         libsysteminfo3 (= ${binary:Version}),
          ${misc:Depends}
 Description: System information helper library for System-Info (development files)
  libsysteminfo obtains information about the system, including:
@@ -147,7 +148,8 @@ Depends: gettext-base,
          sudo,
          uuid,
          ${misc:Depends}
-Recommends: td-system-info,
+Recommends: openssh-client,
+            td-system-info,
             td-system-maintenance
 Description: Reset machine identity state
  This program helps to reset the machine identity state: resetting the
@@ -158,7 +160,8 @@ Package: td-fingerprint-ssh-keys
 Architecture: all
 Depends: gettext-base,
          ${misc:Depends}
-Recommends: td-system-info
+Recommends: openssh-client,
+            td-system-info
 Description: Print SSH key fingerprints
  This program prints the SSH key fingerprints of the local machine
  in different formats: SSH hash, DNS SSHFP RR.

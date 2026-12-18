@@ -1,6 +1,6 @@
 # $NetBSD$
 
-DISTNAME=	td-system-tools-3.0.0
+DISTNAME=	td-system-tools-3.0.1
 PKGNAME=	${DISTNAME:S/~//}
 CATEGORIES=	net sysutils
 MASTER_SITES=	https://www.nntb.no/~dreibh/system-tools/download/

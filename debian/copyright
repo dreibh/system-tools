@@ -4,7 +4,16 @@ Upstream-Contact: Thomas Dreibholz <thomas.dreibholz@gmail.com>
 Source: https://www.nntb.no/~dreibh/system-tools/
 
 Files: *
-Copyright: Copyright (C) 2013-2026 Thomas Dreibholz <thomas.dreibholz@gmail.com>
+Copyright: Copyright (C) 2013-2027 Thomas Dreibholz <thomas.dreibholz@gmail.com>
+License: GPL-3+
+
+Files: src/GIMP-Scripts/gs-glossytext
+Copyright:
+ Copyright (C) 2013-2027 Thomas Dreibholz <thomas.dreibholz@gmail.com>
+ Copyright (C) 1998 Hrvoje Horvat
+ Copyright (C) 1995 Spencer Kimball and Peter Mattis
+License: GPL-3+
+
 License: GPL-3+
  This program is free software: you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by

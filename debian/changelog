@@ -1,7 +1,17 @@
+td-system-tools (3.0.1-1ubuntu1) unstable; urgency=medium
+
+  * New upstream release.
+  * debian/copyright: fixed missing items.
+  * debian/control: added openssh-client as recommended dependency of
+                    td-reset-machine-id and td-fingerprint-ssh-keys.
+  * debian/control: added libsystemd-dev as dependency of libsysteminfo-dev.
+  * Closes: #1073548 (ITP).
+
+ -- Thomas Dreibholz <thomas.dreibholz@gmail.com>  Fri, 18 Dec 2026 13:50:33 +0100
+
 td-system-tools (3.0.0-1ubuntu1) unstable; urgency=medium
 
   * New upstream release.
-  * Closes: #1073548 (ITP).
 
  -- Thomas Dreibholz <thomas.dreibholz@gmail.com>  Sat, 12 Dec 2026 22:29:00 +0100
 

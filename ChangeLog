@@ -1,3 +1,89 @@
+commit 16f39324b43adc13f28b0ad7d504abcec48846d6
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 13:25:25 2026 +0100
+
+    Fixed Windows test issues.
+
+commit ce33226bdb90c33d84a0d1e012a732f80cdb4350
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 12:55:34 2026 +0100
+
+    Build improvement for the .pc file.
+
+commit d2a25af6d41e5d840dbb66969dd6cd1f3e3845da
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 11:59:46 2026 +0100
+
+    Updated EXIF information in the example images.
+
+commit b530587b3cfc04f5c820f49f6f355339caffa96d
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 11:26:00 2026 +0100
+
+    Yet another NetBSD port update.
+
+commit 8ecd0120cbad5661fcca4b6d4e95cc79cec2ee47
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 11:03:51 2026 +0100
+
+    Options handling inconsistency fix: "getopt -a" => "getopt", to have same behaviour in C++ programs and scripts.
+
+commit aa1fb17e3eb8e5ed1d5d2d76c2f57126a4707ae9
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Fri Dec 18 10:07:07 2026 +0100
+
+    NetBSD packaging progress.
+
+commit 64343fcb5196252c6a7bfd1e581ff2b40c7da682
+Merge: 8a8c357f 55dcc0c9
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Mon Dec 14 12:13:11 2026 +0100
+
+    Merge branch 'master' of github.com:dreibh/system-tools
+
+commit 8a8c357f244600d642e6b8d545a528277872bb80
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Mon Dec 14 12:12:59 2026 +0100
+
+    Updated documentation.
+
+commit 179130008d364e51c6b173c4f29447d0fadf6762
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Mon Dec 14 12:12:54 2026 +0100
+
+    Packaging update.
+
+commit 55dcc0c98d136e139fdbea0fa386f9be9afc63c6
+Merge: c2d0373b bb94b5d7
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Mon Dec 14 12:03:40 2026 +0100
+
+    Merge branch 'master' of https://github.com/dreibh/system-tools
+
+commit c2d0373b5e512c4cf8597e66f0e6b101a2aa8147
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Mon Dec 14 12:03:26 2026 +0100
+
+    Updated FreeBSD port.
+
+commit bb94b5d76ae4a97f3eae8bdba7496baf6d45bf86
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Mon Dec 14 10:31:24 2026 +0000
+
+    MacOS fix: using brew "-y" option to run non-interactively.
+
+commit 5a69bdb2dc00a346626dc8b1834d5d496669a2a5
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Sun Dec 13 12:21:41 2026 +0100
+
+    Updated FreeBSD port.
+
+commit cc738e61f6252a9826a2340f28b28c326321d207
+Author: Thomas Dreibholz <dreibh@simula.no>
+Date:   Sat Dec 12 22:29:02 2026 +0100
+
+    New release td-system-tools-3.0.0.
+
 commit cd494a577ba6926d131eab059e079547af30356a
 Author: Thomas Dreibholz <dreibh@simula.no>
 Date:   Sat Dec 12 21:23:12 2026 +0100

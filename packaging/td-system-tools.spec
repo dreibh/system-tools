@@ -1,5 +1,5 @@
 Name: td-system-tools
-Version: 3.0.0
+Version: 3.0.1
 Release: 1
 Summary: Tools for basic system management
 License: GPL-3.0-or-later
@@ -327,6 +327,7 @@ Requires: gettext-runtime
 Requires: sudo
 Requires: util-linux
 Requires: uuid
+Recommends: openssh-clients
 Recommends: td-system-info
 Recommends: td-system-maintenance
 
@@ -349,6 +350,7 @@ Obsoletes: %{name}-fingerprint-ssh-keys < 3.0.0~
 Requires: findutils
 Requires: gettext-runtime
 Requires: util-linux
+Recommends: openssh-clients
 Recommends: td-system-info
 
 %description -n td-fingerprint-ssh-keys
@@ -688,6 +690,8 @@ This metapackage installs all System-Tools sub-packages, combining
 
 
 %changelog
+* Fri Dec 18 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 3.0.1-1
+- New upstream release.
 * Sat Dec 12 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 3.0.0-1
 - New upstream release.
 * Fri Oct 02 2026 Thomas Dreibholz <thomas.dreibholz@gmail.com> - 2.7.15-1
