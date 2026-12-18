@@ -1066,74 +1066,74 @@ SET_TESTS_PROPERTIES(testtls_fail_one_arg PROPERTIES
 # ------ Non-Existent Input Files -------------------------------------------
 # Test check-certificate with non-existent CA file
 ADD_X509_MATCH_TEST(checkcert_fail_nonexistent_ca
-   "${CHECK_CERTIFICATE_BIN}" "/nonexistent/ca.crt" "${SERVER_CERT}"
+   "${CHECK_CERTIFICATE_BIN}" "nonexistent/ca.crt" "${SERVER_CERT}"
 )
 SET_TESTS_PROPERTIES(checkcert_fail_nonexistent_ca PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find CA certificate file /nonexistent/ca\\.crt!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find CA certificate file nonexistent/ca\\.crt!"
 )
 
 # Test check-certificate with non-existent certificate file
 ADD_X509_MATCH_TEST(checkcert_fail_nonexistent_cert
-   "${CHECK_CERTIFICATE_BIN}" "${ROOT_CERT}" "/nonexistent/cert.crt"
+   "${CHECK_CERTIFICATE_BIN}" "${ROOT_CERT}" "nonexistent/cert.crt"
 )
 SET_TESTS_PROPERTIES(checkcert_fail_nonexistent_cert PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find certificate file /nonexistent/cert\\.crt!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find certificate file nonexistent/cert\\.crt!"
 )
 
 # Test check-certificate with non-existent CRL file
 ADD_X509_MATCH_TEST(checkcert_fail_nonexistent_crl
-   "${CHECK_CERTIFICATE_BIN}" -C "/nonexistent/crl.crl" "${ROOT_CERT}" "${SERVER_CERT}"
+   "${CHECK_CERTIFICATE_BIN}" -C "nonexistent/crl.crl" "${ROOT_CERT}" "${SERVER_CERT}"
 )
 SET_TESTS_PROPERTIES(checkcert_fail_nonexistent_crl PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find CRL file /nonexistent/crl\\.crl!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find CRL file nonexistent/crl\\.crl!"
 )
 
 # Test extract-pem with non-existent input file
 ADD_X509_MATCH_TEST(extractpem_fail_nonexistent_file
-   "${EXTRACT_PEM_BIN}" "/nonexistent/file.pem"
+   "${EXTRACT_PEM_BIN}" "nonexistent/file.pem"
 )
 SET_TESTS_PROPERTIES(extractpem_fail_nonexistent_file PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find PEM file /nonexistent/file\\.pem!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find PEM file nonexistent/file\\.pem!"
 )
 
 # Test view-certificate with non-existent input file
 ADD_X509_MATCH_TEST(viewcert_fail_nonexistent_file
-   "${VIEW_CERTIFICATE_BIN}" "/nonexistent/cert.pem"
+   "${VIEW_CERTIFICATE_BIN}" "nonexistent/cert.pem"
 )
 SET_TESTS_PROPERTIES(viewcert_fail_nonexistent_file PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find certificate file /nonexistent/cert\\.pem!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find certificate file nonexistent/cert\\.pem!"
 )
 
 # Test view-crl with non-existent input file
 ADD_X509_MATCH_TEST(viewcrl_fail_nonexistent_file
-   "${VIEW_CRL_BIN}" "/nonexistent/crl.pem"
+   "${VIEW_CRL_BIN}" "nonexistent/crl.pem"
 )
 SET_TESTS_PROPERTIES(viewcrl_fail_nonexistent_file PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find CRL file /nonexistent/crl\\.pem!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find CRL file nonexistent/crl\\.pem!"
 )
 
 # Test pem2der with non-existent input file
 ADD_X509_MATCH_TEST(pem2der_fail_nonexistent_file
-   "${PEM2DER_BIN}" "/nonexistent/file.pem" out.der
+   "${PEM2DER_BIN}" "nonexistent/file.pem" out.der
 )
 SET_TESTS_PROPERTIES(pem2der_fail_nonexistent_file PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find PEM file /nonexistent/file\\.pem!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find PEM file nonexistent/file\\.pem!"
 )
 
 # Test der2pem with non-existent input file
 ADD_X509_MATCH_TEST(der2pem_fail_nonexistent_file
-   "${DER2PEM_BIN}" "/nonexistent/file.der" out.pem
+   "${DER2PEM_BIN}" "nonexistent/file.der" out.pem
 )
 SET_TESTS_PROPERTIES(der2pem_fail_nonexistent_file PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find DER file /nonexistent/file\\.der!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find DER file nonexistent/file\\.der!"
 )
 
 # Test test-tls-connection with non-existent CA certificate file
 ADD_X509_MATCH_TEST(testtls_fail_nonexistent_ca
-   "${TEST_TLS_CONNECTION_BIN}" "localhost:443" "/nonexistent/ca.crt"
+   "${TEST_TLS_CONNECTION_BIN}" "localhost:443" "nonexistent/ca.crt"
 )
 SET_TESTS_PROPERTIES(testtls_fail_nonexistent_ca PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find CA certificate file /nonexistent/ca\\.crt!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find CA certificate file nonexistent/ca\\.crt!"
 )
 
 # ------ Missing Option Arguments -------------------------------------------

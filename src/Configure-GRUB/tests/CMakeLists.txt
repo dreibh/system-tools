@@ -490,18 +490,18 @@ SET_TESTS_PROPERTIES(configgrub_fail_extraneous_with_delimiter PROPERTIES
 # ------ Non-Existent Files -------------------------------------------------
 # Test error when input file does not exist
 ADD_CONFIG_GRUB_MATCH_TEST(configgrub_fail_nonexistent_input
-   -i "/nonexistent/input/path" "${MOCK_TEMPLATE_FILE}"
+   -i "nonexistent/input/path" "${MOCK_TEMPLATE_FILE}"
 )
 SET_TESTS_PROPERTIES(configgrub_fail_nonexistent_input PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find input configuration file /nonexistent/input/path!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find input configuration file nonexistent/input/path!"
 )
 
 # Test error when template file does not exist
 ADD_CONFIG_GRUB_MATCH_TEST(configgrub_fail_nonexistent_template
-   -i "${MOCK_INPUT_FILE}" "/nonexistent/template/path"
+   -i "${MOCK_INPUT_FILE}" "nonexistent/template/path"
 )
 SET_TESTS_PROPERTIES(configgrub_fail_nonexistent_template PROPERTIES
-   PASS_REGULAR_EXPRESSION "ERROR: Unable to find template configuration file /nonexistent/template/path!"
+   PASS_REGULAR_EXPRESSION "ERROR: Unable to find template configuration file nonexistent/template/path!"
 )
 
 # ------ Missing Required Option Arguments ----------------------------------
