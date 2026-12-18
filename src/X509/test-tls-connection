@@ -145,7 +145,7 @@ if [[ -z "${GETOPT}" ]] || "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]] ; th
    echo >&2
    exit 1
 fi
-if ! options="$("${GETOPT}" -o s:nchv --long save-certificate:,no-view-certificate,no-check-certificate,help,version -a -- "$@")" ; then
+if ! options="$("${GETOPT}" -o s:nchv --long save-certificate:,no-view-certificate,no-check-certificate,help,version -- "$@")" ; then
    usage "$0" 1
 fi
 eval set -- "${options}"

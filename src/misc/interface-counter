@@ -326,7 +326,7 @@ if "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]]; then
    echo >&2 "ERROR: Enhanced/GNU getopt is required!"
    exit 1
 fi
-if ! options="$(${GETOPT} -o bparf:i:hv --long bytes,packets,absolute,absolete,relative,font:,interval:,help,version -a -- "$@")" ; then
+if ! options="$(${GETOPT} -o bparf:i:hv --long bytes,packets,absolute,absolete,relative,font:,interval:,help,version -- "$@")" ; then
    usage "$0" 1
 fi
 eval set -- "${options}"

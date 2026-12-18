@@ -367,7 +367,7 @@ if [[ -z "${GETOPT}" ]] || "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]] ; th
    echo >&2
    exit 1
 fi
-if ! options="$("${GETOPT}" -o H:MSKZ:Ahv --long hostname:,skip-machine-id,skip-ssh-configuration,skip-ssh-key-replacement,zabbix:,install-zabbix-agent,yes-to-all-i-am-really-sure,help,version -a -- "$@")" ; then
+if ! options="$("${GETOPT}" -o H:MSKZ:Ahv --long hostname:,skip-machine-id,skip-ssh-configuration,skip-ssh-key-replacement,zabbix:,install-zabbix-agent,yes-to-all-i-am-really-sure,help,version -- "$@")" ; then
    usage "$0" 1
 fi
 eval set -- "${options}"

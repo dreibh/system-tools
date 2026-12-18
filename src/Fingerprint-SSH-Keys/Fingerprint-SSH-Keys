@@ -148,7 +148,7 @@ if [[ -z "${GETOPT}" ]] || "${GETOPT}" -T >/dev/null 2>&1 || [[ $? -ne 4 ]] ; th
    exit 1
 fi
 
-if ! options="$("${GETOPT}" -o AaRrDdsSF:K:hv --long all,none,with-raw,without-raw,with-dns,without-dns,with-ssh,without-ssh,format:,raw-format:,key-directory:,include-deprecated,include-raw,include-raw-python,help,version -a -- "$@")" ; then
+if ! options="$("${GETOPT}" -o AaRrDdsSF:K:hv --long all,none,with-raw,without-raw,with-dns,without-dns,with-ssh,without-ssh,format:,raw-format:,key-directory:,include-deprecated,include-raw,include-raw-python,help,version -- "$@")" ; then
    usage "$0" 1
 fi
 eval set -- "${options}"
