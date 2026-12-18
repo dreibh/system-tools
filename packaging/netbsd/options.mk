@@ -299,10 +299,12 @@ USE_TOOLS+=		msgfmt msgmerge xgettext
 TOOLS_PLATFORM.msgfmt=
 TOOLS_PLATFORM.msgmerge=
 TOOLS_PLATFORM.xgettext=
+USE_BUILTIN.gettext=	no
 DEPENDS+=		gettext-tools>=0.19:../../devel/gettext-tools
 TEST_DEPENDS+=		gettext-tools>=0.19:../../devel/gettext-tools
 CMAKE_CONFIGURE_ARGS+=	-DWITH_I18N=ON
 .  include "../../devel/gettext-lib/buildlink3.mk"
+CMAKE_CONFIGURE_ARGS+=	-DIntl_INCLUDE_DIR=${BUILDLINK_PREFIX.gettext}/include
 .else
 CMAKE_CONFIGURE_ARGS+=	-DWITH_I18N=OFF
 .endif
