@@ -1,3 +1,5 @@
+%global _lto_cflags %{?_lto_cflags:%{_lto_cflags} -ffat-lto-objects}
+
 Name: td-system-tools
 Version: 3.0.1
 Release: 1
@@ -158,7 +160,6 @@ This package contains development headers and library symlinks.
 %package -n libpropertyformatter3
 Summary: Terminal key-value property formatting library
 Group: System/Libraries
-Requires: libdisplaywidth3 = %{version}-%{release}
 Provides: %{name}-libpropertyformatter = %{version}-%{release}
 
 %description -n libpropertyformatter3
@@ -494,8 +495,6 @@ of error, with a delay between the trials.
 Summary: Wait for a random time span
 Provides: %{name}-random-sleep = %{version}-%{release}
 Obsoletes: %{name}-random-sleep < 3.0.0~
-Obsoletes: td-misc < 2.4.1
-Obsoletes: %{name}-misc < 2.4.1
 
 %description -n td-random-sleep
 Random-sleep waits for a random time span, selected from a given
